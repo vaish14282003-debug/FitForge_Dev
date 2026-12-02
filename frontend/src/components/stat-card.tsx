@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tilt } from "@/components/motion/tilt";
 import { cn } from "@/lib/utils";
 
 type StatCardProps = {
@@ -26,47 +27,50 @@ export function StatCard({ label, value, icon: Icon, index = 0, highlight = fals
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.06, ease: "easeOut" }}
+      className="h-full"
     >
-      <Card
-        className={cn(
-          "relative h-full overflow-hidden transition duration-300 hover:-translate-y-0.5",
-          highlight
-            ? "border-transparent bg-linear-to-br from-primary to-[#a8130a] shadow-[0_20px_50px_-20px_var(--primary)]"
-            : "hover:border-white/20",
-        )}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <CardTitle className={highlight ? "text-white/85" : undefined}>{label}</CardTitle>
-          <span
-            className={cn(
-              "grid size-10 shrink-0 place-items-center rounded-2xl",
-              highlight ? "bg-white/15 text-white" : "bg-primary/10 text-accent-text",
-            )}
-          >
-            <Icon className="size-[18px]" aria-hidden />
-          </span>
-        </div>
-        {loading ? (
-          <Skeleton className={cn("mt-4 h-10 w-24", highlight && "bg-white/20")} />
-        ) : value === undefined ? (
-          <p className="mt-4 inline-flex rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-muted-foreground">
-            Coming soon
-          </p>
-        ) : (
-          <p
-            className={cn(
-              "font-display mt-3 font-semibold tracking-tight",
-              // Numbers get the big treatment; names wrap instead of being cut off.
-              typeof value === "number" ? "text-4xl sm:text-5xl" : "line-clamp-2 text-2xl leading-tight sm:text-3xl",
-            )}
-          >
-            {value}
-          </p>
-        )}
-        {hint && !loading ? (
-          <p className={cn("mt-1 text-sm", highlight ? "text-white/80" : "text-muted-foreground")}>{hint}</p>
-        ) : null}
-      </Card>
+      <Tilt className="h-full">
+        <Card
+          className={cn(
+            "relative h-full overflow-hidden transition duration-300 hover:-translate-y-0.5",
+            highlight
+              ? "border-transparent bg-linear-to-br from-primary to-[#a8130a] shadow-[0_20px_50px_-20px_var(--primary)]"
+              : "hover:border-white/20",
+          )}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <CardTitle className={highlight ? "text-white/85" : undefined}>{label}</CardTitle>
+            <span
+              className={cn(
+                "grid size-10 shrink-0 place-items-center rounded-2xl",
+                highlight ? "bg-white/15 text-white" : "bg-primary/10 text-accent-text",
+              )}
+            >
+              <Icon className="size-[18px]" aria-hidden />
+            </span>
+          </div>
+          {loading ? (
+            <Skeleton className={cn("mt-4 h-10 w-24", highlight && "bg-white/20")} />
+          ) : value === undefined ? (
+            <p className="mt-4 inline-flex rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-muted-foreground">
+              Coming soon
+            </p>
+          ) : (
+            <p
+              className={cn(
+                "font-display mt-3 font-semibold tracking-tight",
+                // Numbers get the big treatment; names wrap instead of being cut off.
+                typeof value === "number" ? "text-4xl sm:text-5xl" : "line-clamp-2 text-2xl leading-tight sm:text-3xl",
+              )}
+            >
+              {value}
+            </p>
+          )}
+          {hint && !loading ? (
+            <p className={cn("mt-1 text-sm", highlight ? "text-white/80" : "text-muted-foreground")}>{hint}</p>
+          ) : null}
+        </Card>
+      </Tilt>
     </motion.div>
   );
 }

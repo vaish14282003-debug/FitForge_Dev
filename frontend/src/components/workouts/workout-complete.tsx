@@ -5,6 +5,7 @@ import Link from "next/link";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { Clock, CloudUpload, Flame, Layers, Trophy, Weight } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
+import { confettiBurst } from "@/components/motion/confetti";
 import { useTrainingSummary } from "@/hooks/use-sessions";
 import type { WorkoutSession } from "@/lib/types";
 import { formatDuration, formatVolume } from "@/lib/workout";
@@ -22,6 +23,16 @@ function CountUp({ to }: { to: number }) {
 /** Shown after saving: celebrates the streak, then the numbers, then any PRs. */
 export function WorkoutComplete({ session }: { session: WorkoutSession }) {
   const { data: summary } = useTrainingSummary();
+  // Celebrate once as the flame lands; a second, bigger burst for personal records.
+  const hasPrs = session.prs.length > 0;
+  useEffect(() => {
+    const first = setTimeout(() => confettiBurst({ y: 0.28 }), 450);
+    const second = hasPrs ? setTimeout(() => confettiBurst({ y: 0.6, count: 180 }), 1300) : undefined;
+    return () => {
+      clearTimeout(first);
+      clearTimeout(second);
+    };
+  }, [hasPrs]);
   const stats = [
     { icon: Clock, label: "Time", value: formatDuration(session.durationSeconds) },
     { icon: Weight, label: "Volume", value: formatVolume(session.totalVolume) },
@@ -104,14 +115,22 @@ export function WorkoutComplete({ session }: { session: WorkoutSession }) {
             <Trophy className="size-5" aria-hidden />
             New personal {session.prs.length === 1 ? "record" : "records"}
           </p>
-          <ul className="mt-3 space-y-2">
-            {session.prs.map((pr) => (
-              <li key={pr.exercise} className="flex justify-between gap-4 text-sm">
+          {/* Each record flips up into place like a card being turned over. */}
+          <ul className="mt-3 space-y-2 [perspective:700px]">
+            {session.prs.map((pr, i) => (
+              <motion.li
+                key={pr.exercise}
+                initial={{ rotateX: -95, opacity: 0 }}
+                animate={{ rotateX: 0, opacity: 1 }}
+                transition={{ delay: 1.35 + i * 0.12, type: "spring", stiffness: 160, damping: 16 }}
+                style={{ transformOrigin: "50% 0%" }}
+                className="flex justify-between gap-4 rounded-xl bg-amber-400/10 px-3 py-2 text-sm"
+              >
                 <span>{pr.exerciseName}</span>
                 <span className="font-semibold">
                   {pr.weight} kg × {pr.reps}
                 </span>
-              </li>
+              </motion.li>
             ))}
           </ul>
         </motion.div>
