@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Tilt } from "@/components/motion/tilt";
 import Link from "next/link";
 import { Dumbbell, History, Play, Scan } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/stat-card";
@@ -67,11 +68,13 @@ export default function MyWorkouts() {
               ))}
             </div>
           )}
-          <Card className="mb-6 bg-linear-to-br from-primary/20 via-white/[0.03] to-transparent">
-            <p className="text-sm text-muted-foreground">Your plan · from {plan.createdBy.name}</p>
-            <h2 className="font-display mt-1 text-3xl font-semibold sm:text-4xl">{plan.name}</h2>
-            {plan.description ? <p className="mt-2 max-w-2xl text-muted-foreground">{plan.description}</p> : null}
-          </Card>
+          <Tilt className="mb-6" max={4}>
+            <Card className="bg-linear-to-br from-primary/20 via-white/[0.03] to-transparent">
+              <p className="text-sm text-muted-foreground">Your plan · from {plan.createdBy.name}</p>
+              <h2 className="font-display mt-1 text-3xl font-semibold sm:text-4xl">{plan.name}</h2>
+              {plan.description ? <p className="mt-2 max-w-2xl text-muted-foreground">{plan.description}</p> : null}
+            </Card>
+          </Tilt>
           <PlanDayView
             key={plan.id}
             days={plan.days}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useState } from "react";
+import { Tilt } from "@/components/motion/tilt";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Archive, BadgeIndianRupee, CalendarClock, CreditCard, History, Pencil, Plus, RotateCcw, Search, Users } from "lucide-react";
@@ -200,41 +201,43 @@ function PlansTab({ canEdit }: { canEdit: boolean }) {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {plans.data?.map((plan, i) => (
             <motion.div key={plan.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-              <Card className={cn("flex h-full flex-col", !plan.isActive && "opacity-60")}>
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-lg font-semibold">{plan.name}</h2>
-                  {!plan.isActive && <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs text-muted-foreground">Archived</span>}
-                </div>
-                <p className="font-display mt-3 text-4xl font-semibold">{formatINR(plan.price)}</p>
-                <p className="text-sm text-muted-foreground">
-                  {durationLabel(plan.durationMonths)}
-                  {plan.durationMonths > 1 ? ` · ${formatINR(Math.round(plan.price / plan.durationMonths))}/month` : ""}
-                </p>
-                {plan.description ? <p className="mt-3 flex-1 text-sm text-muted-foreground">{plan.description}</p> : <span className="flex-1" />}
-                {canEdit && (
-                  <div className="mt-5 flex gap-2 border-t border-white/10 pt-4">
-                    <Button size="sm" variant="ghost" onClick={() => setEditing({ plan })}>
-                      <Pencil className="size-4" aria-hidden />
-                      Edit
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-muted-foreground"
-                      loading={save.isPending && save.variables?.id === plan.id}
-                      onClick={() =>
-                        save.mutate(
-                          { id: plan.id, isActive: !plan.isActive },
-                          { onSuccess: (p) => toast({ title: p.isActive ? `${p.name} is on sale again` : `${p.name} archived`, description: p.isActive ? undefined : "Existing memberships are unaffected." }) },
-                        )
-                      }
-                    >
-                      {plan.isActive ? <Archive className="size-4" aria-hidden /> : <RotateCcw className="size-4" aria-hidden />}
-                      {plan.isActive ? "Archive" : "Restore"}
-                    </Button>
+              <Tilt className="h-full" max={6}>
+                <Card className={cn("flex h-full flex-col", !plan.isActive && "opacity-60")}>
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="text-lg font-semibold">{plan.name}</h2>
+                    {!plan.isActive && <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs text-muted-foreground">Archived</span>}
                   </div>
-                )}
-              </Card>
+                  <p className="font-display mt-3 text-4xl font-semibold">{formatINR(plan.price)}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {durationLabel(plan.durationMonths)}
+                    {plan.durationMonths > 1 ? ` · ${formatINR(Math.round(plan.price / plan.durationMonths))}/month` : ""}
+                  </p>
+                  {plan.description ? <p className="mt-3 flex-1 text-sm text-muted-foreground">{plan.description}</p> : <span className="flex-1" />}
+                  {canEdit && (
+                    <div className="mt-5 flex gap-2 border-t border-white/10 pt-4">
+                      <Button size="sm" variant="ghost" onClick={() => setEditing({ plan })}>
+                        <Pencil className="size-4" aria-hidden />
+                        Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-muted-foreground"
+                        loading={save.isPending && save.variables?.id === plan.id}
+                        onClick={() =>
+                          save.mutate(
+                            { id: plan.id, isActive: !plan.isActive },
+                            { onSuccess: (p) => toast({ title: p.isActive ? `${p.name} is on sale again` : `${p.name} archived`, description: p.isActive ? undefined : "Existing memberships are unaffected." }) },
+                          )
+                        }
+                      >
+                        {plan.isActive ? <Archive className="size-4" aria-hidden /> : <RotateCcw className="size-4" aria-hidden />}
+                        {plan.isActive ? "Archive" : "Restore"}
+                      </Button>
+                    </div>
+                  )}
+                </Card>
+              </Tilt>
             </motion.div>
           ))}
         </div>

@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Crown } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useSession } from "@/hooks/use-session";
+import { CameraPhoto } from "@/components/motion/camera-photo";
 import { ROLE_HOME, canVisit, safeNext } from "@/lib/access";
 
 type AuthCardProps = { title: string; subtitle: string; footer: React.ReactNode; children: React.ReactNode };
@@ -27,17 +27,7 @@ export function AuthCard({ title, subtitle, footer, children }: AuthCardProps) {
     <div className="grid flex-1 lg:grid-cols-2">
       {/* Same photo and type as the landing hero, so signing in feels like the same product. */}
       <aside className="relative hidden overflow-hidden bg-background text-white lg:flex lg:flex-col lg:justify-between lg:p-16">
-        <Image
-          src="/hero-gym.webp"
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="high"
-          quality={90}
-          sizes="50vw"
-          className="object-cover"
-          aria-hidden
-        />
+        <CameraPhoto src="/hero-gym.webp" sizes="50vw" />
         <div className="absolute inset-0 bg-linear-to-t from-background via-red-950/40 to-black/40" aria-hidden />
         <Logo className="relative text-white" />
         <div className="relative">

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -99,12 +99,26 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: PageHeaderProp
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-          {title}
-        </h1>
+        <PageTitle>{title}</PageTitle>
         {subtitle ? <p className="mt-3 max-w-xl text-base text-muted-foreground">{subtitle}</p> : null}
       </div>
       {actions}
     </header>
+  );
+}
+
+// The page title swings up into place in 3D, like a sign flipping upright. Plain with "reduce motion".
+function PageTitle({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.h1
+      className="font-display text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl lg:text-6xl"
+      initial={reduce ? false : { opacity: 0, rotateX: -70, y: 18 }}
+      animate={{ opacity: 1, rotateX: 0, y: 0 }}
+      transition={{ type: "spring", stiffness: 110, damping: 16, delay: 0.08 }}
+      style={reduce ? undefined : { transformPerspective: 800, transformOrigin: "50% 100%" }}
+    >
+      {children}
+    </motion.h1>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, Clock, Repeat, Timer, Weight } from "lucide-react";
 import { MuscleIconTile, Tag } from "@/components/workouts/exercise-bits";
 import type { PlanDay } from "@/lib/types";
@@ -21,6 +21,7 @@ function Stat({ icon: Icon, children }: { icon: typeof Clock; children: React.Re
 export function PlanDayView({ days, action }: { days: PlanDay[]; action?: (dayIndex: number) => React.ReactNode }) {
   const [active, setActive] = useState(0);
   const [openRow, setOpenRow] = useState<number | null>(null);
+  const reduce = useReducedMotion();
   const day = days[active];
 
   return (
@@ -60,9 +61,11 @@ export function PlanDayView({ days, action }: { days: PlanDay[]; action?: (dayIn
           return (
             <motion.li
               key={`${active}-${i}`}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: i * 0.04 }}
+              // Rows tip up into place one after another (a flat fade with "reduce motion").
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, rotateX: 28 }}
+              animate={{ opacity: 1, y: 0, rotateX: 0 }}
+              transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 170, damping: 20, delay: i * 0.05 }}
+              style={reduce ? undefined : { transformPerspective: 900, transformOrigin: "50% 0%" }}
               className="rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-xl"
             >
               <button

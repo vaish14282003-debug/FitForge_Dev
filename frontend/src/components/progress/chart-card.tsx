@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BarChart3, Table2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
 // Literal values of the theme tokens: chart libraries draw SVG attributes, which can't read Tailwind classes.
@@ -33,27 +34,29 @@ type ChartCardProps = {
 export function ChartCard({ title, subtitle, actions, table, className, children }: ChartCardProps) {
   const [asTable, setAsTable] = useState(false);
   return (
-    <Card className={cn("flex flex-col", className)}>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl font-semibold">{title}</h2>
-          {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
+    <Reveal className={cn("flex", className)}>
+      <Card className="flex w-full flex-col">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">{title}</h2>
+            {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {actions}
+            <button
+              type="button"
+              onClick={() => setAsTable((v) => !v)}
+              aria-pressed={asTable}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-white/20 hover:text-foreground"
+            >
+              {asTable ? <BarChart3 className="size-3.5" aria-hidden /> : <Table2 className="size-3.5" aria-hidden />}
+              {asTable ? "Chart" : "Table"}
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {actions}
-          <button
-            type="button"
-            onClick={() => setAsTable((v) => !v)}
-            aria-pressed={asTable}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-white/20 hover:text-foreground"
-          >
-            {asTable ? <BarChart3 className="size-3.5" aria-hidden /> : <Table2 className="size-3.5" aria-hidden />}
-            {asTable ? "Chart" : "Table"}
-          </button>
-        </div>
-      </div>
-      {asTable ? <div className="max-h-72 overflow-y-auto">{table}</div> : children}
-    </Card>
+        {asTable ? <div className="max-h-72 overflow-y-auto">{table}</div> : children}
+      </Card>
+    </Reveal>
   );
 }
 
