@@ -8,6 +8,27 @@ test("landing page shows the hero and links to sign-up @mobile", async ({ page }
   await expect(page).toHaveURL(/\/register/);
 });
 
+test("landing scenes: intro can be skipped, each world brings its content and illustration @mobile", async ({ page }) => {
+  await page.goto("/");
+  // Any key skips the intro (it also never shows with "reduce motion").
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".ff-intro")).toHaveCount(0);
+
+  for (const [id, title, figure] of [
+    ["members", /Log every\s*set\./, /workout logger/],
+    ["trainers", /Build the\s*plan\./, /training plan/],
+    ["owners", /Run the\s*gym\./, /owner dashboard/],
+    ["muscles", /See every\s*muscle\./, /Muscle Intelligence/],
+  ] as const) {
+    await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+    await expect(page.getByRole("figure", { name: figure })).toBeVisible();
+  }
+  await page.locator("#start").scrollIntoViewIfNeeded();
+  await page.locator("#start").getByRole("link", { name: "Create your account" }).click();
+  await expect(page).toHaveURL(/\/register/);
+});
+
 test("signed-out visitors are sent to login and returned afterwards", async ({ page }) => {
   await page.goto("/progress");
   await expect(page).toHaveURL(/\/login\?next=%2Fprogress/);

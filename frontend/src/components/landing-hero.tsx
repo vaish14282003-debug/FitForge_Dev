@@ -97,10 +97,10 @@ export function LandingHero() {
   });
 
   return (
-    <section ref={sectionRef} className="relative flex min-h-svh flex-col overflow-hidden bg-background text-white [perspective:1200px]">
+    <section ref={sectionRef} className="relative flex min-h-svh flex-col overflow-hidden bg-background text-white">
       {/* Camera layers: scroll pull-back > pointer drift > arrival focus pull. Oversized so drifting never shows an edge. */}
       <motion.div className="absolute inset-0" style={camera.animate ? camera.pullBack : undefined} aria-hidden>
-        <motion.div className="absolute -inset-[4%]" style={camera.pointer ? camera.photo : undefined}>
+        <motion.div className="absolute -inset-[4%]" style={camera.pointer ? { ...camera.photo, transformPerspective: 1200 } : undefined}>
           <motion.div
             className="absolute inset-0"
             initial={camera.animate ? { scale: 1.16, filter: "blur(10px)" } : false}

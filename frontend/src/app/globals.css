@@ -159,3 +159,106 @@ body {
     animation: none;
   }
 }
+
+/* ---- Landing page intro (components/landing/intro-curtain.tsx) ---- */
+.ff-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  animation: ff-intro-release 0s linear 1.5s forwards;
+}
+html[data-intro-seen] .ff-intro {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-intro {
+    display: none;
+  }
+}
+.ff-intro--leaving {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.ff-intro__half {
+  position: absolute;
+  inset-inline: 0;
+  height: 50.5%;
+  background: #050202;
+  animation: ff-intro-split 0.75s cubic-bezier(0.7, 0, 0.2, 1) 1.45s forwards;
+}
+.ff-intro__half--top {
+  top: 0;
+}
+.ff-intro__half--bottom {
+  bottom: 0;
+  --ff-dir: 1;
+}
+.ff-intro__half--top {
+  --ff-dir: -1;
+}
+.ff-intro__line {
+  position: absolute;
+  top: 50%;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ff2d1f, #ffd2cc, #ff2d1f, transparent);
+  box-shadow: 0 0 24px 4px rgba(255, 45, 31, 0.6);
+  transform: scaleX(0);
+  animation:
+    ff-intro-line 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards,
+    ff-intro-out 0.35s ease-in 1.3s forwards;
+}
+.ff-intro__word {
+  position: relative;
+  display: flex;
+  gap: 0.02em;
+  font-size: clamp(2.6rem, 9vw, 7.5rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #fff;
+  margin-top: -0.9em;
+  animation: ff-intro-out 0.35s ease-in 1.3s forwards;
+}
+.ff-intro__word span {
+  opacity: 0;
+  transform: translateY(40%);
+  filter: blur(12px);
+  animation: ff-intro-letter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ff-intro-line {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes ff-intro-letter {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes ff-intro-out {
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@keyframes ff-intro-split {
+  to {
+    transform: translateY(calc(var(--ff-dir) * 100%));
+  }
+}
+@keyframes ff-intro-release {
+  to {
+    pointer-events: none;
+  }
+}
+
+/* Landing page: gentle snapping between full-screen scenes. */
+html.ff-snap {
+  scroll-snap-type: y proximity;
+}

@@ -33,6 +33,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
+      // The landing page marks <html> before React loads (intro already seen this visit).
+      suppressHydrationWarning
       lang="en"
       className={`dark ${geistMono.variable} ${fraunces.variable} ${jakarta.variable} h-full antialiased`}
     >
