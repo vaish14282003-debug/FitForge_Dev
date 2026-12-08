@@ -48,7 +48,16 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new ApiError(res.status, data?.message ?? "Something went wrong", data?.details);
+    throw new ApiError(res.status, data?.message ?? fallbackMessage(res.status), data?.details);
   }
   return data as T;
+}
+
+// The API always answers errors with a JSON message. A server error without one came from the
+// website's /api proxy: the API itself couldn't be reached (not started, crashed, or redeploying).
+export function fallbackMessage(status: number) {
+  if (status < 500) return "Something went wrong";
+  return process.env.NODE_ENV === "development"
+    ? "Can't reach the FitForge API. Start it with: cd backend && npm run dev"
+    : "Can't reach the FitForge server right now. Please try again in a moment.";
 }

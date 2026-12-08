@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackMessage } from "./api";
 import { canVisit, safeNext } from "./access";
 import { addDay, durationLabel, formatINR, previewEnd } from "./membership";
 import type { Permission, Role, Session } from "./types";
@@ -76,5 +77,13 @@ describe("workout helpers", () => {
     expect(formatDuration(75 * 60)).toBe("1 h 15 min");
     expect(formatVolume(950)).toBe("950 kg");
     expect(formatVolume(4250)).toBe("4.3 t");
+  });
+});
+
+describe("fallbackMessage", () => {
+  it("explains an unreachable API instead of a vague error", () => {
+    expect(fallbackMessage(500)).toMatch(/Can't reach the FitForge/);
+    expect(fallbackMessage(502)).toMatch(/Can't reach the FitForge/);
+    expect(fallbackMessage(400)).toBe("Something went wrong");
   });
 });
