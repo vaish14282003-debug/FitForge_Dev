@@ -9,15 +9,15 @@ export function SessionStats({ session, className }: { session: WorkoutSession; 
   const cls = ["flex flex-wrap gap-2 text-sm", className].filter(Boolean).join(" ");
   return (
     <div className={cls}>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.06] px-3 py-1">
         <Clock className="size-3.5 text-accent-text" aria-hidden />
         {formatDuration(session.durationSeconds)}
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.06] px-3 py-1">
         <Weight className="size-3.5 text-accent-text" aria-hidden />
         {formatVolume(session.totalVolume)}
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.06] px-3 py-1">
         <Layers className="size-3.5 text-accent-text" aria-hidden />
         {session.completedSets} sets
       </span>
@@ -39,7 +39,7 @@ export function SessionDetail({ session }: { session: WorkoutSession }) {
       <SessionStats session={session} />
       <ol className="space-y-3">
         {session.entries.map((entry, i) => (
-          <li key={`${entry.exercise}-${i}`} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <li key={`${entry.exercise}-${i}`} className="rounded-2xl border border-ink/10 bg-ink/[0.03] p-4">
             <div className="flex items-center gap-3">
               <MuscleIconTile group={entry.muscleGroup} className="size-9" />
               <p className="min-w-0 flex-1 truncate font-semibold">{entry.exerciseName}</p>
@@ -59,7 +59,7 @@ export function SessionDetail({ session }: { session: WorkoutSession }) {
                   </span>
                 ))}
               {entry.sets.some((set) => !set.done) && (
-                <span className="rounded-xl bg-white/[0.04] px-3 py-1.5 text-sm text-muted-foreground">
+                <span className="rounded-xl bg-ink/[0.04] px-3 py-1.5 text-sm text-muted-foreground">
                   {entry.sets.every((set) => !set.done) ? "Skipped" : `+${entry.sets.filter((set) => !set.done).length} skipped`}
                 </span>
               )}
@@ -68,7 +68,7 @@ export function SessionDetail({ session }: { session: WorkoutSession }) {
         ))}
       </ol>
       {session.notes ? (
-        <div className="rounded-2xl bg-white/[0.04] p-4 text-sm">
+        <div className="rounded-2xl bg-ink/[0.04] p-4 text-sm">
           <p className="mb-1 font-semibold">Member&apos;s note</p>
           <p className="text-muted-foreground">{session.notes}</p>
         </div>

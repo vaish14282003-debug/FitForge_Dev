@@ -26,12 +26,12 @@ export function AuthCard({ title, subtitle, footer, children }: AuthCardProps) {
   return (
     <div className="grid flex-1 lg:grid-cols-2">
       {/* Same photo and type as the landing hero, so signing in feels like the same product. */}
-      <aside className="relative hidden overflow-hidden bg-background text-white lg:flex lg:flex-col lg:justify-between lg:p-16">
+      <aside className="relative hidden overflow-hidden bg-background text-ink lg:flex lg:flex-col lg:justify-between lg:p-16">
         <CameraPhoto src="/hero-gym.webp" sizes="50vw" />
-        <div className="absolute inset-0 bg-linear-to-t from-background via-red-950/40 to-black/40" aria-hidden />
-        <Logo className="relative text-white" />
+        <div className="absolute inset-0 bg-linear-to-t from-background via-red-950/40 to-paper/40" aria-hidden />
+        <Logo className="relative text-ink" />
         <div className="relative">
-          <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-medium text-white/80 backdrop-blur">
+          <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-ink/15 bg-paper/30 px-3 py-1.5 text-xs font-medium text-ink/80 backdrop-blur">
             <Crown className="size-4 text-accent-text" aria-hidden />
             Members · Trainers · Gyms
           </p>

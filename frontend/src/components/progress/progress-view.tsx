@@ -68,7 +68,7 @@ function MeasurementsCard({ metrics }: { metrics: BodyMetric[] }) {
       {rows.length === 0 ? (
         <p className="mt-6 text-sm text-muted-foreground">No measurements yet. Add them when you log a weigh-in.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-white/5">
+        <ul className="mt-4 divide-y divide-ink/5">
           {rows.map((row) => (
             <li key={row.key} className="flex items-center justify-between gap-3 py-3">
               <span className="font-medium">{row.label}</span>
@@ -97,7 +97,7 @@ function WeighIns({ metrics, editable }: { metrics: BodyMetric[]; editable: bool
       {recent.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">Nothing logged yet.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-white/5">
+        <ul className="mt-4 divide-y divide-ink/5">
           {recent.map((m) => (
             <li key={m.id} className="flex items-center gap-3 py-2.5">
               <span className="w-16 shrink-0 text-sm text-muted-foreground">{shortDate(m.day)}</span>
@@ -185,15 +185,15 @@ export function ProgressView({ memberId }: { memberId?: string }) {
       </div>
 
       {goalPct != null && (
-        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+        <div className="rounded-3xl border border-ink/10 bg-ink/[0.03] p-5">
           <div className="mb-2 flex justify-between text-sm">
             <span className="text-muted-foreground">
               {first!.weight} kg → <span className="font-semibold text-foreground">{goal} kg</span>
             </span>
             <span className="font-semibold">{goalPct}%</span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to goal weight">
-            <FillBar percent={goalPct} className="h-full rounded-full bg-linear-to-r from-primary to-[#ff7a4d]" />
+          <div className="h-2.5 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to goal weight">
+            <FillBar percent={goalPct} className="h-full rounded-full bg-linear-to-r from-primary to-primary-soft" />
           </div>
         </div>
       )}
@@ -243,7 +243,7 @@ export function ProgressView({ memberId }: { memberId?: string }) {
           )
         }
         actions={
-          <div className="isolate flex rounded-full border border-white/10 bg-white/5 p-0.5" role="group" aria-label="Strength measure">
+          <div className="isolate flex rounded-full border border-ink/10 bg-ink/5 p-0.5" role="group" aria-label="Strength measure">
             {(
               [
                 ["e1rm", "Est. 1RM"],
@@ -257,10 +257,10 @@ export function ProgressView({ memberId }: { memberId?: string }) {
                 onClick={() => setMetric(value)}
                 className={cn(
                   "relative rounded-full px-3 py-1 text-xs font-medium transition-colors",
-                  metric === value ? "text-black" : "text-muted-foreground hover:text-foreground",
+                  metric === value ? "text-paper" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {metric === value && <SlidePill group="lift-metric" className="bg-white" />}
+                {metric === value && <SlidePill group="lift-metric" className="bg-ink" />}
                 {label}
               </button>
             ))}
@@ -289,8 +289,8 @@ export function ProgressView({ memberId }: { memberId?: string }) {
                 className={cn(
                   "shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
                   e.exercise === exerciseId
-                    ? "border-primary bg-primary text-white"
-                    : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
                 )}
               >
                 {e.name}

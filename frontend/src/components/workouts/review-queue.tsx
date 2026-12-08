@@ -46,7 +46,7 @@ function ReviewDialog({ session, onClose }: { session: WorkoutSession | null; on
               maxLength={500}
               autoFocus
               placeholder="e.g. Solid session. Add 2.5 kg to the bench next time."
-              className="w-full rounded-xl border border-border bg-white/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+              className="w-full rounded-xl border border-border bg-ink/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
             />
           </label>
           <FormError message={review.error?.message} />
@@ -104,7 +104,7 @@ export function ReviewQueue({ sessions, loading }: { sessions: WorkoutSession[] 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
-              className="flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-xl sm:p-5"
+              className="flex flex-wrap items-center gap-4 rounded-3xl border border-ink/10 bg-ink/[0.03] p-4 backdrop-blur-xl sm:p-5"
             >
               <Avatar name={session.member.name} src={session.member.avatarUrl} />
               <div className="min-w-0 flex-1">

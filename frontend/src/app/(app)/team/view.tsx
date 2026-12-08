@@ -148,7 +148,7 @@ export default function TeamPage() {
       <PageHeader eyebrow="People" title={<>Your <span className="text-primary">team</span></>} subtitle="Everyone with an account at your gym." />
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="isolate flex gap-1 rounded-full border border-white/10 bg-white/5 p-1" role="tablist">
+        <div className="isolate flex gap-1 rounded-full border border-ink/10 bg-ink/5 p-1" role="tablist">
           {tabs.map(({ role, label }) => (
             <button
               key={role}
@@ -160,7 +160,7 @@ export default function TeamPage() {
               }}
               className={cn(
                 "relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200",
-                role === tab.role ? "text-white" : "text-muted-foreground hover:text-foreground",
+                role === tab.role ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {role === tab.role && <SlidePill group="team-tabs" className="bg-primary shadow-[0_6px_20px_-8px_var(--primary)]" />}
@@ -191,7 +191,7 @@ export default function TeamPage() {
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-left text-sm">
             <thead className="text-xs font-medium text-muted-foreground">
-              <tr className="border-b border-white/10">
+              <tr className="border-b border-ink/10">
                 <th className="px-6 py-3 font-medium">Name</th>
                 <th className="px-6 py-3 font-medium">Email</th>
                 {tab.role === "MEMBER" && <th className="px-6 py-3 font-medium">Trainer</th>}
@@ -201,9 +201,9 @@ export default function TeamPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-ink/5">
               {users.data?.map((user) => (
-                <tr key={user.id} className={cn("transition-colors hover:bg-white/[0.03]", !user.isActive && "opacity-60")}>
+                <tr key={user.id} className={cn("transition-colors hover:bg-ink/[0.03]", !user.isActive && "opacity-60")}>
                   <td className="px-6 py-4">
                     <span className="flex items-center gap-3 font-medium">
                       <Avatar name={user.name} src={user.avatarUrl} />
@@ -214,7 +214,7 @@ export default function TeamPage() {
                       ) : (
                         user.name
                       )}
-                      {!user.isActive && <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-xs font-normal text-muted-foreground">Deactivated</span>}
+                      {!user.isActive && <span className="rounded-full bg-ink/[0.08] px-2 py-0.5 text-xs font-normal text-muted-foreground">Deactivated</span>}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-muted-foreground">{user.email}</td>

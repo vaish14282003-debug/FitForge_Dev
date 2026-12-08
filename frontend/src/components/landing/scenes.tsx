@@ -18,7 +18,7 @@ function Chips({ items, accent }: { items: string[]; accent: string }) {
   return (
     <ul className="mt-8 flex flex-wrap gap-2">
       {items.map((item) => (
-        <li key={item} className="rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1.5 text-xs font-medium text-white/80 backdrop-blur sm:text-sm">
+        <li key={item} className="rounded-full border border-ink/12 bg-ink/[0.05] px-3.5 py-1.5 text-xs font-medium text-ink/80 backdrop-blur sm:text-sm">
           <span className="mr-2 inline-block size-1.5 rounded-full align-middle" style={{ background: accent }} aria-hidden />
           {item}
         </li>
@@ -51,7 +51,7 @@ function Panel({ children, label }: { children: ReactNode; label: string }) {
         variants={variants}
         transition={{ duration: 1.1, ease, delay: 0.15 }}
         style={reduce ? undefined : { transformPerspective: 1200 }}
-        className="rounded-[28px] border border-white/12 bg-black/45 p-5 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6"
+        className="rounded-[28px] border border-ink/12 bg-paper/45 p-5 shadow-[0_40px_120px_-40px_rgba(29,51,38,0.35)] backdrop-blur-xl sm:p-6"
       >
         {children}
       </motion.figure>
@@ -75,7 +75,7 @@ function Scene({ index, eyebrow, title, body, chips, panel }: { index: number; e
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
         {/* On small screens the floating 3D objects pass behind the copy: a soft glass backing keeps it readable. */}
-        <div className="max-lg:-mx-2 max-lg:rounded-3xl max-lg:bg-black/35 max-lg:p-5 max-lg:backdrop-blur-md">
+        <div className="max-lg:-mx-2 max-lg:rounded-3xl max-lg:bg-paper/35 max-lg:p-5 max-lg:backdrop-blur-md">
           <motion.p {...rise(0)} viewport={{ once: true, amount: 0.5 }} className="text-xs font-semibold tracking-[0.3em] uppercase" style={{ color: world.glow }}>
             {String(index).padStart(2, "0")} · {eyebrow}
           </motion.p>
@@ -87,7 +87,7 @@ function Scene({ index, eyebrow, title, body, chips, panel }: { index: number; e
           >
             {title}
           </motion.h2>
-          <motion.p {...rise(2)} viewport={{ once: true, amount: 0.5 }} className="mt-6 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg">
+          <motion.p {...rise(2)} viewport={{ once: true, amount: 0.5 }} className="mt-6 max-w-lg text-base leading-relaxed text-ink/70 sm:text-lg">
             {body}
           </motion.p>
           <motion.div {...rise(3)} viewport={{ once: true, amount: 0.5 }}>
@@ -107,9 +107,9 @@ function SetRow({ n, weight, reps, delay, pr }: { n: number; weight: string; rep
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true }}
       transition={{ delay, duration: 0.5, ease }}
-      className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-4 py-3"
+      className="flex items-center gap-3 rounded-2xl bg-ink/[0.05] px-4 py-3"
     >
-      <span className="w-5 text-sm text-white/50">{n}</span>
+      <span className="w-5 text-sm text-ink/50">{n}</span>
       <span className="flex-1 text-sm font-semibold tabular-nums">
         {weight} kg × {reps}
       </span>
@@ -119,7 +119,7 @@ function SetRow({ n, weight, reps, delay, pr }: { n: number; weight: string; rep
         whileInView={{ scale: 1 }}
         viewport={{ once: true }}
         transition={{ delay: delay + 0.35, type: "spring", stiffness: 400, damping: 15 }}
-        className="grid size-7 place-items-center rounded-full bg-primary text-white"
+        className="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground"
       >
         <Check className="size-4" aria-hidden />
       </motion.span>
@@ -134,25 +134,25 @@ const PANELS = {
         <p className="flex items-center gap-2 text-sm font-semibold">
           <Dumbbell className="size-4 text-primary" aria-hidden /> Barbell Bench Press
         </p>
-        <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-white/60">Rest 2:00</span>
+        <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-xs text-ink/60">Rest 2:00</span>
       </div>
       <ul className="mt-4 space-y-2">
         <SetRow n={1} weight="60" reps={8} delay={0.5} />
         <SetRow n={2} weight="62.5" reps={8} delay={0.75} />
         <SetRow n={3} weight="65" reps={6} delay={1} pr />
       </ul>
-      <p className="mt-4 flex items-center gap-2 text-xs text-white/50">
+      <p className="mt-4 flex items-center gap-2 text-xs text-ink/50">
         <Trophy className="size-3.5 text-amber-300" aria-hidden /> Example: a new personal record
       </p>
     </Panel>
   ),
   trainers: (
     <Panel label="Example of a training plan">
-      <p className="text-xs text-white/50">Example plan</p>
+      <p className="text-xs text-ink/50">Example plan</p>
       <p className="font-display mt-1 text-2xl font-semibold">Push · Pull · Legs</p>
       <div className="mt-4 flex gap-2">
         {["Push", "Pull", "Legs"].map((d, i) => (
-          <span key={d} className={`rounded-full px-3 py-1 text-xs font-semibold ${i === 0 ? "bg-white text-black" : "bg-white/[0.07] text-white/60"}`}>
+          <span key={d} className={`rounded-full px-3 py-1 text-xs font-semibold ${i === 0 ? "bg-ink text-paper" : "bg-ink/[0.07] text-ink/60"}`}>
             Day {i + 1} {d}
           </span>
         ))}
@@ -171,10 +171,10 @@ const PANELS = {
             viewport={{ once: true }}
             transition={{ delay: 0.55 + i * 0.12, duration: 0.6, ease }}
             style={{ transformPerspective: 600, transformOrigin: "50% 0%" }}
-            className="flex justify-between rounded-2xl bg-white/[0.05] px-4 py-3 text-sm"
+            className="flex justify-between rounded-2xl bg-ink/[0.05] px-4 py-3 text-sm"
           >
             <span>{name}</span>
-            <span className="text-white/60 tabular-nums">{sets}</span>
+            <span className="text-ink/60 tabular-nums">{sets}</span>
           </motion.li>
         ))}
       </ol>
@@ -182,7 +182,7 @@ const PANELS = {
   ),
   owners: (
     <Panel label="Example of the owner dashboard">
-      <p className="text-xs text-white/50">Example gym · today</p>
+      <p className="text-xs text-ink/50">Example gym · today</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {[
           { icon: Users, label: "Active members", value: "248" },
@@ -197,11 +197,11 @@ const PANELS = {
             viewport={{ once: true }}
             transition={{ delay: 0.5 + i * 0.1, duration: 0.6, ease }}
             style={{ transformPerspective: 700 }}
-            className="rounded-2xl bg-white/[0.05] p-4"
+            className="rounded-2xl bg-ink/[0.05] p-4"
           >
             <Icon className="size-4 text-amber-300" aria-hidden />
             <p className="font-display mt-3 text-3xl font-semibold">{value}</p>
-            <p className="text-xs text-white/55">{label}</p>
+            <p className="text-xs text-ink/55">{label}</p>
           </motion.div>
         ))}
       </div>
@@ -209,7 +209,7 @@ const PANELS = {
   ),
   muscles: (
     <Panel label="Example of Muscle Intelligence">
-      <p className="text-xs text-white/50">Example · Barbell Bench Press trains</p>
+      <p className="text-xs text-ink/50">Example · Barbell Bench Press trains</p>
       <ul className="mt-4 space-y-3">
         {[
           { name: "Chest (pectoralis major)", level: 1, tag: "Primary" },
@@ -221,7 +221,7 @@ const PANELS = {
               <span>{m.name}</span>
               <span className={m.tag === "Primary" ? "text-primary" : "text-amber-300"}>{m.tag}</span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink/10">
               <motion.div
                 initial={{ width: 0 }}
                 whileInView={{ width: `${m.level * 100}%` }}
@@ -233,7 +233,7 @@ const PANELS = {
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-xs text-white/50">In the app: rotate a 3D anatomy model and tap any muscle.</p>
+      <p className="mt-5 text-xs text-ink/50">In the app: rotate a 3D anatomy model and tap any muscle.</p>
     </Panel>
   ),
 };
@@ -252,10 +252,10 @@ function WorldDots() {
           onClick={() => document.querySelector(`[data-world="${i}"]`)?.scrollIntoView({ behavior: "smooth" })}
           className="group flex items-center justify-end gap-2"
         >
-          <span className="text-xs text-white/0 transition group-hover:text-white/70">{w.label}</span>
+          <span className="text-xs text-ink/0 transition group-hover:text-ink/70">{w.label}</span>
           <span
             className="block h-2 rounded-full transition-all duration-500"
-            style={{ width: i === active ? 22 : 8, background: i === active ? w.glow : "rgba(255,255,255,0.35)" }}
+            style={{ width: i === active ? 22 : 8, background: i === active ? w.glow : "rgba(29,51,38,0.22)" }}
           />
         </button>
       ))}
@@ -295,7 +295,7 @@ export function Scenes() {
   }, []);
 
   return (
-    <div ref={ref} className="relative overflow-x-clip text-white">
+    <div ref={ref} className="relative overflow-x-clip text-ink">
       <WorldDots />
       <Scene
         index={1}
@@ -380,12 +380,12 @@ export function Scenes() {
         >
           <Link
             href="/register"
-            className="group inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold shadow-[0_10px_40px_-10px_var(--primary)] transition hover:brightness-110"
+            className="group inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold text-primary-foreground shadow-[0_10px_40px_-10px_var(--primary)] transition hover:bg-primary-deep"
           >
             Create your account
             <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
           </Link>
-          <Link href="/login" className="inline-flex items-center rounded-full border border-white/20 bg-white/[0.05] px-8 py-4 text-base font-semibold backdrop-blur transition hover:bg-white/10">
+          <Link href="/login" className="inline-flex items-center rounded-full border border-ink/20 bg-ink/[0.05] px-8 py-4 text-base font-semibold backdrop-blur transition hover:bg-ink/10">
             Log in
           </Link>
         </motion.div>

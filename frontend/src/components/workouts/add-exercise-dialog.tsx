@@ -91,7 +91,7 @@ export function AddExerciseDialog({ open, onClose }: { open: boolean; onClose: (
           <textarea
             id="ex-instructions"
             rows={3}
-            className="w-full rounded-xl border border-border bg-white/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 hover:border-white/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+            className="w-full rounded-xl border border-border bg-ink/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 hover:border-ink/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
             {...register("instructions")}
           />
         </Field>
@@ -101,7 +101,7 @@ export function AddExerciseDialog({ open, onClose }: { open: boolean; onClose: (
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={(e) => setImage(e.target.files?.[0] ?? null)}
-            className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-white/15"
+            className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-full file:border-0 file:bg-ink/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-ink/15"
           />
         </Field>
         <FormError message={createExercise.error?.message} />

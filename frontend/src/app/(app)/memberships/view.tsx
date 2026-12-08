@@ -35,7 +35,7 @@ const STANDING_STYLE: Record<Standing, string> = {
   EXPIRING: "bg-amber-400/15 text-amber-300",
   UPCOMING: "bg-sky-500/15 text-sky-300",
   EXPIRED: "bg-primary/15 text-accent-text",
-  NONE: "bg-white/[0.06] text-muted-foreground",
+  NONE: "bg-ink/[0.06] text-muted-foreground",
 };
 
 function detail(entry: RosterEntry) {
@@ -92,7 +92,7 @@ function MembersTab() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search members"
-            className="h-12 w-full rounded-full border border-white/10 bg-white/[0.04] pr-4 pl-11 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+            className="h-12 w-full rounded-full border border-ink/10 bg-ink/[0.04] pr-4 pl-11 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
           />
         </label>
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter members">
@@ -104,11 +104,11 @@ function MembersTab() {
               onClick={() => setFilter(f.value)}
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition",
-                filter === f.value ? "border-primary bg-primary text-white" : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+                filter === f.value ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-primary-foreground/[0.04] text-muted-foreground hover:text-foreground",
               )}
             >
               {f.label}
-              <span className={cn("rounded-full px-1.5 text-xs", filter === f.value ? "bg-white/20" : "bg-white/10")}>{counts[f.value] ?? 0}</span>
+              <span className={cn("rounded-full px-1.5 text-xs", filter === f.value ? "bg-ink/20" : "bg-ink/10")}>{counts[f.value] ?? 0}</span>
             </button>
           ))}
         </div>
@@ -134,7 +134,7 @@ function MembersTab() {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(i, 10) * 0.03 }}
-                className="flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-xl sm:p-5"
+                className="flex flex-wrap items-center gap-4 rounded-3xl border border-ink/10 bg-ink/[0.03] p-4 backdrop-blur-xl sm:p-5"
               >
                 <Avatar name={entry.member.name} src={entry.member.avatarUrl} />
                 <div className="min-w-0 flex-1">
@@ -205,7 +205,7 @@ function PlansTab({ canEdit }: { canEdit: boolean }) {
                 <Card className={cn("flex h-full flex-col", !plan.isActive && "opacity-60")}>
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="text-lg font-semibold">{plan.name}</h2>
-                    {!plan.isActive && <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs text-muted-foreground">Archived</span>}
+                    {!plan.isActive && <span className="rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-xs text-muted-foreground">Archived</span>}
                   </div>
                   <p className="font-display mt-3 text-4xl font-semibold">{formatINR(plan.price)}</p>
                   <p className="text-sm text-muted-foreground">
@@ -214,7 +214,7 @@ function PlansTab({ canEdit }: { canEdit: boolean }) {
                   </p>
                   {plan.description ? <p className="mt-3 flex-1 text-sm text-muted-foreground">{plan.description}</p> : <span className="flex-1" />}
                   {canEdit && (
-                    <div className="mt-5 flex gap-2 border-t border-white/10 pt-4">
+                    <div className="mt-5 flex gap-2 border-t border-ink/10 pt-4">
                       <Button size="sm" variant="ghost" onClick={() => setEditing({ plan })}>
                         <Pencil className="size-4" aria-hidden />
                         Edit
@@ -284,7 +284,7 @@ export default function MembershipsPage() {
         )}
       </div>
 
-      <div className="mb-6 flex w-fit gap-1 rounded-full border border-white/10 bg-white/5 p-1" role="tablist">
+      <div className="mb-6 flex w-fit gap-1 rounded-full border border-ink/10 bg-ink/5 p-1" role="tablist">
         {(
           [
             ["members", "Members"],
@@ -298,7 +298,7 @@ export default function MembershipsPage() {
             onClick={() => setTab(value)}
             className={cn(
               "rounded-full px-5 py-2 text-sm font-medium transition",
-              tab === value ? "bg-primary text-white shadow-[0_6px_20px_-8px_var(--primary)]" : "text-muted-foreground hover:text-foreground",
+              tab === value ? "bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {label}

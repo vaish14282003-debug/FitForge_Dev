@@ -45,7 +45,7 @@ export function ClientNotes({ memberId }: { memberId: string }) {
           maxLength={1000}
           placeholder="e.g. Left knee sore on deep squats, keep to box squats this week."
           aria-label="New note"
-          className="w-full rounded-xl border border-border bg-white/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+          className="w-full rounded-xl border border-border bg-ink/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
         />
         <div className="flex justify-end">
           <Button type="submit" size="sm" loading={add.isPending} disabled={!body.trim()}>
@@ -58,7 +58,7 @@ export function ClientNotes({ memberId }: { memberId: string }) {
       ) : notes.data?.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">No notes yet. Injuries, preferences and goals worth remembering go here.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-white/5">
+        <ul className="mt-4 divide-y divide-ink/5">
           {notes.data?.map((n) => (
             <li key={n.id} className="flex gap-3 py-3">
               <Avatar name={n.author.name} src={n.author.avatarUrl} className="size-8 text-xs" />

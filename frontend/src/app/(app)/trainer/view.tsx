@@ -88,7 +88,7 @@ export default function TrainerDashboard() {
               <StaggerItem as="li" key={client.id}>
                 <Link
                   href={`/clients/${client.id}`}
-                  className="group flex items-center gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-white/[0.04]"
+                  className="group flex items-center gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-ink/[0.04]"
                 >
                 <Avatar name={client.name} src={client.avatarUrl} />
                 <span className="font-medium">{client.name}</span>

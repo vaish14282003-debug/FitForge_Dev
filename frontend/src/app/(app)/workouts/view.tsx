@@ -60,7 +60,7 @@ export default function MyWorkouts() {
                   onClick={() => setSelected(i)}
                   className={cn(
                     "rounded-full px-4 py-2 text-sm font-medium transition",
-                    p.id === plan.id ? "bg-white text-black" : "bg-white/[0.06] text-muted-foreground hover:text-foreground",
+                    p.id === plan.id ? "bg-ink text-paper" : "bg-ink/[0.06] text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {p.name}
@@ -69,7 +69,7 @@ export default function MyWorkouts() {
             </div>
           )}
           <Tilt className="mb-6" max={4}>
-            <Card className="bg-linear-to-br from-primary/20 via-white/[0.03] to-transparent">
+            <Card className="bg-linear-to-br from-primary/20 via-ink/[0.03] to-transparent">
               <p className="text-sm text-muted-foreground">Your plan · from {plan.createdBy.name}</p>
               <h2 className="font-display mt-1 text-3xl font-semibold sm:text-4xl">{plan.name}</h2>
               {plan.description ? <p className="mt-2 max-w-2xl text-muted-foreground">{plan.description}</p> : null}

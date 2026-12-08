@@ -15,12 +15,12 @@ export type World = {
 };
 
 export const WORLDS: World[] = [
-  { id: "top", label: "FitForge", bg: ["#1a0605", "#050202"], accent: "#ff2d1f", metal: "#d9d4d2", glow: "#ff3b24" },
-  { id: "members", label: "Members", bg: ["#2a0a03", "#090302"], accent: "#ff5a1f", metal: "#e8c9b5", glow: "#ff7a2e" },
-  { id: "trainers", label: "Trainers", bg: ["#0b1218", "#030507"], accent: "#c9d6e3", metal: "#9fb3c4", glow: "#7fb4ff" },
-  { id: "owners", label: "Gym owners", bg: ["#1d1405", "#070502"], accent: "#ffb703", metal: "#e9d39a", glow: "#ffc93c" },
-  { id: "muscles", label: "Muscle Intelligence", bg: ["#1f0508", "#060203"], accent: "#e2382b", metal: "#d99a3a", glow: "#ff4d6d" },
-  { id: "start", label: "Start", bg: ["#240504", "#050202"], accent: "#ff2d1f", metal: "#f2f2f2", glow: "#ff2d1f" },
+  { id: "top", label: "FitForge", bg: ["#e4ead9", "#f5f1e8"], accent: "#2d4a37", metal: "#cfc6b4", glow: "#93a873" },
+  { id: "members", label: "Members", bg: ["#f1e0ca", "#f7f1e6"], accent: "#b8724f", metal: "#dcc9b0", glow: "#d9a27a" },
+  { id: "trainers", label: "Trainers", bg: ["#dde7d6", "#f2f3ea"], accent: "#4f6e3f", metal: "#bcc5b2", glow: "#8fae86" },
+  { id: "owners", label: "Gym owners", bg: ["#efe2c4", "#f6f1e4"], accent: "#a98336", metal: "#e2d1a4", glow: "#d6b261" },
+  { id: "muscles", label: "Muscle Intelligence", bg: ["#f0dbd1", "#f7efe9"], accent: "#a5533f", metal: "#dcbca8", glow: "#d38a73" },
+  { id: "start", label: "Start", bg: ["#dbe4d1", "#f5f1e8"], accent: "#2d4a37", metal: "#d3cbbb", glow: "#93a873" },
 ];
 
 // Which world is on screen. A tiny store, read with useSyncExternalStore (backdrop, dots) or

@@ -36,7 +36,7 @@ function ModelLoading() {
   return (
     <div className="pointer-events-none absolute inset-0 grid place-items-center" role="status" aria-label="Loading anatomy model">
       <div className="w-48 text-center">
-        <div className="h-1 overflow-hidden rounded-full bg-white/10">
+        <div className="h-1 overflow-hidden rounded-full bg-ink/10">
           <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${Math.round(progress)}%` }} />
         </div>
         <p className="mt-3 text-sm text-muted-foreground">Loading anatomy… {Math.round(progress)}%</p>
@@ -49,7 +49,7 @@ function ViewportMessage({ children, busy }: { children: React.ReactNode; busy?:
   return (
     <div className="grid h-full place-items-center p-6 text-center text-sm text-muted-foreground" role="status">
       <div className="flex flex-col items-center gap-3">
-        {busy && <span className="size-8 animate-spin rounded-full border-2 border-white/10 border-t-primary" aria-hidden />}
+        {busy && <span className="size-8 animate-spin rounded-full border-2 border-ink/10 border-t-primary" aria-hidden />}
         {children}
       </div>
     </div>
@@ -80,7 +80,7 @@ function Legend() {
     <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground" aria-label="Colour legend">
       {LEGEND.map(({ state, label }) => (
         <li key={state} className="inline-flex items-center gap-1.5">
-          <span className="size-3 rounded-full ring-1 ring-white/20" style={{ background: STATE_COLORS[state].color }} aria-hidden />
+          <span className="size-3 rounded-full ring-1 ring-ink/20" style={{ background: STATE_COLORS[state].color }} aria-hidden />
           {label}
         </li>
       ))}
@@ -210,8 +210,8 @@ export default function MuscleIntelligence() {
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <Card className="overflow-hidden p-0">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
-              <div className="flex gap-1 rounded-full border border-white/10 bg-white/5 p-1" role="radiogroup" aria-label="Camera view">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-4 py-3">
+              <div className="flex gap-1 rounded-full border border-ink/10 bg-ink/5 p-1" role="radiogroup" aria-label="Camera view">
                 {(["front", "back", "side"] as const).map((v) => (
                   <button
                     key={v}
@@ -222,7 +222,7 @@ export default function MuscleIntelligence() {
                     onClick={() => goTo(v)}
                     className={cn(
                       "rounded-full px-4 py-1.5 text-sm font-medium transition disabled:opacity-40",
-                      view === v ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground",
+                      view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {VIEW_PRESETS[v].label}
@@ -244,30 +244,30 @@ export default function MuscleIntelligence() {
               initial={reducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6 }}
-              className="relative h-[480px] touch-pan-y bg-[radial-gradient(ellipse_at_50%_35%,#1d1210_0%,#0d0909_70%)] sm:h-[620px]"
+              className="relative h-[480px] touch-pan-y bg-[radial-gradient(ellipse_at_50%_35%,#fbf8f1_0%,#efeadf_70%)] sm:h-[620px]"
             >
               {viewport}
               {webgl && variant === "model" && <ModelLoading />}
               <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2" aria-hidden>
                 {hovered ? (
-                  <span className="rounded-full bg-black/70 px-3 py-1 text-sm backdrop-blur">{getMuscle(hovered)?.name}</span>
+                  <span className="rounded-full bg-paper/70 px-3 py-1 text-sm backdrop-blur">{getMuscle(hovered)?.name}</span>
                 ) : (
                   <span />
                 )}
                 {muscle && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-black/70 px-3 py-1 text-sm backdrop-blur">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-paper/70 px-3 py-1 text-sm backdrop-blur">
                     <span className="size-2 rounded-full bg-primary" />
                     {muscle.name}
                   </span>
                 )}
               </div>
               {variant === "simple" && (
-                <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-xs text-amber-300 backdrop-blur">
+                <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-paper/70 px-3 py-1 text-xs text-amber-300 backdrop-blur">
                   Simplified figure
                 </span>
               )}
             </motion.div>
-            <div className="space-y-2 border-t border-white/10 px-4 py-3">
+            <div className="space-y-2 border-t border-ink/10 px-4 py-3">
               <Legend />
               <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
                 <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
@@ -286,7 +286,7 @@ export default function MuscleIntelligence() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search muscles, e.g. lats or gluteus"
-                className="h-11 w-full rounded-full border border-white/10 bg-white/[0.04] pr-4 pl-10 text-sm placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:outline-none"
+                className="h-11 w-full rounded-full border border-ink/10 bg-ink/[0.04] pr-4 pl-10 text-sm placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:outline-none"
               />
             </label>
             <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Muscles">
@@ -302,7 +302,7 @@ export default function MuscleIntelligence() {
                   onBlur={() => setHovered(null)}
                   className={cn(
                     "rounded-full border px-3 py-1.5 text-sm transition",
-                    selected === m.id ? "border-primary bg-primary text-white" : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+                    selected === m.id ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-primary-foreground/[0.04] text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {m.name}
@@ -317,7 +317,7 @@ export default function MuscleIntelligence() {
           <Card aria-live="polite">
             {!muscle ? (
               <div className="flex items-start gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/[0.06] text-muted-foreground">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink/[0.06] text-muted-foreground">
                   <Box className="size-5" aria-hidden />
                 </span>
                 <div>
@@ -349,7 +349,7 @@ export default function MuscleIntelligence() {
                       <dt className="mb-1.5 text-xs font-medium text-muted-foreground">Movement patterns</dt>
                       <dd className="flex flex-wrap gap-1.5">
                         {movementPatternsFor(withAnatomy, muscle.id).map((p) => (
-                          <span key={p} className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs">
+                          <span key={p} className="rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-xs">
                             {MOVEMENT_LABELS[p]}
                           </span>
                         ))}
@@ -359,7 +359,7 @@ export default function MuscleIntelligence() {
                       <dt className="mb-1.5 text-xs font-medium text-muted-foreground">Often works with</dt>
                       <dd className="flex flex-wrap gap-1.5">
                         {relatedMuscles(withAnatomy, muscle.id).map((m) => (
-                          <button key={m.id} type="button" onClick={() => selectMuscle(m.id)} className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs transition hover:bg-white/10">
+                          <button key={m.id} type="button" onClick={() => selectMuscle(m.id)} className="rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-xs transition hover:bg-ink/10">
                             {m.name}
                           </button>
                         ))}
@@ -388,7 +388,7 @@ export default function MuscleIntelligence() {
                         onClick={() => selectExercise(e)}
                         className={cn(
                           "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition",
-                          e.id === exerciseId ? "border-primary/50 bg-primary/10" : "border-white/10 bg-white/[0.03] hover:border-white/20",
+                          e.id === exerciseId ? "border-primary/50 bg-primary/10" : "border-ink/10 bg-primary-foreground/[0.03] hover:border-ink/20",
                         )}
                       >
                         <MuscleIconTile group={e.muscleGroup} imageUrl={e.imageUrl} className="size-10" />

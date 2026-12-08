@@ -18,7 +18,7 @@ export function Tilt({ children, className, max = 7, radius = "1.5rem" }: { chil
   const glareX = useSpring(50, spring);
   const glareY = useSpring(50, spring);
   const glare = useSpring(0, spring);
-  const background = useMotionTemplate`radial-gradient(420px circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.14), transparent 55%)`;
+  const background = useMotionTemplate`radial-gradient(420px circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.45), transparent 55%)`;
 
   if (!pointer) return <div className={className}>{children}</div>;
 

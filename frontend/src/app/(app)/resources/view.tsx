@@ -58,7 +58,7 @@ function UploadForm({ onDone }: { onDone: () => void }) {
           e.preventDefault();
           choose(e.dataTransfer.files[0]);
         }}
-        className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-white/20 px-4 py-8 text-sm text-muted-foreground transition hover:border-primary/60 hover:bg-primary/5"
+        className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-ink/20 px-4 py-8 text-sm text-muted-foreground transition hover:border-primary/60 hover:bg-primary/5"
       >
         <Upload className="size-6 text-accent-text" aria-hidden />
         {file ? (
@@ -78,7 +78,7 @@ function UploadForm({ onDone }: { onDone: () => void }) {
       </Field>
       <div>
         <p className="mb-2 text-sm font-medium">Share with</p>
-        <div className="mb-3 flex rounded-full border border-white/10 bg-white/5 p-1">
+        <div className="mb-3 flex rounded-full border border-ink/10 bg-ink/5 p-1">
           {[
             [true, "All my clients"],
             [false, "Pick clients"],
@@ -87,7 +87,7 @@ function UploadForm({ onDone }: { onDone: () => void }) {
               key={String(value)}
               type="button"
               onClick={() => setEveryone(value as boolean)}
-              className={cn("flex-1 rounded-full py-2 text-sm font-medium transition", everyone === value ? "bg-white text-black" : "text-muted-foreground")}
+              className={cn("flex-1 rounded-full py-2 text-sm font-medium transition", everyone === value ? "bg-ink text-paper" : "text-muted-foreground")}
             >
               {label as string}
             </button>
@@ -97,7 +97,7 @@ function UploadForm({ onDone }: { onDone: () => void }) {
           <ul className="max-h-48 space-y-1 overflow-y-auto">
             {clients.data?.map((c) => (
               <li key={c.id}>
-                <label className={cn("flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-2", picked.has(c.id) ? "bg-primary/10" : "hover:bg-white/5")}>
+                <label className={cn("flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-2", picked.has(c.id) ? "bg-primary/10" : "hover:bg-primary-foreground/5")}>
                   <input
                     type="checkbox"
                     checked={picked.has(c.id)}

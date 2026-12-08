@@ -40,7 +40,7 @@ export function ExercisePicker({ open, onClose, onPick, pickedIds, dayName }: Ex
                   onClick={() => onPick(exercise)}
                   className={cn(
                     "flex w-full items-center gap-4 rounded-2xl border px-3 py-3 text-left transition duration-200",
-                    picked ? "border-primary/40 bg-primary/10" : "border-transparent hover:bg-white/[0.05]",
+                    picked ? "border-primary/40 bg-primary/10" : "border-transparent hover:bg-primary-foreground/[0.05]",
                   )}
                 >
                   <MuscleIconTile group={exercise.muscleGroup} imageUrl={exercise.imageUrl} className="size-10" />
@@ -51,7 +51,7 @@ export function ExercisePicker({ open, onClose, onPick, pickedIds, dayName }: Ex
                   <span
                     className={cn(
                       "grid size-8 shrink-0 place-items-center rounded-full transition",
-                      picked ? "bg-primary text-white" : "bg-white/10 text-muted-foreground",
+                      picked ? "bg-primary text-primary-foreground" : "bg-primary-foreground/10 text-muted-foreground",
                     )}
                     aria-hidden
                   >
@@ -62,7 +62,7 @@ export function ExercisePicker({ open, onClose, onPick, pickedIds, dayName }: Ex
             );
           })}
         </ul>
-        <div className="flex justify-end border-t border-white/10 pt-4">
+        <div className="flex justify-end border-t border-ink/10 pt-4">
           <Button onClick={onClose}>Done</Button>
         </div>
       </div>

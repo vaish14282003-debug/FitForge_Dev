@@ -33,7 +33,7 @@ export function ClassCard({ gymClass, userId, canJoin, canCancel }: { gymClass: 
   }
 
   return (
-    <div className={cn("rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl", joined && "border-emerald-500/30", cancelled && "opacity-60")}>
+    <div className={cn("rounded-3xl border border-ink/10 bg-ink/[0.03] p-5 backdrop-blur-xl", joined && "border-emerald-500/30", cancelled && "opacity-60")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -49,7 +49,7 @@ export function ClassCard({ gymClass, userId, canJoin, canCancel }: { gymClass: 
           ) : null}
         </div>
         {joined && !cancelled && <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400">You&apos;re in</span>}
-        {cancelled && <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Cancelled</span>}
+        {cancelled && <span className="rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Cancelled</span>}
       </div>
 
       {gymClass.trainer && (
@@ -69,8 +69,8 @@ export function ClassCard({ gymClass, userId, canJoin, canCancel }: { gymClass: 
             {gymClass.spotsLeft === 0 ? "Full" : `${gymClass.spotsLeft} spot${gymClass.spotsLeft === 1 ? "" : "s"} left`}
           </span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-linear-to-r from-primary to-[#ff7a4d]" style={{ width: `${(taken / gymClass.capacity) * 100}%` }} />
+        <div className="h-1.5 overflow-hidden rounded-full bg-ink/10">
+          <div className="h-full rounded-full bg-linear-to-r from-primary to-primary-soft" style={{ width: `${(taken / gymClass.capacity) * 100}%` }} />
         </div>
       </div>
 

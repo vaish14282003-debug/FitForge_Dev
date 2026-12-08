@@ -106,7 +106,7 @@ export default function MemberDashboard() {
 
       <Link
         href="/schedule"
-        className="group mt-6 flex items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20 sm:p-5"
+        className="group mt-6 flex items-center gap-4 rounded-3xl border border-ink/10 bg-ink/[0.03] p-4 transition hover:border-ink/20 sm:p-5"
       >
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-500/15 text-sky-300">
           <CalendarDays className="size-5" aria-hidden />

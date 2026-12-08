@@ -33,7 +33,7 @@ export function ForgotPasswordForm() {
   if (send.isSuccess) {
     return (
       <AuthCard title="Check your email" subtitle={`If ${getValues("email")} has a FitForge account, a reset link is on its way.`} footer={backToLogin}>
-        <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-muted-foreground">
+        <div className="flex items-start gap-3 rounded-2xl border border-ink/10 bg-ink/[0.04] p-4 text-sm text-muted-foreground">
           <MailCheck className="mt-0.5 size-5 shrink-0 text-emerald-400" aria-hidden />
           The link works once and expires in 30 minutes. Check your spam folder if it doesn&apos;t arrive in a few minutes.
         </div>

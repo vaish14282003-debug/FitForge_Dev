@@ -116,7 +116,7 @@ function Equipment({ kind, geo, mat }: { kind: Kind; geo: ReturnType<typeof useE
   }
 }
 
-/** Ribbons of light: long strips that wave and twist in a shader, glowing additively. */
+/** Ribbons of silk: long strips that wave and twist in a shader, softly tinted over the light page. */
 const silkVertex = /* glsl */ `
   uniform float uTime;
   uniform float uSeed;
@@ -170,7 +170,7 @@ function Silk({ seed, y, z, opacity, width }: { seed: number; y: number; z: numb
         uniforms={uniforms}
         transparent
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={THREE.NormalBlending}
         side={THREE.DoubleSide}
       />
     </mesh>
@@ -200,8 +200,8 @@ function Floaters({ compact }: { compact: boolean }) {
       // A gentle, alternating turn per world: a new arrangement that still keeps to the right.
       const turn = WORLD_TURNS[index] ?? 0;
       group.current.rotation.y += (turn - group.current.rotation.y) * follow;
-      // Phones: the hero photo is busy enough, so the equipment appears from the first scene on.
-      const size = compact && index === 0 ? 0.001 : 1;
+      // The hero keeps to its framed photo and the silk; the equipment arrives from the first scene on.
+      const size = index === 0 ? 0.001 : 1;
       group.current.scale.setScalar(group.current.scale.x + (size - group.current.scale.x) * Math.min(1, delta * 3));
     }
     layout.forEach((f, i) => {
@@ -298,12 +298,12 @@ export default function ForgeScene({ compact, followPointer, running }: { compac
       aria-hidden
     >
       <StudioEnvironment />
-      <ambientLight intensity={0.25} />
+      <ambientLight intensity={0.6} />
       <directionalLight position={[5, 6, 6]} intensity={2.2} />
-      <pointLight position={[-6, -2, 3]} intensity={30} color="#ff3b24" distance={20} />
+      <pointLight position={[-6, -2, 3]} intensity={18} color="#f3dcb8" distance={20} />
       <ClearOfText compact={compact}>
-        <Silk seed={0} y={-0.9} z={-3.5} opacity={0.42} width={1.4} />
-        <Silk seed={2.4} y={0.6} z={-5.5} opacity={0.28} width={2.2} />
+        <Silk seed={0} y={-0.9} z={-3.5} opacity={0.2} width={1.4} />
+        <Silk seed={2.4} y={0.6} z={-5.5} opacity={0.14} width={2.2} />
         <Floaters compact={compact} />
       </ClearOfText>
       <CameraRig followPointer={followPointer} />

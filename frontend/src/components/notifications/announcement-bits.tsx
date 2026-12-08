@@ -15,11 +15,11 @@ import type { Announcement, UserRef } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const textareaClass =
-  "w-full rounded-xl border border-border bg-white/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none";
+  "w-full rounded-xl border border-border bg-ink/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none";
 
 export function AnnouncementItem({ a, actions }: { a: Announcement; actions?: React.ReactNode }) {
   return (
-    <article className={cn("rounded-3xl border bg-white/[0.03] p-5 backdrop-blur-xl", a.pinned ? "border-primary/30" : "border-white/10")}>
+    <article className={cn("rounded-3xl border bg-ink/[0.03] p-5 backdrop-blur-xl", a.pinned ? "border-primary/30" : "border-ink/10")}>
       <div className="flex items-start gap-3">
         <Avatar name={a.author.name} src={a.author.avatarUrl} />
         <div className="min-w-0 flex-1">
@@ -99,7 +99,7 @@ function AnnouncementForm({ onDone }: { onDone: () => void }) {
             <option value="STAFF">Staff and trainers</option>
           </Select>
         </Field>
-        <label className="flex cursor-pointer items-center gap-3 self-end rounded-xl border border-white/10 px-4 py-3 text-sm">
+        <label className="flex cursor-pointer items-center gap-3 self-end rounded-xl border border-ink/10 px-4 py-3 text-sm">
           <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="size-4 accent-[var(--primary)]" />
           Pin to the top
         </label>
@@ -166,7 +166,7 @@ function MessageForm({ clients, onDone }: { clients: UserRef[]; onDone: () => vo
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(c.id)}
-                className={cn("inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm transition", on ? "border-primary bg-primary/15" : "border-white/10 text-muted-foreground")}
+                className={cn("inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm transition", on ? "border-primary bg-primary/15" : "border-ink/10 text-muted-foreground")}
               >
                 <Avatar name={c.name} src={c.avatarUrl} className="size-7 text-[11px]" />
                 {c.name}

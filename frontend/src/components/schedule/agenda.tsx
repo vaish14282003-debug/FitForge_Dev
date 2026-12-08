@@ -17,7 +17,7 @@ const STATUS: Record<Booking["status"], { label: string; style: string }> = {
   BOOKED: { label: "Booked", style: "bg-primary/15 text-accent-text" },
   COMPLETED: { label: "Done", style: "bg-emerald-500/15 text-emerald-400" },
   NO_SHOW: { label: "No-show", style: "bg-amber-400/15 text-amber-300" },
-  CANCELLED: { label: "Cancelled", style: "bg-white/[0.06] text-muted-foreground" },
+  CANCELLED: { label: "Cancelled", style: "bg-ink/[0.06] text-muted-foreground" },
 };
 
 function BookingRow({ booking, viewer }: { booking: Booking; viewer: "member" | "trainer" | "owner" }) {
@@ -108,7 +108,7 @@ export function Agenda({ bookings, classes, viewer, emptyText }: { bookings: Boo
   if (days.length === 0) {
     return (
       <Card className="flex items-center gap-4">
-        <span className="grid size-11 place-items-center rounded-2xl bg-white/[0.06] text-muted-foreground">
+        <span className="grid size-11 place-items-center rounded-2xl bg-ink/[0.06] text-muted-foreground">
           <CalendarDays className="size-5" aria-hidden />
         </span>
         <p className="text-sm text-muted-foreground">{emptyText}</p>
@@ -122,7 +122,7 @@ export function Agenda({ bookings, classes, viewer, emptyText }: { bookings: Boo
         <StaggerItem key={day}>
         <Card className="p-3 sm:p-4">
           <h3 className={cn("px-3 pt-1 pb-2 text-sm font-semibold", dayLabel(day) === "Today" ? "text-accent-text" : "text-muted-foreground")}>{dayLabel(day)}</h3>
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-ink/5">
             {dayItems.map((item) =>
               item.kind === "booking" ? <BookingRow key={item.booking.id} booking={item.booking} viewer={viewer} /> : <ClassRow key={item.gymClass.id} gymClass={item.gymClass} />,
             )}

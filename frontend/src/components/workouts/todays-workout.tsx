@@ -21,7 +21,7 @@ export function TodaysWorkout({ plan, dayIndex, trainedToday }: { plan: WorkoutP
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.25 }}
-        className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl sm:p-8"
+        className="relative overflow-hidden rounded-3xl border border-ink/10 bg-ink/[0.04] p-6 backdrop-blur-xl sm:p-8"
       >
         <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-primary/25 blur-[90px]" aria-hidden />
         <div className="relative flex flex-wrap items-start justify-between gap-6">
@@ -42,11 +42,11 @@ export function TodaysWorkout({ plan, dayIndex, trainedToday }: { plan: WorkoutP
               Day {dayIndex + 1} of {plan.days.length} · {plan.name}
             </p>
             <div className="mt-5 flex flex-wrap gap-2 text-sm">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.06] px-3 py-1.5">
                 <Dumbbell className="size-4 text-accent-text" aria-hidden />
                 {day.exercises.length} exercises
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.06] px-3 py-1.5">
                 <Clock className="size-4 text-accent-text" aria-hidden />~{minutes} min
               </span>
             </div>
@@ -64,7 +64,7 @@ export function TodaysWorkout({ plan, dayIndex, trainedToday }: { plan: WorkoutP
 
         <ol className="relative mt-6 grid gap-2 sm:grid-cols-2">
           {day.exercises.slice(0, 6).map((item, i) => (
-            <li key={i} className="flex items-center gap-3 rounded-2xl bg-white/[0.03] px-4 py-3">
+            <li key={i} className="flex items-center gap-3 rounded-2xl bg-ink/[0.03] px-4 py-3">
               <span className="font-display w-5 text-lg font-semibold text-muted-foreground">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate font-medium">{item.exercise.name}</span>
               <span className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground">

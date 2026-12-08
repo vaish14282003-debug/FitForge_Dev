@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils";
 
 // Literal values of the theme tokens: chart libraries draw SVG attributes, which can't read Tailwind classes.
 export const CHART = {
-  series: "#ff2d1f",
-  seriesSoft: "rgba(255, 45, 31, 0.18)",
-  grid: "rgba(255, 255, 255, 0.06)",
-  axis: "#8f8585",
-  reference: "rgba(255, 255, 255, 0.45)",
-  surface: "#0f0a0a",
+  series: "#4f6e3f",
+  seriesSoft: "rgba(79, 110, 63, 0.16)",
+  grid: "rgba(29, 51, 38, 0.08)",
+  axis: "#7a857c",
+  reference: "rgba(29, 51, 38, 0.4)",
+  surface: "#fdfbf7",
 };
 
 export const axisTick = { fill: CHART.axis, fontSize: 12 };
@@ -47,7 +47,7 @@ export function ChartCard({ title, subtitle, actions, table, className, children
               type="button"
               onClick={() => setAsTable((v) => !v)}
               aria-pressed={asTable}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-white/20 hover:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-ink/20 hover:text-foreground"
             >
               {asTable ? <BarChart3 className="size-3.5" aria-hidden /> : <Table2 className="size-3.5" aria-hidden />}
               {asTable ? "Chart" : "Table"}
@@ -63,7 +63,7 @@ export function ChartCard({ title, subtitle, actions, table, className, children
 export function DataTable({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
     <table className="w-full text-left text-sm">
-      <thead className="sticky top-0 bg-[#120b0b] text-xs text-muted-foreground">
+      <thead className="sticky top-0 bg-surface text-xs text-muted-foreground">
         <tr>
           {head.map((h, i) => (
             <th key={h} className={cn("py-2 font-medium", i > 0 && "text-right")}>
@@ -72,7 +72,7 @@ export function DataTable({ head, rows }: { head: string[]; rows: (string | numb
           ))}
         </tr>
       </thead>
-      <tbody className="divide-y divide-white/5">
+      <tbody className="divide-y divide-ink/5">
         {rows.map((row, r) => (
           <tr key={r}>
             {row.map((cell, i) => (
@@ -92,7 +92,7 @@ type TooltipRow = { label: string; value: string };
 /** Tooltip body: the value leads, the label follows; series keyed with a short line, not a box. */
 export function ChartTooltip({ title, rows }: { title: string; rows: TooltipRow[] }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#160d0c]/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl">
+    <div className="rounded-2xl border border-ink/10 bg-surface/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl">
       <p className="mb-1 text-xs text-muted-foreground">{title}</p>
       {rows.map((row) => (
         <p key={row.label} className="flex items-center gap-2 text-sm">
@@ -107,7 +107,7 @@ export function ChartTooltip({ title, rows }: { title: string; rows: TooltipRow[
 
 export function ChartEmpty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid h-64 place-items-center rounded-2xl border border-dashed border-white/10 px-6 text-center text-sm text-muted-foreground">
+    <div className="grid h-64 place-items-center rounded-2xl border border-dashed border-ink/10 px-6 text-center text-sm text-muted-foreground">
       {children}
     </div>
   );

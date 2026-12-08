@@ -115,7 +115,7 @@ function NumberField({
         inputMode={inputMode}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-medium transition placeholder:text-muted-foreground/60 hover:border-white/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+        className="h-10 w-full rounded-xl border border-ink/10 bg-ink/[0.04] px-3 text-sm font-medium transition placeholder:text-muted-foreground/60 hover:border-ink/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
       />
     </label>
   );
@@ -141,8 +141,8 @@ function ExerciseRow({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-      whileDrag={{ scale: 1.02, boxShadow: "0 25px 50px -20px rgba(255,45,31,0.45)" }}
-      className="relative mb-3 rounded-2xl border border-white/10 bg-[#0f0a0a] p-4"
+      whileDrag={{ scale: 1.02, boxShadow: "0 25px 50px -20px rgba(45,74,55,0.3)" }}
+      className="relative mb-3 rounded-2xl border border-ink/10 bg-surface p-4"
     >
       <div className="flex items-start gap-3">
         <button
@@ -184,7 +184,7 @@ function ExerciseRow({
           onChange={(e) => onChange({ notes: e.target.value })}
           placeholder="Add a coaching note (optional)"
           maxLength={200}
-          className="h-9 w-full rounded-xl border border-transparent bg-transparent px-3 text-sm text-muted-foreground transition placeholder:text-muted-foreground/50 hover:border-white/10 focus-visible:border-primary focus-visible:text-foreground focus-visible:outline-none"
+          className="h-9 w-full rounded-xl border border-transparent bg-transparent px-3 text-sm text-muted-foreground transition placeholder:text-muted-foreground/50 hover:border-ink/10 focus-visible:border-primary focus-visible:text-foreground focus-visible:outline-none"
         />
       </div>
     </Reorder.Item>
@@ -221,7 +221,7 @@ function AssignPanel({ selected, onToggle }: { selected: Set<string>; onToggle: 
                 <label
                   className={cn(
                     "flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-2 transition",
-                    checked ? "bg-primary/10" : "hover:bg-white/[0.05]",
+                    checked ? "bg-primary/10" : "hover:bg-primary-foreground/[0.05]",
                   )}
                 >
                   <input type="checkbox" className="sr-only" checked={checked} onChange={() => onToggle(person.id)} />
@@ -233,7 +233,7 @@ function AssignPanel({ selected, onToggle }: { selected: Set<string>; onToggle: 
                   <span
                     className={cn(
                       "grid size-5 shrink-0 place-items-center rounded-md border transition",
-                      checked ? "border-primary bg-primary text-white" : "border-white/20",
+                      checked ? "border-primary bg-primary text-primary-foreground" : "border-ink/20",
                     )}
                     aria-hidden
                   >
@@ -351,7 +351,7 @@ export function PlanEditor({ plan }: { plan?: WorkoutPlan }) {
             placeholder="Plan name, e.g. Push Pull Legs"
             aria-label="Plan name"
             maxLength={80}
-            className="font-display w-full bg-transparent text-3xl font-semibold placeholder:text-white/25 focus-visible:outline-none sm:text-4xl"
+            className="font-display w-full bg-transparent text-3xl font-semibold placeholder:text-ink/25 focus-visible:outline-none sm:text-4xl"
           />
           <textarea
             value={draft.description}
@@ -360,7 +360,7 @@ export function PlanEditor({ plan }: { plan?: WorkoutPlan }) {
             aria-label="Description"
             maxLength={500}
             rows={2}
-            className="w-full resize-none bg-transparent text-[15px] text-muted-foreground placeholder:text-white/25 focus-visible:text-foreground focus-visible:outline-none"
+            className="w-full resize-none bg-transparent text-[15px] text-muted-foreground placeholder:text-ink/25 focus-visible:text-foreground focus-visible:outline-none"
           />
         </Card>
 
@@ -376,12 +376,12 @@ export function PlanEditor({ plan }: { plan?: WorkoutPlan }) {
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition duration-200",
                   active
-                    ? "border-primary bg-primary text-white shadow-[0_6px_20px_-8px_var(--primary)]"
-                    : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+                    ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]"
+                    : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
                 )}
               >
                 {day.name || `Day ${i + 1}`}
-                <span className={cn("rounded-full px-1.5 text-xs", active ? "bg-white/20" : "bg-white/10")}>
+                <span className={cn("rounded-full px-1.5 text-xs", active ? "bg-ink/20" : "bg-ink/10")}>
                   {day.exercises.length}
                 </span>
               </button>
@@ -391,7 +391,7 @@ export function PlanEditor({ plan }: { plan?: WorkoutPlan }) {
             <button
               type="button"
               onClick={addDay}
-              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-white/20 px-4 py-2 text-sm font-medium text-muted-foreground transition hover:border-white/40 hover:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/20 px-4 py-2 text-sm font-medium text-muted-foreground transition hover:border-ink/40 hover:text-foreground"
             >
               <Plus className="size-4" aria-hidden />
               Add day
@@ -444,7 +444,7 @@ export function PlanEditor({ plan }: { plan?: WorkoutPlan }) {
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 py-5 text-sm font-semibold text-muted-foreground transition hover:border-primary/60 hover:bg-primary/5 hover:text-foreground"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-ink/15 py-5 text-sm font-semibold text-muted-foreground transition hover:border-primary/60 hover:bg-primary/5 hover:text-foreground"
           >
             <Plus className="size-4" aria-hidden />
             Add exercises
@@ -461,7 +461,7 @@ export function PlanEditor({ plan }: { plan?: WorkoutPlan }) {
               { icon: Dumbbell, label: "Exercises", value: totalExercises },
               { icon: Clock, label: "Today", value: minutes ? `${minutes}m` : "–" },
             ].map(({ icon: Icon, label, value }) => (
-              <div key={label} className="rounded-2xl bg-white/[0.04] px-2 py-3">
+              <div key={label} className="rounded-2xl bg-ink/[0.04] px-2 py-3">
                 <Icon className="mx-auto size-4 text-accent-text" aria-hidden />
                 <dd className="font-display mt-1 text-2xl font-semibold">{value}</dd>
                 <dt className="text-xs text-muted-foreground">{label}</dt>

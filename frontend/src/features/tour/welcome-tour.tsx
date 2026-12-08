@@ -176,7 +176,7 @@ export function WelcomeTour({ session, navHrefs }: { session: Session; navHrefs:
               // (a Tailwind ring would be overwritten, since rings are box-shadows too).
               style={{
                 borderRadius: spot.radius,
-                boxShadow: "0 0 0 2px #ff2d1f, 0 0 0 9999px rgba(5,2,2,0.74), 0 0 32px 6px rgba(255,45,31,0.5)",
+                boxShadow: "0 0 0 2px #2d4a37, 0 0 0 9999px rgba(29,51,38,0.55), 0 0 32px 6px rgba(147,168,115,0.55)",
               }}
             />
           ) : (
@@ -189,7 +189,7 @@ export function WelcomeTour({ session, navHrefs }: { session: Session; navHrefs:
             aria-modal="true"
             aria-labelledby="tour-title"
             aria-describedby="tour-body"
-            className="absolute rounded-3xl border border-white/10 bg-[#140c0b]/95 p-5 shadow-2xl backdrop-blur-xl"
+            className="absolute rounded-3xl border border-ink/10 bg-surface/95 p-5 shadow-2xl backdrop-blur-xl"
             style={{ width: `min(${CARD_WIDTH}px, calc(100vw - 32px))` }}
             initial={false}
             animate={{ top: placement?.top ?? -9999, left: placement?.left ?? 16, opacity: placement ? 1 : 0 }}
@@ -204,7 +204,7 @@ export function WelcomeTour({ session, navHrefs }: { session: Session; navHrefs:
                 <button
                   type="button"
                   onClick={close}
-                  className="-m-1 rounded-full p-1 text-white/50 transition hover:bg-white/10 hover:text-white"
+                  className="-m-1 rounded-full p-1 text-ink/50 transition hover:bg-ink/10 hover:text-ink"
                   aria-label="Skip the tour"
                 >
                   <X className="size-4" aria-hidden />
@@ -219,7 +219,7 @@ export function WelcomeTour({ session, navHrefs }: { session: Session; navHrefs:
               {step.body}
             </p>
 
-            <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
+            <div className="mt-4 h-1 overflow-hidden rounded-full bg-ink/10" aria-hidden>
               <motion.div
                 className="h-full rounded-full bg-primary"
                 initial={false}

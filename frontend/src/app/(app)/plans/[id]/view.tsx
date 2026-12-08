@@ -20,7 +20,7 @@ export default function EditPlan() {
         </EmptyState>
       ) : isPending ? (
         <div className="grid h-64 place-items-center" role="status" aria-label="Loading plan">
-          <span className="size-9 animate-spin rounded-full border-2 border-white/10 border-t-primary" />
+          <span className="size-9 animate-spin rounded-full border-2 border-ink/10 border-t-primary" />
         </div>
       ) : (
         <>

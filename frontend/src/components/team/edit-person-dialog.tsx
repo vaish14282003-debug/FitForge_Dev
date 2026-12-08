@@ -78,7 +78,7 @@ function EditForm({ person, onDone }: { person: User; onDone: () => void }) {
         </Button>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <div className="rounded-2xl border border-ink/10 bg-ink/[0.03] p-4">
         <p className="font-semibold">{person.isActive ? "Deactivate account" : "Reactivate account"}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {person.isActive

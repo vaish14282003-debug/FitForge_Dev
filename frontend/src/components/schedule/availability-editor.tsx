@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 // Monday first, the way gyms plan the week.
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const timeClass =
-  "h-10 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm tabular-nums [color-scheme:dark] focus-visible:border-primary focus-visible:outline-none";
+  "h-10 rounded-xl border border-ink/10 bg-ink/[0.04] px-3 text-sm tabular-nums [color-scheme:dark] focus-visible:border-primary focus-visible:outline-none";
 
 export function AvailabilityEditor({ initial }: { initial: Availability }) {
   const [weekly, setWeekly] = useState<WeeklyBlock[]>(initial.weekly);
@@ -45,7 +45,7 @@ export function AvailabilityEditor({ initial }: { initial: Availability }) {
         </label>
       </div>
 
-      <ul className="mt-5 divide-y divide-white/5">
+      <ul className="mt-5 divide-y divide-ink/5">
         {ORDER.map((day) => {
           const blocks = blocksFor(day);
           return (
@@ -72,7 +72,7 @@ export function AvailabilityEditor({ initial }: { initial: Availability }) {
               <button
                 type="button"
                 onClick={() => setWeekly((w) => [...w, blocks.length ? { day, start: "17:00", end: "21:00" } : { day, start: "07:00", end: "11:00" }])}
-                className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-white/5 hover:text-foreground"
+                className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-ink/5 hover:text-foreground"
               >
                 <Plus className="size-4" aria-hidden />
                 Add hours

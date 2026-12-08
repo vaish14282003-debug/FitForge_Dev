@@ -55,7 +55,7 @@ const REGIONS: Record<BodySide, Region[]> = {
 // The silhouette behind the muscles: head, neck, torso, arms and legs.
 function Silhouette() {
   return (
-    <g className="fill-white/[0.06] stroke-white/10" strokeWidth={1}>
+    <g className="fill-ink/[0.06] stroke-ink/10" strokeWidth={1}>
       <circle cx={100} cy={36} r={20} />
       <rect x={91} y={54} width={18} height={18} rx={6} />
       <path d="M62 82 Q100 70 138 82 L146 120 L130 200 Q100 214 70 200 L54 120 Z" />
@@ -108,7 +108,7 @@ export function BodyMap({ side, selected, onSelect, counts }: BodyMapProps) {
             }}
             className={cn(
               "cursor-pointer outline-none transition-[fill,stroke] duration-200",
-              active ? "fill-primary stroke-white/70" : "fill-white/[0.14] stroke-white/20 hover:fill-primary/50 focus-visible:fill-primary/50",
+              active ? "fill-primary stroke-ink/70" : "fill-ink/[0.14] stroke-ink/20 hover:fill-primary/50 focus-visible:fill-primary/50",
             )}
             strokeWidth={active ? 1.5 : 1}
           >

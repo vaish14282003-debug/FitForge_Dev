@@ -10,7 +10,7 @@ export function MuscleIconTile({ group, className, imageUrl }: { group: MuscleGr
   if (imageUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- served by our API with auth cookies
-      <img src={imageUrl} alt="" loading="lazy" className={cn("size-11 shrink-0 rounded-2xl object-cover ring-1 ring-white/10", className)} />
+      <img src={imageUrl} alt="" loading="lazy" className={cn("size-11 shrink-0 rounded-2xl object-cover ring-1 ring-ink/10", className)} />
     );
   }
   return (
@@ -30,7 +30,7 @@ export function Tag({ children, tone = "muted" }: { children: React.ReactNode; t
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
-        tone === "red" ? "bg-primary/15 text-accent-text" : "bg-white/[0.06] text-muted-foreground",
+        tone === "red" ? "bg-primary/15 text-accent-text" : "bg-primary-foreground/[0.06] text-muted-foreground",
       )}
     >
       {children}
@@ -58,7 +58,7 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-12 w-full rounded-full border border-white/10 bg-white/[0.04] pr-4 pl-11 text-[15px] transition placeholder:text-muted-foreground/70 hover:border-white/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+        className="h-12 w-full rounded-full border border-ink/10 bg-ink/[0.04] pr-4 pl-11 text-[15px] transition placeholder:text-muted-foreground/70 hover:border-ink/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
       />
     </label>
   );
@@ -79,8 +79,8 @@ export function MuscleChips({ value, onChange }: { value: MuscleGroup | null; on
             className={cn(
               "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition duration-200",
               active
-                ? "border-primary bg-primary text-white shadow-[0_6px_20px_-8px_var(--primary)]"
-                : "border-white/10 bg-white/[0.04] text-muted-foreground hover:border-white/20 hover:text-foreground",
+                ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]"
+                : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:border-ink/20 hover:text-foreground",
             )}
           >
             {chip.label}

@@ -53,8 +53,8 @@ export function WorkoutComplete({ session }: { session: WorkoutSession }) {
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           aria-hidden
         />
-        <span className="relative grid size-28 place-items-center rounded-full bg-linear-to-br from-primary to-[#a8130a] shadow-[0_20px_60px_-10px_var(--primary)]">
-          <Flame className="size-14 text-white" aria-hidden />
+        <span className="relative grid size-28 place-items-center rounded-full bg-linear-to-br from-primary to-primary-deep shadow-[0_20px_60px_-10px_var(--primary)]">
+          <Flame className="size-14 text-primary-foreground" aria-hidden />
         </span>
       </motion.div>
 
@@ -95,7 +95,7 @@ export function WorkoutComplete({ session }: { session: WorkoutSession }) {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8 + i * 0.1 }}
-            className="rounded-3xl border border-white/10 bg-white/[0.04] px-3 py-5"
+            className="rounded-3xl border border-ink/10 bg-ink/[0.04] px-3 py-5"
           >
             <Icon className="mx-auto size-5 text-accent-text" aria-hidden />
             <p className="font-display mt-2 text-2xl font-semibold sm:text-3xl">{value}</p>
@@ -161,7 +161,7 @@ export function WorkoutSavedOffline() {
         initial={{ scale: 0.5, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 16 }}
-        className="mx-auto grid size-24 place-items-center rounded-full border border-white/10 bg-white/[0.06]"
+        className="mx-auto grid size-24 place-items-center rounded-full border border-ink/10 bg-ink/[0.06]"
       >
         <CloudUpload className="size-10 text-accent-text" aria-hidden />
       </motion.span>

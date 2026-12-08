@@ -78,7 +78,7 @@ export default function PlansList() {
               >
                 <Link
                   href={`/plans/${plan.id}`}
-                  className="group block h-full rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_20px_50px_-30px_var(--primary)]"
+                  className="group block h-full rounded-3xl border border-ink/10 bg-ink/[0.04] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_20px_50px_-30px_var(--primary)]"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
@@ -87,7 +87,7 @@ export default function PlansList() {
                         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{plan.description}</p>
                       ) : null}
                     </div>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.06] transition group-hover:bg-primary group-hover:text-white">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-foreground/[0.06] transition group-hover:bg-primary group-hover:text-primary-foreground">
                       <ArrowUpRight className="size-4" aria-hidden />
                     </span>
                   </div>
@@ -114,7 +114,7 @@ export default function PlansList() {
                     </span>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-ink/10 pt-4">
                     <Avatars people={plan.assignedTo} />
                     {ownerLevel && <span className="text-xs text-muted-foreground">by {plan.createdBy.name}</span>}
                   </div>

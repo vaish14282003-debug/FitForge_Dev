@@ -35,25 +35,25 @@ export function StatCard({ label, value, icon: Icon, index = 0, highlight = fals
           className={cn(
             "relative h-full overflow-hidden transition duration-300 hover:-translate-y-0.5",
             highlight
-              ? "border-transparent bg-linear-to-br from-primary to-[#a8130a] shadow-[0_20px_50px_-20px_var(--primary)]"
-              : "hover:border-white/20",
+              ? "border-transparent bg-linear-to-br from-primary to-primary-deep text-primary-foreground shadow-[0_20px_50px_-20px_var(--primary)]"
+              : "hover:border-ink/20",
           )}
         >
           <div className="flex items-start justify-between gap-3">
-            <CardTitle className={highlight ? "text-white/85" : undefined}>{label}</CardTitle>
+            <CardTitle className={highlight ? "text-primary-foreground/85" : undefined}>{label}</CardTitle>
             <span
               className={cn(
                 "grid size-10 shrink-0 place-items-center rounded-2xl",
-                highlight ? "bg-white/15 text-white" : "bg-primary/10 text-accent-text",
+                highlight ? "bg-primary-foreground/15 text-primary-foreground" : "bg-primary/10 text-accent-text",
               )}
             >
               <Icon className="size-[18px]" aria-hidden />
             </span>
           </div>
           {loading ? (
-            <Skeleton className={cn("mt-4 h-10 w-24", highlight && "bg-white/20")} />
+            <Skeleton className={cn("mt-4 h-10 w-24", highlight && "bg-ink/20")} />
           ) : value === undefined ? (
-            <p className="mt-4 inline-flex rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-muted-foreground">
+            <p className="mt-4 inline-flex rounded-full border border-ink/10 bg-ink/5 px-3 py-1 text-xs font-medium text-muted-foreground">
               Coming soon
             </p>
           ) : (
@@ -68,7 +68,7 @@ export function StatCard({ label, value, icon: Icon, index = 0, highlight = fals
             </p>
           )}
           {hint && !loading ? (
-            <p className={cn("mt-1 text-sm", highlight ? "text-white/80" : "text-muted-foreground")}>{hint}</p>
+            <p className={cn("mt-1 text-sm", highlight ? "text-primary-foreground/80" : "text-muted-foreground")}>{hint}</p>
           ) : null}
         </Card>
       </Tilt>
@@ -95,7 +95,7 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: PageHeaderProp
     <header className="animate-fade-up mb-10 flex flex-wrap items-end justify-between gap-6">
       <div>
         {eyebrow ? (
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-muted-foreground">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-ink/5 px-3 py-1 text-xs font-medium text-muted-foreground">
             <span className="size-1.5 rounded-full bg-primary" aria-hidden />
             {eyebrow}
           </p>

@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
-/* One theme for every screen: black with red light, glassy surfaces, rounded shapes. */
+/* One theme for every screen: warm cream paper, deep forest ink, sage and olive accents, soft
+   rounded shapes. "ink" and "paper" are the text and page colours; translucent ink (bg-ink/5,
+   border-ink/10) makes the quiet surfaces and lines. */
 :root {
-  --background: #060606;
-  --foreground: #ffffff;
-  --card: rgb(255 255 255 / 0.04);
-  --muted: rgb(255 255 255 / 0.06);
-  --muted-foreground: #a3a3a3;
-  --border: rgb(255 255 255 / 0.1);
-  --primary: #ff2d1f;
-  --primary-foreground: #ffffff;
-  --accent-text: #ff5a4d;
-  --destructive: #ff8a80;
+  --background: #f5f1e8;
+  --foreground: #1d3326;
+  --ink: #1d3326;
+  --paper: #fbf9f4;
+  --surface: #fdfbf7;
+  --card: rgb(255 255 255 / 0.62);
+  --muted: rgb(29 51 38 / 0.05);
+  --muted-foreground: #5d6a60;
+  --border: rgb(29 51 38 / 0.12);
+  --primary: #2d4a37;
+  --primary-deep: #1b3024;
+  --primary-soft: #93a873;
+  --primary-foreground: #f7f4ec;
+  --accent-text: #627a46;
+  --title-accent: #7f975f;
+  --destructive: #b23b2a;
 }
 
 @theme inline {
@@ -23,6 +31,11 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-soft: var(--primary-soft);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
   --color-accent-text: var(--accent-text);
   --color-destructive: var(--destructive);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -31,11 +44,19 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
+/* Editorial serif headlines: light weight, tight, like a wellness magazine. */
 .font-display {
-  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-variation-settings: "SOFT" 50, "WONK" 0;
+  font-weight: 450;
+  letter-spacing: -0.015em;
+}
+
+/* The highlighted word of a headline ("Your <span class=text-primary>progress</span>") is olive. */
+:is(h1, h2, .font-display) .text-primary {
+  color: var(--title-accent);
 }
 
 body {
@@ -203,7 +224,7 @@ html[data-intro-seen] .ff-intro {
   position: absolute;
   inset-inline: 0;
   height: 50.5%;
-  background: #050202;
+  background: var(--background);
   animation: ff-intro-split 0.75s cubic-bezier(0.7, 0, 0.2, 1) 1.45s forwards;
 }
 .ff-intro__half--top {
@@ -222,8 +243,8 @@ html[data-intro-seen] .ff-intro {
   left: 10%;
   right: 10%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #ff2d1f, #ffd2cc, #ff2d1f, transparent);
-  box-shadow: 0 0 24px 4px rgba(255, 45, 31, 0.6);
+  background: linear-gradient(90deg, transparent, #2d4a37, #93a873, #2d4a37, transparent);
+  box-shadow: 0 0 24px 4px rgba(147, 168, 115, 0.45);
   transform: scaleX(0);
   animation:
     ff-intro-line 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards,
@@ -234,9 +255,9 @@ html[data-intro-seen] .ff-intro {
   display: flex;
   gap: 0.02em;
   font-size: clamp(2.6rem, 9vw, 7.5rem);
-  font-weight: 600;
+  font-weight: 450;
   letter-spacing: 0.04em;
-  color: #fff;
+  color: var(--ink);
   margin-top: -0.9em;
   animation: ff-intro-out 0.35s ease-in 1.3s forwards;
 }

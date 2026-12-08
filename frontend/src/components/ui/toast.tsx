@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 exit={{ opacity: 0, x: 40 }}
                 transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 role="status"
-                className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-[#140c0c]/95 p-4 shadow-2xl backdrop-blur-xl"
+                className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-ink/10 bg-surface/95 p-4 shadow-2xl backdrop-blur-xl"
               >
                 <Icon
                   className={cn("mt-0.5 size-5 shrink-0", toast.tone === "error" ? "text-destructive" : "text-emerald-400")}

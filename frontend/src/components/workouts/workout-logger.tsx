@@ -74,8 +74,8 @@ function Elapsed({ since }: { since: string }) {
 }
 
 const fieldClass =
-  "h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.05] px-2 text-center text-base font-semibold tabular-nums transition " +
-  "hover:border-white/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none";
+  "h-11 w-full min-w-0 rounded-xl border border-ink/10 bg-ink/[0.05] px-2 text-center text-base font-semibold tabular-nums transition " +
+  "hover:border-ink/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none";
 
 export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex: number }) {
   const router = useRouter();
@@ -208,7 +208,7 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
 
   return (
     <>
-      <div className="sticky top-20 z-30 -mx-1 mb-6 rounded-3xl border border-white/10 bg-[#0d0808]/85 p-4 backdrop-blur-xl sm:top-24 sm:p-5">
+      <div className="sticky top-20 z-30 -mx-1 mb-6 rounded-3xl border border-ink/10 bg-surface/85 p-4 backdrop-blur-xl sm:top-24 sm:p-5">
         <div className="flex flex-wrap items-center gap-4">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm text-muted-foreground">
@@ -216,7 +216,7 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
             </p>
             <h1 className="font-display truncate text-2xl font-semibold sm:text-3xl">{day.name}</h1>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3 py-2 text-sm font-semibold">
+          <span className="inline-flex items-center gap-2 rounded-full bg-ink/[0.06] px-3 py-2 text-sm font-semibold">
             <Clock className="size-4 text-accent-text" aria-hidden />
             <Elapsed since={draft.startedAt} />
           </span>
@@ -226,9 +226,9 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
           </Button>
         </div>
         <div className="mt-4 flex items-center gap-3">
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={totals.done} aria-valuemax={totals.total} aria-label="Sets completed">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuenow={totals.done} aria-valuemax={totals.total} aria-label="Sets completed">
             <motion.div
-              className="h-full rounded-full bg-linear-to-r from-primary to-[#ff7a4d]"
+              className="h-full rounded-full bg-linear-to-r from-primary to-primary-soft"
               animate={{ width: `${progress * 100}%` }}
               transition={{ type: "spring", stiffness: 120, damping: 20 }}
             />
@@ -251,8 +251,8 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: ei * 0.05 }}
               className={cn(
-                "rounded-3xl border bg-white/[0.03] p-4 backdrop-blur-xl transition-colors sm:p-5",
-                allDone ? "border-emerald-500/30" : "border-white/10",
+                "rounded-3xl border bg-ink/[0.03] p-4 backdrop-blur-xl transition-colors sm:p-5",
+                allDone ? "border-emerald-500/30" : "border-ink/10",
               )}
             >
               <div className="flex items-start gap-3">
@@ -335,8 +335,8 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
                           className={cn(
                             "grid size-11 place-items-center rounded-xl border transition-colors",
                             set.done
-                              ? "border-primary bg-primary text-white shadow-[0_6px_20px_-8px_var(--primary)]"
-                              : "border-white/15 text-muted-foreground hover:border-white/30 hover:text-foreground",
+                              ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]"
+                              : "border-ink/15 text-muted-foreground hover:border-ink/30 hover:text-foreground",
                           )}
                         >
                           <Check className="size-5" aria-hidden />
@@ -408,7 +408,7 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
               rows={3}
               maxLength={500}
               placeholder="e.g. Shoulder felt tight on the last set"
-              className="w-full rounded-xl border border-border bg-white/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+              className="w-full rounded-xl border border-border bg-ink/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
             />
           </label>
           <FormError message={logSession.error?.message} />

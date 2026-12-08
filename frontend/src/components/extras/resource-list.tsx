@@ -36,7 +36,7 @@ export function ResourceList({ resources, canDelete, showAudience }: { resources
               </div>
             </div>
             {r.description ? <p className="mt-3 text-sm text-muted-foreground">{r.description}</p> : null}
-            <div className="mt-4 flex flex-1 items-end justify-between gap-2 border-t border-white/10 pt-3">
+            <div className="mt-4 flex flex-1 items-end justify-between gap-2 border-t border-ink/10 pt-3">
               <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
                 {showAudience ? (
                   <>
@@ -55,7 +55,7 @@ export function ResourceList({ resources, canDelete, showAudience }: { resources
                   href={r.downloadUrl}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.06] px-3 text-sm font-medium transition hover:bg-white/10"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink/[0.06] px-3 text-sm font-medium transition hover:bg-ink/10"
                 >
                   <Download className="size-4" aria-hidden />
                   Open

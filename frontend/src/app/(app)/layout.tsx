@@ -9,7 +9,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <Suspense
       fallback={
         <div className="grid flex-1 place-items-center" role="status" aria-label="Loading">
-          <span className="size-9 animate-spin rounded-full border-2 border-white/10 border-t-primary" />
+          <span className="size-9 animate-spin rounded-full border-2 border-ink/10 border-t-primary" />
         </div>
       }
     >

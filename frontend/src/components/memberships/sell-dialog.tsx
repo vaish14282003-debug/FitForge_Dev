@@ -86,11 +86,11 @@ function SellForm({ entry, onDone }: { entry: RosterEntry; onDone: () => void })
                 aria-pressed={selected}
                 className={cn(
                   "relative rounded-2xl border p-4 text-left transition",
-                  selected ? "border-primary bg-primary/10" : "border-white/10 bg-white/[0.03] hover:border-white/25",
+                  selected ? "border-primary bg-primary/10" : "border-ink/10 bg-primary-foreground/[0.03] hover:border-ink/25",
                 )}
               >
                 {selected && (
-                  <span className="absolute top-3 right-3 grid size-5 place-items-center rounded-full bg-primary text-white">
+                  <span className="absolute top-3 right-3 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
                     <Check className="size-3" aria-hidden />
                   </span>
                 )}
@@ -115,7 +115,7 @@ function SellForm({ entry, onDone }: { entry: RosterEntry; onDone: () => void })
 
       <div>
         <p className="mb-3 text-sm font-medium">Payment</p>
-        <div className="mb-3 flex rounded-full border border-white/10 bg-white/5 p-1" role="radiogroup" aria-label="Payment status">
+        <div className="mb-3 flex rounded-full border border-ink/10 bg-ink/5 p-1" role="radiogroup" aria-label="Payment status">
           {[
             [true, "Paid now"],
             [false, "Pay later"],
@@ -126,7 +126,7 @@ function SellForm({ entry, onDone }: { entry: RosterEntry; onDone: () => void })
               role="radio"
               aria-checked={paid === value}
               onClick={() => setPaid(value as boolean)}
-              className={cn("flex-1 rounded-full py-2 text-sm font-medium transition", paid === value ? "bg-white text-black" : "text-muted-foreground")}
+              className={cn("flex-1 rounded-full py-2 text-sm font-medium transition", paid === value ? "bg-ink text-paper" : "text-muted-foreground")}
             >
               {label as string}
             </button>
@@ -147,7 +147,7 @@ function SellForm({ entry, onDone }: { entry: RosterEntry; onDone: () => void })
       </div>
 
       {plan && end && (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+        <div className="rounded-2xl border border-ink/10 bg-ink/[0.04] p-4">
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-2 text-sm">
               {formatDay(start, true)} <ArrowRight className="size-4 text-muted-foreground" aria-hidden /> {formatDay(end, true)}

@@ -23,9 +23,9 @@ export default function LandingPage() {
 
       <Scenes />
 
-      <footer className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 bg-background/80 px-6 py-8 text-white backdrop-blur sm:px-10 lg:px-16">
-        <Logo className="text-white" />
-        <p className="text-sm text-white/40">© 2026 FitForge</p>
+      <footer className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-ink/10 bg-background/80 px-6 py-8 text-ink backdrop-blur sm:px-10 lg:px-16">
+        <Logo className="text-ink" />
+        <p className="text-sm text-ink/40">© 2026 FitForge</p>
       </footer>
     </div>
   );

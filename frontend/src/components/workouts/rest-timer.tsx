@@ -39,11 +39,11 @@ export function RestTimer({ endsAt, total, onAdd, onSkip }: RestTimerProps) {
           transition={{ type: "spring", stiffness: 400, damping: 32 }}
           role="timer"
           aria-label={`Rest ${label}`}
-          className="fixed inset-x-0 bottom-24 z-50 mx-auto flex w-fit items-center gap-3 rounded-full border border-white/10 bg-[#160d0c]/95 py-2 pr-2 pl-3 shadow-2xl backdrop-blur-xl sm:bottom-8"
+          className="fixed inset-x-0 bottom-24 z-50 mx-auto flex w-fit items-center gap-3 rounded-full border border-ink/10 bg-surface/95 py-2 pr-2 pl-3 shadow-2xl backdrop-blur-xl sm:bottom-8"
         >
           <span className="relative grid size-11 place-items-center">
             <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden>
-              <circle cx="22" cy="22" r="19" fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth="3" />
+              <circle cx="22" cy="22" r="19" fill="none" stroke="rgb(29 51 38 / 0.1)" strokeWidth="3" />
               <circle
                 cx="22"
                 cy="22"
@@ -66,7 +66,7 @@ export function RestTimer({ endsAt, total, onAdd, onSkip }: RestTimerProps) {
           <button
             type="button"
             onClick={() => onAdd(15)}
-            className="inline-flex h-10 items-center gap-1 rounded-full bg-white/10 px-3 text-sm font-medium transition hover:bg-white/15"
+            className="inline-flex h-10 items-center gap-1 rounded-full bg-ink/10 px-3 text-sm font-medium transition hover:bg-ink/15"
           >
             <Plus className="size-3.5" aria-hidden />
             15s
@@ -75,7 +75,7 @@ export function RestTimer({ endsAt, total, onAdd, onSkip }: RestTimerProps) {
             type="button"
             onClick={onSkip}
             aria-label="Skip rest"
-            className="grid size-10 place-items-center rounded-full bg-primary text-white transition hover:brightness-110"
+            className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground transition hover:brightness-110"
           >
             <SkipForward className="size-4" aria-hidden />
           </button>

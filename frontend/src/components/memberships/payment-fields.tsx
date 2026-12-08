@@ -16,7 +16,7 @@ export function MethodChips({ value, onChange }: { value: PaymentMethod | null; 
           onClick={() => onChange(m.value)}
           className={cn(
             "rounded-full border px-4 py-2 text-sm font-medium transition",
-            value === m.value ? "border-primary bg-primary text-white" : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+            value === m.value ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-primary-foreground/[0.04] text-muted-foreground hover:text-foreground",
           )}
         >
           {m.label}
@@ -27,4 +27,4 @@ export function MethodChips({ value, onChange }: { value: PaymentMethod | null; 
 }
 
 export const referenceInputClass =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none";
+  "h-11 w-full rounded-xl border border-ink/10 bg-ink/[0.04] px-4 text-sm transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none";

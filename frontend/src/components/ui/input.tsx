@@ -5,8 +5,8 @@ import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
-  "h-12 w-full rounded-xl border border-border bg-white/[0.04] px-4 text-[15px] transition duration-200 " +
-  "placeholder:text-muted-foreground/70 hover:border-white/20 focus-visible:border-primary " +
+  "h-12 w-full rounded-xl border border-border bg-surface px-4 text-[15px] transition duration-200 " +
+  "placeholder:text-muted-foreground/70 hover:border-ink/20 focus-visible:border-primary " +
   "focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none aria-invalid:border-destructive";
 
 export function Input({ className, ...props }: React.ComponentProps<"input">) {

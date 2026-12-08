@@ -30,14 +30,14 @@ export function Dialog({ open, onClose, title, description, className, children 
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl border border-white/10 bg-[#0e0909] p-0 text-foreground shadow-2xl",
-        "backdrop:bg-black/70 backdrop:backdrop-blur-sm open:animate-dialog-in",
+        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl border border-ink/10 bg-surface p-0 text-foreground shadow-2xl",
+        "backdrop:bg-paper/70 backdrop:backdrop-blur-sm open:animate-dialog-in",
         className,
       )}
     >
       {open && (
         <div className="flex max-h-[85vh] flex-col">
-          <div className="flex items-start justify-between gap-4 border-b border-white/10 p-6">
+          <div className="flex items-start justify-between gap-4 border-b border-ink/10 p-6">
             <div>
               <h2 className="font-display text-2xl font-semibold">{title}</h2>
               {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
@@ -46,7 +46,7 @@ export function Dialog({ open, onClose, title, description, className, children 
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-white/10 hover:text-foreground"
+              className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-ink/10 hover:text-foreground"
             >
               <X className="size-5" aria-hidden />
             </button>

@@ -39,7 +39,7 @@ export function WeekActivity({ week }: { week: TrainingSummary["week"] }) {
                     title={day.count ? `${day.count} workout${day.count > 1 ? "s" : ""}` : "Rest day"}
                     className={cn(
                       "w-full max-w-10 rounded-xl",
-                      day.count ? "bg-linear-to-t from-[#a8130a] to-primary shadow-[0_8px_24px_-10px_var(--primary)]" : "bg-white/[0.07]",
+                      day.count ? "bg-linear-to-t from-primary-deep to-primary shadow-[0_8px_24px_-10px_var(--primary)]" : "bg-ink/[0.07]",
                     )}
                   />
                   <span className={cn("text-xs", isToday ? "font-semibold text-foreground" : "text-muted-foreground")}>
@@ -77,7 +77,7 @@ export function RecentPrs({ prs }: { prs: TrainingSummary["recentPrs"] }) {
           ) : (
             <ul className="mt-4 space-y-2">
               {prs.map((pr, i) => (
-                <li key={`${pr.exercise}-${i}`} className="flex items-center gap-3 rounded-2xl bg-white/[0.03] px-3 py-2.5">
+                <li key={`${pr.exercise}-${i}`} className="flex items-center gap-3 rounded-2xl bg-ink/[0.03] px-3 py-2.5">
                   <span className="grid size-8 place-items-center rounded-full bg-amber-400/15 text-amber-300">
                     <Trophy className="size-4" aria-hidden />
                   </span>

@@ -134,7 +134,7 @@ function AddressLine({
           onChange={(e) => setValue(e.target.value)}
           autoFocus
           aria-label="Address phones should open"
-          className="h-10 w-full rounded-full border border-white/10 bg-white/[0.04] px-4 text-sm focus-visible:border-primary focus-visible:outline-none"
+          className="h-10 w-full rounded-full border border-ink/10 bg-ink/[0.04] px-4 text-sm focus-visible:border-primary focus-visible:outline-none"
         />
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
         <div className="flex justify-center gap-2">
@@ -237,7 +237,7 @@ function QrPanel() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="aspect-square w-full overflow-hidden rounded-3xl bg-white p-4 shadow-[0_30px_80px_-30px_var(--primary)] [&_svg]:h-full [&_svg]:w-full"
+              className="aspect-square w-full overflow-hidden rounded-3xl bg-ink p-4 shadow-[0_30px_80px_-30px_var(--primary)] [&_svg]:h-full [&_svg]:w-full"
               role="img"
               aria-label="Check-in QR code"
               dangerouslySetInnerHTML={{ __html: svg }}
@@ -247,7 +247,7 @@ function QrPanel() {
       </div>
       <div className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
         <svg viewBox="0 0 20 20" className="size-5 -rotate-90" aria-hidden>
-          <circle cx="10" cy="10" r="8" fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="2.5" />
+          <circle cx="10" cy="10" r="8" fill="none" stroke="rgb(29 51 38 / 0.12)" strokeWidth="2.5" />
           <circle
             cx="10"
             cy="10"
@@ -299,7 +299,7 @@ function ManualCheckIn({ checkedInIds }: { checkedInIds: Set<string> }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search by name or email"
-          className="h-11 w-full rounded-full border border-white/10 bg-white/[0.04] pr-4 pl-10 text-sm transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+          className="h-11 w-full rounded-full border border-ink/10 bg-ink/[0.04] pr-4 pl-10 text-sm transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
         />
       </label>
       {deferred && (
@@ -382,14 +382,14 @@ export default function FrontDesk() {
                     <motion.li
                       key={c.id}
                       layout
-                      initial={{ opacity: 0, x: -12, backgroundColor: "rgba(255,45,31,0.18)" }}
-                      animate={{ opacity: 1, x: 0, backgroundColor: "rgba(255,45,31,0)" }}
+                      initial={{ opacity: 0, x: -12, backgroundColor: "rgba(147,168,115,0.25)" }}
+                      animate={{ opacity: 1, x: 0, backgroundColor: "rgba(147,168,115,0)" }}
                       transition={{ duration: 0.6 }}
                       className="flex items-center gap-3 rounded-2xl px-2 py-2"
                     >
                       <Avatar name={c.member.name} src={c.member.avatarUrl} />
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.member.name}</span>
-                      <span className={cn("rounded-full px-2 py-0.5 text-xs", c.method === "QR" ? "bg-white/[0.06] text-muted-foreground" : "bg-primary/15 text-accent-text")}>
+                      <span className={cn("rounded-full px-2 py-0.5 text-xs", c.method === "QR" ? "bg-primary-foreground/[0.06] text-muted-foreground" : "bg-primary/15 text-accent-text")}>
                         {c.method === "QR" ? "QR" : "Desk"}
                       </span>
                       <span className="w-16 text-right text-sm text-muted-foreground tabular-nums">{time(c.checkedInAt)}</span>

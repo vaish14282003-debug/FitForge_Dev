@@ -70,7 +70,7 @@ export default function CheckInPage() {
               className="relative mx-auto grid size-28 place-items-center"
             >
               <span className="absolute inset-0 rounded-full bg-emerald-500/30 blur-2xl" aria-hidden />
-              <span className="relative grid size-24 place-items-center rounded-full bg-emerald-500 text-white shadow-[0_20px_50px_-15px_rgb(16_185_129)]">
+              <span className="relative grid size-24 place-items-center rounded-full bg-emerald-500 text-ink shadow-[0_20px_50px_-15px_rgb(16_185_129)]">
                 <CircleCheck className="size-12" aria-hidden />
               </span>
             </motion.span>
@@ -82,7 +82,7 @@ export default function CheckInPage() {
                 {gym?.name ?? "Your gym"} · {time(result.attendance.checkedInAt)}
               </p>
               {summary.data && (
-                <p className="mt-6 inline-flex rounded-full bg-white/[0.06] px-4 py-2 text-sm">
+                <p className="mt-6 inline-flex rounded-full bg-ink/[0.06] px-4 py-2 text-sm">
                   Visit <span className="mx-1 font-semibold text-accent-text">{summary.data.thisMonth}</span> this month
                 </p>
               )}

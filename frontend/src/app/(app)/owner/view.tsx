@@ -53,13 +53,13 @@ function JoinCode({ code }: { code: string }) {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.35 }}
-      className="relative mt-6 flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-3xl bg-linear-to-br from-primary to-[#a8130a] p-8 shadow-[0_30px_60px_-30px_var(--primary)]"
+      className="relative mt-6 flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-3xl bg-linear-to-br from-primary to-primary-deep p-8 text-primary-foreground shadow-[0_30px_60px_-30px_var(--primary)]"
     >
-      <div className="pointer-events-none absolute -right-16 -bottom-24 size-72 rounded-full border-[28px] border-white/10" aria-hidden />
+      <div className="pointer-events-none absolute -right-16 -bottom-24 size-72 rounded-full border-[28px] border-primary-foreground/10" aria-hidden />
       <div className="relative">
-        <p className="text-sm font-medium text-white/80">Member join code</p>
+        <p className="text-sm font-medium text-primary-foreground/80">Member join code</p>
         <p className="mt-2 font-mono text-4xl font-bold tracking-[0.3em]">{code}</p>
-        <p className="mt-3 max-w-md text-sm text-white/80">
+        <p className="mt-3 max-w-md text-sm text-primary-foreground/80">
           Members enter this code when they sign up, and land straight in your gym. Make a new one if the old
           code was shared too widely; existing members stay put.
         </p>
@@ -67,14 +67,14 @@ function JoinCode({ code }: { code: string }) {
       <div className="relative flex flex-wrap gap-2">
         <Button
           variant="outline"
-          className="border-white/30 bg-white/10 hover:bg-white/20"
+          className="border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20"
           loading={rotate.isPending}
           onClick={newCode}
         >
           {!rotate.isPending && <RefreshCw className="size-4" aria-hidden />}
           {confirmRotate ? "Tap again to replace" : "New code"}
         </Button>
-        <Button className="bg-white text-black shadow-none hover:bg-white/90 hover:brightness-100" onClick={copy}>
+        <Button className="bg-primary-foreground text-primary shadow-none hover:bg-primary-foreground/90 hover:brightness-100" onClick={copy}>
           {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
           {copied ? "Copied" : "Copy code"}
         </Button>

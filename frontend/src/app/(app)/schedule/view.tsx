@@ -59,7 +59,7 @@ function MemberSchedule({ userId, hasTrainer }: { userId: string; hasTrainer: bo
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <h2 className="font-display text-3xl font-semibold">Book a session</h2>
           {slots.data && (
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] py-1 pr-3 pl-1 text-sm">
+            <span className="inline-flex items-center gap-2 rounded-full bg-ink/[0.06] py-1 pr-3 pl-1 text-sm">
               <Avatar name={slots.data.trainer.name} src={slots.data.trainer.avatarUrl} className="size-7 text-[11px]" />
               with {slots.data.trainer.name} · {slots.data.sessionMinutes} min
             </span>

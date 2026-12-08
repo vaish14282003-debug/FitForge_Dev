@@ -44,7 +44,7 @@ function ProviderRow({ integration }: { integration: Integration }) {
             ) : null}
             .
           </p>
-          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-ink/10 bg-ink/[0.03] px-4 py-3">
             <span>
               <span className="block font-medium text-foreground">Upload workouts automatically</span>
               <span className="text-xs text-muted-foreground">Off: send individual workouts from History.</span>
@@ -106,7 +106,7 @@ export function ConnectedAppsCard() {
   return (
     <Card>
       <CardTitle className="text-foreground">Connected apps</CardTitle>
-      <div className="mt-4 divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+      <div className="mt-4 divide-y divide-ink/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
         {integrations.map((integration) => (
           <ProviderRow key={integration.provider} integration={integration} />
         ))}

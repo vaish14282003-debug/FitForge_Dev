@@ -17,7 +17,7 @@ import { MUSCLE_GROUPS, equipmentLabel, muscleLabel } from "@/lib/workout";
 
 function SideToggle({ side, onChange }: { side: BodySide; onChange: (s: BodySide) => void }) {
   return (
-    <div className="mx-auto flex w-fit gap-1 rounded-full border border-white/10 bg-white/5 p-1" role="radiogroup" aria-label="Body view">
+    <div className="mx-auto flex w-fit gap-1 rounded-full border border-ink/10 bg-ink/5 p-1" role="radiogroup" aria-label="Body view">
       {(["front", "back"] as const).map((s) => (
         <button
           key={s}
@@ -27,7 +27,7 @@ function SideToggle({ side, onChange }: { side: BodySide; onChange: (s: BodySide
           onClick={() => onChange(s)}
           className={cn(
             "rounded-full px-5 py-1.5 text-sm font-medium capitalize transition",
-            side === s ? "bg-primary text-white shadow-[0_6px_20px_-8px_var(--primary)]" : "text-muted-foreground hover:text-foreground",
+            side === s ? "bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {s}
@@ -41,7 +41,7 @@ function ExerciseDetail({ exercise }: { exercise: Exercise | null }) {
   if (!exercise) {
     return (
       <Card className="flex flex-col items-center gap-3 py-12 text-center">
-        <span className="grid size-12 place-items-center rounded-2xl bg-white/[0.06] text-muted-foreground">
+        <span className="grid size-12 place-items-center rounded-2xl bg-ink/[0.06] text-muted-foreground">
           <MousePointerClick className="size-5" aria-hidden />
         </span>
         <p className="font-medium">Pick an exercise</p>
@@ -67,11 +67,11 @@ function ExerciseDetail({ exercise }: { exercise: Exercise | null }) {
             </div>
           </div>
           <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl bg-white/[0.04] p-3">
+            <div className="rounded-2xl bg-ink/[0.04] p-3">
               <dt className="text-muted-foreground">Targets</dt>
               <dd className="mt-0.5 font-semibold">{muscleLabel(exercise.muscleGroup)}</dd>
             </div>
-            <div className="rounded-2xl bg-white/[0.04] p-3">
+            <div className="rounded-2xl bg-ink/[0.04] p-3">
               <dt className="text-muted-foreground">Equipment</dt>
               <dd className="mt-0.5 font-semibold">{equipmentLabel(exercise.equipment)}</dd>
             </div>
@@ -147,11 +147,11 @@ export default function MuscleExplorer() {
                   onClick={() => chooseGroup(m.value)}
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition",
-                    group === m.value ? "border-primary bg-primary text-white" : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+                    group === m.value ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-primary-foreground/[0.04] text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {m.label}
-                  {all.data && <span className={cn("rounded-full px-1 text-[10px]", group === m.value ? "bg-white/20" : "bg-white/10")}>{counts[m.value]}</span>}
+                  {all.data && <span className={cn("rounded-full px-1 text-[10px]", group === m.value ? "bg-ink/20" : "bg-ink/10")}>{counts[m.value]}</span>}
                 </button>
               ))}
             </div>
@@ -182,7 +182,7 @@ export default function MuscleExplorer() {
                     onClick={() => setExerciseId(exercise.id)}
                     className={cn(
                       "group flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition",
-                      exercise.id === exerciseId ? "border-primary/50 bg-primary/10" : "border-white/10 bg-white/[0.03] hover:border-white/20",
+                      exercise.id === exerciseId ? "border-primary/50 bg-primary/10" : "border-ink/10 bg-primary-foreground/[0.03] hover:border-ink/20",
                     )}
                   >
                     <MuscleIconTile group={exercise.muscleGroup} imageUrl={exercise.imageUrl} className="size-10" />

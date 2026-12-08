@@ -26,13 +26,13 @@ export function SlotPicker({ data, onPick }: { data: SlotDays; onPick: (slot: Sl
               onClick={() => setActive(i)}
               className={cn(
                 "flex w-16 shrink-0 flex-col items-center rounded-2xl border py-2.5 transition",
-                i === active ? "border-primary bg-primary text-white shadow-[0_6px_20px_-8px_var(--primary)]" : "border-white/10 bg-white/[0.04] hover:border-white/25",
+                i === active ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]" : "border-ink/10 bg-primary-foreground/[0.04] hover:border-ink/25",
                 open === 0 && i !== active && "opacity-50",
               )}
             >
               <span className="text-xs font-medium opacity-80">{date.toLocaleDateString(undefined, { weekday: "short" })}</span>
               <span className="font-display text-xl font-semibold">{date.getDate()}</span>
-              <span className={cn("text-[11px]", i === active ? "text-white/80" : "text-muted-foreground")}>{open ? `${open} open` : "full"}</span>
+              <span className={cn("text-[11px]", i === active ? "text-ink/80" : "text-muted-foreground")}>{open ? `${open} open` : "full"}</span>
             </button>
           );
         })}
@@ -56,8 +56,8 @@ export function SlotPicker({ data, onPick }: { data: SlotDays; onPick: (slot: Sl
                 slot.yours
                   ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                   : slot.available
-                    ? "border-white/10 bg-white/[0.04] hover:border-primary hover:bg-primary/10"
-                    : "cursor-not-allowed border-transparent bg-white/[0.02] text-muted-foreground/50 line-through",
+                    ? "border-ink/10 bg-primary-foreground/[0.04] hover:border-primary hover:bg-primary/10"
+                    : "cursor-not-allowed border-transparent bg-ink/[0.02] text-muted-foreground/50 line-through",
               )}
             >
               {formatTime(slot.startsAt)}

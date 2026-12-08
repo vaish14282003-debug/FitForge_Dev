@@ -228,7 +228,7 @@ export default function NutritionPage() {
                     type="button"
                     aria-label={`Set water to ${(i + 1) * GLASS_ML} ml`}
                     onClick={() => setWater.mutate({ day, waterMl: (i + 1) * GLASS_ML === water ? i * GLASS_ML : (i + 1) * GLASS_ML })}
-                    className={cn("grid h-12 w-9 place-items-center rounded-xl border transition", full ? "border-sky-400/40 bg-sky-500/20 text-sky-300" : "border-white/10 bg-white/[0.03] text-muted-foreground/40 hover:border-white/25")}
+                    className={cn("grid h-12 w-9 place-items-center rounded-xl border transition", full ? "border-sky-400/40 bg-sky-500/20 text-sky-300" : "border-ink/10 bg-ink/[0.03] text-muted-foreground/40 hover:border-ink/25")}
                   >
                     <Droplet className={cn("size-4", full && "fill-current")} aria-hidden />
                   </button>
@@ -256,7 +256,7 @@ export default function NutritionPage() {
                   {entries.length === 0 ? (
                     <p className="mt-2 text-sm text-muted-foreground">Nothing logged.</p>
                   ) : (
-                    <ul className="mt-2 divide-y divide-white/5">
+                    <ul className="mt-2 divide-y divide-ink/5">
                       {entries.map((e) => (
                         <li key={e.id} className="flex items-center gap-3 py-2.5">
                           <span className="min-w-0 flex-1">

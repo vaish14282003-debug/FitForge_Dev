@@ -69,7 +69,7 @@ export default function ClientDetail() {
                   <button
                     type="button"
                     onClick={() => setOpen(session)}
-                    className="group flex w-full items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.03] p-4 text-left transition hover:border-white/20 sm:p-5"
+                    className="group flex w-full items-center gap-4 rounded-3xl border border-ink/10 bg-ink/[0.03] p-4 text-left transition hover:border-ink/20 sm:p-5"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2 font-semibold">

@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 
 const variants = {
   primary:
-    "bg-primary text-primary-foreground shadow-[0_10px_30px_-10px_var(--primary)] hover:brightness-110",
-  outline: "border border-white/15 bg-white/5 backdrop-blur hover:border-white/30 hover:bg-white/10",
-  ghost: "hover:bg-white/10",
+    "bg-primary text-primary-foreground shadow-[0_10px_24px_-12px_var(--primary)] hover:bg-primary-deep",
+  outline: "border border-ink/30 bg-transparent hover:border-ink/50 hover:bg-ink/5",
+  ghost: "hover:bg-ink/[0.06]",
 };
 
 const sizes = {

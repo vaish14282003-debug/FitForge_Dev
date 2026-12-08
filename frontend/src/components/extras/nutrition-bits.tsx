@@ -18,19 +18,19 @@ export function MacroBar({ label, value, goal, unit, highlight }: { label: strin
   const pct = goal ? Math.min(100, (value / goal) * 100) : 0;
   const over = !!goal && value > goal;
   return (
-    <div className={cn("rounded-3xl border border-white/10 bg-white/[0.03] p-5", highlight && "border-transparent bg-linear-to-br from-primary to-[#a8130a]")}>
-      <p className={cn("text-sm", highlight ? "text-white/85" : "text-muted-foreground")}>{label}</p>
+    <div className={cn("rounded-3xl border border-ink/10 bg-ink/[0.03] p-5", highlight && "border-transparent bg-linear-to-br from-primary to-primary-deep text-primary-foreground")}>
+      <p className={cn("text-sm", highlight ? "text-primary-foreground/85" : "text-muted-foreground")}>{label}</p>
       <p className="font-display mt-2 text-3xl font-semibold tabular-nums">
         <CountUp value={Math.round(value)} />
-        <span className={cn("ml-1 text-base", highlight ? "text-white/80" : "text-muted-foreground")}>{goal ? `/ ${goal} ${unit}` : unit}</span>
+        <span className={cn("ml-1 text-base", highlight ? "text-primary-foreground/80" : "text-muted-foreground")}>{goal ? `/ ${goal} ${unit}` : unit}</span>
       </p>
-      <div className={cn("mt-3 h-2 overflow-hidden rounded-full", highlight ? "bg-white/25" : "bg-white/10")} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} towards goal`}>
+      <div className={cn("mt-3 h-2 overflow-hidden rounded-full", highlight ? "bg-primary-foreground/25" : "bg-ink/10")} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} towards goal`}>
         <FillBar
           percent={goal ? pct : 0}
-          className={cn("h-full rounded-full", highlight ? "bg-white" : over ? "bg-amber-400" : "bg-linear-to-r from-primary to-[#ff7a4d]")}
+          className={cn("h-full rounded-full", highlight ? "bg-primary-foreground" : over ? "bg-amber-400" : "bg-linear-to-r from-primary to-primary-soft")}
         />
       </div>
-      <p className={cn("mt-2 text-xs", highlight ? "text-white/80" : "text-muted-foreground")}>
+      <p className={cn("mt-2 text-xs", highlight ? "text-primary-foreground/80" : "text-muted-foreground")}>
         {!goal ? "No goal set" : over ? `${Math.round(value - goal)} ${unit} over` : `${Math.round(goal - value)} ${unit} to go`}
       </p>
     </div>
@@ -47,7 +47,7 @@ export function CalorieWeekChart({ week, goal }: { week: NutritionDay["week"]; g
         <YAxis tick={axisTick} tickLine={false} axisLine={false} width={48} />
         {goal ? <ReferenceLine y={goal} stroke={CHART.reference} strokeDasharray="5 5" label={{ value: "Goal", position: "insideTopRight", fill: CHART.reference, fontSize: 12 }} /> : null}
         <Tooltip
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "rgba(29,51,38,0.05)" }}
           content={({ active, payload }) =>
             active && payload?.length ? (
               <ChartTooltip

@@ -35,7 +35,7 @@ export function ClientNutrition({ memberId }: { memberId: string }) {
               ["Avg fat", `${avg.fat} g`, goal(data.goals.fat, "g")],
             ] as const
           ).map(([label, value, sub]) => (
-            <div key={label} className="rounded-2xl bg-white/[0.04] p-3">
+            <div key={label} className="rounded-2xl bg-ink/[0.04] p-3">
               <dt className="text-xs text-muted-foreground">{label}</dt>
               <dd className="font-display text-2xl font-semibold">{value}</dd>
               <dd className="text-xs text-muted-foreground">{sub}</dd>

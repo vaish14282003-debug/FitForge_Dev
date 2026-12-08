@@ -63,8 +63,8 @@ export function MarkPaidDialog({ membership, memberName, onClose }: { membership
 const STATUS_STYLE: Record<Membership["status"], string> = {
   ACTIVE: "bg-emerald-500/15 text-emerald-400",
   UPCOMING: "bg-sky-500/15 text-sky-300",
-  EXPIRED: "bg-white/[0.06] text-muted-foreground",
-  CANCELLED: "bg-white/[0.06] text-muted-foreground line-through",
+  EXPIRED: "bg-ink/[0.06] text-muted-foreground",
+  CANCELLED: "bg-ink/[0.06] text-muted-foreground line-through",
 };
 
 export function HistoryDialog({ member, onClose }: { member: { id: string; name: string } | null; onClose: () => void }) {
@@ -82,7 +82,7 @@ export function HistoryDialog({ member, onClose }: { member: { id: string; name:
       ) : (
         <ul className="space-y-2">
           {history.data?.map((m) => (
-            <li key={m.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <li key={m.id} className="rounded-2xl border border-ink/10 bg-ink/[0.03] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">
                   {m.planName} <span className="font-normal text-muted-foreground">· {formatINR(m.price)}</span>

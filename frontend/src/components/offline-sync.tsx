@@ -89,13 +89,13 @@ export function OfflineSync({ userId }: { userId: string }) {
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-24 z-50 flex flex-col items-center gap-2 lg:bottom-6" aria-live="polite">
       {!online && (
-        <p className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#140c0b]/95 px-4 py-2 text-sm shadow-xl backdrop-blur-xl">
+        <p className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/95 px-4 py-2 text-sm shadow-xl backdrop-blur-xl">
           <WifiOff className="size-4 text-amber-300" aria-hidden />
           You&apos;re offline. Workouts save to this phone.
         </p>
       )}
       {hasWaiting && (
-        <p className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#140c0b]/95 px-4 py-2 text-sm shadow-xl backdrop-blur-xl">
+        <p className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/95 px-4 py-2 text-sm shadow-xl backdrop-blur-xl">
           <CloudUpload className="size-4 text-accent-text" aria-hidden />
           {waiting.length === 1 ? "1 workout waiting to upload" : `${waiting.length} workouts waiting to upload`}
           {online && (
@@ -109,7 +109,7 @@ export function OfflineSync({ userId }: { userId: string }) {
         <div
           key={item.id}
           role="alert"
-          className="pointer-events-auto flex max-w-md items-start gap-2 rounded-2xl border border-amber-400/30 bg-[#140c0b]/95 px-4 py-3 text-sm shadow-xl backdrop-blur-xl"
+          className="pointer-events-auto flex max-w-md items-start gap-2 rounded-2xl border border-amber-400/30 bg-surface/95 px-4 py-3 text-sm shadow-xl backdrop-blur-xl"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden />
           <p className="min-w-0 flex-1">
@@ -118,7 +118,7 @@ export function OfflineSync({ userId }: { userId: string }) {
           <button
             type="button"
             onClick={() => removeQueued(item.id)}
-            className="-m-1 rounded-full p-1 text-white/60 hover:bg-white/10 hover:text-white"
+            className="-m-1 rounded-full p-1 text-ink/60 hover:bg-ink/10 hover:text-ink"
             aria-label={`Remove ${item.label} from this phone`}
           >
             <X className="size-4" aria-hidden />

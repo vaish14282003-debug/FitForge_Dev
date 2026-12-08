@@ -74,18 +74,18 @@ function PhotoCard({ user }: { user: User }) {
       }}
     >
       <div className="relative">
-        <Avatar name={user.name} src={shown} size="xl" className={cn("ring-4 ring-white/10", upload.isPending && "opacity-60")} />
+        <Avatar name={user.name} src={shown} size="xl" className={cn("ring-4 ring-ink/10", upload.isPending && "opacity-60")} />
         <button
           type="button"
           onClick={() => input.current?.click()}
           aria-label="Change profile photo"
-          className="absolute right-0 bottom-0 grid size-10 place-items-center rounded-full bg-primary text-white shadow-[0_6px_20px_-6px_var(--primary)] ring-4 ring-[#0f0a0a] transition hover:brightness-110"
+          className="absolute right-0 bottom-0 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_6px_20px_-6px_var(--primary)] ring-4 ring-background transition hover:brightness-110"
         >
           <Camera className="size-[18px]" aria-hidden />
         </button>
         {upload.isPending && (
           <span className="absolute inset-0 grid place-items-center" role="status" aria-label="Uploading">
-            <span className="size-10 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+            <span className="size-10 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
           </span>
         )}
       </div>
@@ -207,7 +207,7 @@ function DetailsCard({ user }: { user: User }) {
                     onClick={() => setGoal(goal === g.value ? null : g.value)}
                     className={cn(
                       "rounded-full border px-4 py-2 text-sm font-medium transition",
-                      goal === g.value ? "border-primary bg-primary text-white" : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+                      goal === g.value ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-primary-foreground/[0.04] text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {g.label}
@@ -223,7 +223,7 @@ function DetailsCard({ user }: { user: User }) {
               id="p-bio"
               rows={3}
               maxLength={300}
-              className="w-full rounded-xl border border-border bg-white/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+              className="w-full rounded-xl border border-border bg-ink/[0.04] px-4 py-3 text-[15px] transition placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
               placeholder="Strength & conditioning coach, 6 years. Specialises in powerlifting and mobility."
               {...register("bio")}
             />

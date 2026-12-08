@@ -16,9 +16,9 @@ export function ServerWakingNotice() {
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
-          className="fixed inset-x-4 top-4 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-white/10 bg-[#120b0b]/95 px-4 py-3 text-sm shadow-2xl backdrop-blur-xl"
+          className="fixed inset-x-4 top-4 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-ink/10 bg-surface/95 px-4 py-3 text-sm shadow-2xl backdrop-blur-xl"
         >
-          <span className="size-4 shrink-0 animate-spin rounded-full border-2 border-white/15 border-t-primary" aria-hidden />
+          <span className="size-4 shrink-0 animate-spin rounded-full border-2 border-ink/15 border-t-primary" aria-hidden />
           <span>
             <span className="font-semibold">Waking up the server…</span>{" "}
             <span className="text-muted-foreground">It sleeps when nobody&apos;s using it. This can take up to a minute.</span>

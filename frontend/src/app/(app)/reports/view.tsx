@@ -60,7 +60,7 @@ export default function ReportsPage() {
             onClick={() => setDays(r.days)}
             className={cn(
               "relative rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-              days === r.days ? "border-transparent text-white" : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+              days === r.days ? "border-transparent text-primary-foreground" : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
             )}
           >
             {days === r.days && <SlidePill group="report-range" className="-inset-px bg-primary" />}
@@ -90,7 +90,7 @@ export default function ReportsPage() {
               <a
                 href={`/api/reports/${path}?${query}`}
                 download
-                className="mt-4 inline-flex h-10 w-fit items-center gap-2 rounded-full bg-white/[0.06] px-4 text-sm font-semibold transition hover:bg-white/10"
+                className="mt-4 inline-flex h-10 w-fit items-center gap-2 rounded-full bg-ink/[0.06] px-4 text-sm font-semibold transition hover:bg-ink/10"
               >
                 <Download className="size-4" aria-hidden />
                 Download CSV
@@ -115,7 +115,7 @@ export default function ReportsPage() {
           <Card className="overflow-x-auto p-0">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="text-xs text-muted-foreground">
-                <tr className="border-b border-white/10">
+                <tr className="border-b border-ink/10">
                   {["Trainer", "Clients", "Active plans", "1-on-1s done", "No-shows", "Classes", "Class fill", "Reviews", "Client workouts", "Client visits / wk"].map((h, i) => (
                     <th key={h} className={cn("px-4 py-3 font-medium", i > 0 && "text-right")}>
                       {h}
@@ -123,7 +123,7 @@ export default function ReportsPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-ink/5">
                 {perf.data!.trainers.map((t) => {
                   const noShowRate = t.sessions.completed + t.sessions.noShow ? t.sessions.noShow / (t.sessions.completed + t.sessions.noShow) : 0;
                   return (

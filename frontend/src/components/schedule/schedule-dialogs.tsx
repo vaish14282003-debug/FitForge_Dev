@@ -31,7 +31,7 @@ export function ConfirmBooking({ slot, trainer, client, onClose }: { slot: Slot 
     <Dialog open={!!slot} onClose={close} title="Book this session?" description={client ? `For ${client.name}` : trainer ? `With ${trainer.name}` : undefined}>
       {slot && (
         <div className="space-y-5">
-          <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+          <div className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-ink/[0.04] p-4">
             <span className="grid size-12 place-items-center rounded-2xl bg-primary/15 text-accent-text">
               <CalendarCheck className="size-5" aria-hidden />
             </span>

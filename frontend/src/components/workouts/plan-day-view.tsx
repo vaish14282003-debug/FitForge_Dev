@@ -10,7 +10,7 @@ import { equipmentLabel, estimateMinutes, formatRest, muscleLabel } from "@/lib/
 
 function Stat({ icon: Icon, children }: { icon: typeof Clock; children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] px-3 py-1 text-sm">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.05] px-3 py-1 text-sm">
       <Icon className="size-3.5 text-accent-text" aria-hidden />
       {children}
     </span>
@@ -39,8 +39,8 @@ export function PlanDayView({ days, action }: { days: PlanDay[]; action?: (dayIn
             className={cn(
               "rounded-full border px-4 py-2 text-sm font-medium transition duration-200",
               i === active
-                ? "border-primary bg-primary text-white shadow-[0_6px_20px_-8px_var(--primary)]"
-                : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+                ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]"
+                : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
             )}
           >
             <span className="mr-1.5 opacity-70">Day {i + 1}</span>
@@ -66,7 +66,7 @@ export function PlanDayView({ days, action }: { days: PlanDay[]; action?: (dayIn
               animate={{ opacity: 1, y: 0, rotateX: 0 }}
               transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 170, damping: 20, delay: i * 0.05 }}
               style={reduce ? undefined : { transformPerspective: 900, transformOrigin: "50% 0%" }}
-              className="rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-xl"
+              className="rounded-3xl border border-ink/10 bg-ink/[0.03] backdrop-blur-xl"
             >
               <button
                 type="button"
@@ -104,7 +104,7 @@ export function PlanDayView({ days, action }: { days: PlanDay[]; action?: (dayIn
                     transition={{ duration: 0.25 }}
                     className="overflow-hidden"
                   >
-                    <div className="space-y-2 border-t border-white/10 px-5 py-4 text-sm leading-relaxed text-muted-foreground sm:pl-[7.25rem]">
+                    <div className="space-y-2 border-t border-ink/10 px-5 py-4 text-sm leading-relaxed text-muted-foreground sm:pl-[7.25rem]">
                       <p>{item.exercise.instructions || "No instructions added for this exercise."}</p>
                       {item.notes && (
                         <p className="text-foreground">

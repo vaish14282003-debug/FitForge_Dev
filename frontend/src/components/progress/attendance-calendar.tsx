@@ -51,8 +51,8 @@ export function AttendanceCalendar({ memberId }: { memberId?: string }) {
                     title={day.future ? undefined : `${shortDate(day.key)}: ${day.visited ? "visited" : "no visit"}`}
                     className={cn(
                       "size-4 rounded-[5px] transition-colors sm:size-5",
-                      day.future ? "bg-transparent" : day.visited ? "bg-primary shadow-[0_0_12px_-2px_var(--primary)]" : "bg-white/[0.07]",
-                      day.isToday && "ring-2 ring-white/60 ring-offset-2 ring-offset-[#0f0a0a]",
+                      day.future ? "bg-transparent" : day.visited ? "bg-primary shadow-[0_0_12px_-2px_var(--primary)]" : "bg-primary-foreground/[0.07]",
+                      day.isToday && "ring-2 ring-ink/60 ring-offset-2 ring-offset-surface",
                     )}
                   />
                 ))}
@@ -64,7 +64,7 @@ export function AttendanceCalendar({ memberId }: { memberId?: string }) {
               <span className="size-3 rounded-[4px] bg-primary" aria-hidden /> Visited
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-3 rounded-[4px] bg-white/[0.07]" aria-hidden /> No visit
+              <span className="size-3 rounded-[4px] bg-ink/[0.07]" aria-hidden /> No visit
             </span>
           </div>
         </div>
