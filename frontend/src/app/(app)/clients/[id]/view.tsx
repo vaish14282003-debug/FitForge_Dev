@@ -9,6 +9,7 @@ import { ClientNutrition } from "@/components/extras/client-nutrition";
 import { ProgressView } from "@/components/progress/progress-view";
 import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Card } from "@/components/ui/card";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Dialog } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SessionDetail, SessionStats } from "@/components/workouts/session-detail";
@@ -62,9 +63,9 @@ export default function ClientDetail() {
           {sessions.data?.length === 0 ? (
             <Card className="text-sm text-muted-foreground">No workouts logged yet.</Card>
           ) : (
-            <ul className="space-y-3">
+            <Stagger as="ul" className="space-y-3">
               {(sessions.data ?? []).map((session) => (
-                <li key={session.id}>
+                <StaggerItem as="li" key={session.id}>
                   <button
                     type="button"
                     onClick={() => setOpen(session)}
@@ -82,9 +83,9 @@ export default function ClientDetail() {
                     </span>
                     <ChevronRight className="size-5 text-muted-foreground transition group-hover:translate-x-0.5" aria-hidden />
                   </button>
-                </li>
+                </StaggerItem>
               ))}
-            </ul>
+            </Stagger>
           )}
           <p className="mt-4 text-sm text-muted-foreground">
             Review new workouts from your{" "}

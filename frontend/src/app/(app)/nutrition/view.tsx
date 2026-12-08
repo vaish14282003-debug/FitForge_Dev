@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight, Droplet, Minus, Plus, Target, Trash2 } from 
 import { FormError } from "@/components/auth/auth-card";
 import { CalorieWeekChart, MACROS, MacroBar } from "@/components/extras/nutrition-bits";
 import { ChartCard, DataTable } from "@/components/progress/chart-card";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { Tilt } from "@/components/motion/tilt";
 import { PageHeader } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -190,11 +192,15 @@ export default function NutritionPage() {
         <Skeleton className="h-40 w-full rounded-3xl" />
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {MACROS.map((m, i) => (
-              <MacroBar key={m.key} label={m.label} unit={m.unit} value={data.totals[m.key]} goal={data.goals[m.key]} highlight={i === 0} />
+              <StaggerItem key={m.key}>
+                <Tilt max={6}>
+                  <MacroBar label={m.label} unit={m.unit} value={data.totals[m.key]} goal={data.goals[m.key]} highlight={i === 0} />
+                </Tilt>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
 
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -231,12 +237,13 @@ export default function NutritionPage() {
             </div>
           </Card>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <Stagger className="grid gap-4 lg:grid-cols-2">
             {MEALS.map((meal) => {
               const entries = data.log.entries.filter((e) => e.meal === meal.value);
               const kcal = entries.reduce((n, e) => n + e.calories, 0);
               return (
-                <Card key={meal.value}>
+                <StaggerItem key={meal.value}>
+                <Card className="h-full">
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-semibold">
                       {meal.label} <span className="text-sm font-normal text-muted-foreground">· {Math.round(kcal)} kcal</span>
@@ -272,9 +279,10 @@ export default function NutritionPage() {
                     </ul>
                   )}
                 </Card>
+                </StaggerItem>
               );
             })}
-          </div>
+          </Stagger>
 
           <ChartCard
             title="Last 7 days"

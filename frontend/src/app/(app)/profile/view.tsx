@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Camera, Compass, KeyRound, Trash2, Upload } from "lucide-react";
 import { FormError } from "@/components/auth/auth-card";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { PageHeader } from "@/components/stat-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -320,8 +321,11 @@ export default function ProfilePage() {
         subtitle="How you appear to your gym, and how you sign in."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <div className="space-y-6">
-          <PhotoCard user={user} />
+        <Stagger className="space-y-6">
+          <StaggerItem>
+            <PhotoCard user={user} />
+          </StaggerItem>
+          <StaggerItem>
           <Card>
             <CardTitle className="text-foreground">Account</CardTitle>
             <dl className="mt-4 space-y-3 text-sm">
@@ -343,13 +347,22 @@ export default function ProfilePage() {
               Take the tour again
             </Button>
           </Card>
-        </div>
-        <div className="space-y-6">
-          <DetailsCard key={user.id} user={user} />
+          </StaggerItem>
+        </Stagger>
+        <Stagger className="space-y-6">
+          <StaggerItem>
+            <DetailsCard key={user.id} user={user} />
+          </StaggerItem>
           {/* Connected fitness services (Strava…) are for people who log workouts. */}
-          {session.permissions.includes("workout:log") && <ConnectedAppsCard />}
-          <PasswordCard />
-        </div>
+          {session.permissions.includes("workout:log") && (
+            <StaggerItem>
+              <ConnectedAppsCard />
+            </StaggerItem>
+          )}
+          <StaggerItem>
+            <PasswordCard />
+          </StaggerItem>
+        </Stagger>
       </div>
     </>
   );

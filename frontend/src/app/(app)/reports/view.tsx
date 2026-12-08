@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { CalendarCheck, CreditCard, Download, Users } from "lucide-react";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { Tilt } from "@/components/motion/tilt";
 import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
@@ -70,9 +72,11 @@ export default function ReportsPage() {
 
       <section className="mb-12">
         <h2 className="font-display mb-4 text-3xl font-semibold">Export</h2>
-        <div className="grid gap-4 md:grid-cols-3">
+        <Stagger className="grid gap-4 md:grid-cols-3">
           {EXPORTS.map(({ path, title, body, icon: Icon, ranged }) => (
-            <Card key={path} className="flex flex-col">
+            <StaggerItem key={path} className="flex">
+            <Tilt className="flex w-full" max={5}>
+            <Card className="flex w-full flex-col">
               <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-accent-text ring-1 ring-primary/20">
                 <Icon className="size-5" aria-hidden />
               </span>
@@ -90,8 +94,10 @@ export default function ReportsPage() {
                 Download CSV
               </a>
             </Card>
+            </Tilt>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
         <p className="mt-3 text-xs text-muted-foreground">CSV files open in Excel, Google Sheets or Numbers.</p>
       </section>
 

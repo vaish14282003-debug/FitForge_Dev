@@ -9,6 +9,7 @@ import { useCancelBooking, useSetBookingStatus } from "@/hooks/use-schedule";
 import { dayLabel, formatTime, groupByDay } from "@/lib/schedule";
 import type { Booking, GymClass } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
 
 type Item = { kind: "booking"; at: string; booking: Booking } | { kind: "class"; at: string; gymClass: GymClass };
 
@@ -116,9 +117,10 @@ export function Agenda({ bookings, classes, viewer, emptyText }: { bookings: Boo
   }
 
   return (
-    <div className="space-y-4">
+    <Stagger className="space-y-4">
       {days.map(([day, dayItems]) => (
-        <Card key={day} className="p-3 sm:p-4">
+        <StaggerItem key={day}>
+        <Card className="p-3 sm:p-4">
           <h3 className={cn("px-3 pt-1 pb-2 text-sm font-semibold", dayLabel(day) === "Today" ? "text-accent-text" : "text-muted-foreground")}>{dayLabel(day)}</h3>
           <ul className="divide-y divide-white/5">
             {dayItems.map((item) =>
@@ -126,7 +128,8 @@ export function Agenda({ bookings, classes, viewer, emptyText }: { bookings: Boo
             )}
           </ul>
         </Card>
+        </StaggerItem>
       ))}
-    </div>
+    </Stagger>
   );
 }

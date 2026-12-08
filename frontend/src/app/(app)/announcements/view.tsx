@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Megaphone, Plus, Trash2 } from "lucide-react";
 import { AnnouncementItem, PostAnnouncementDialog } from "@/components/notifications/announcement-bits";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -45,10 +46,10 @@ export default function AnnouncementsPage() {
           {isOwner ? "Post one to let everyone know what's happening." : "When your gym posts news, it shows up here."}
         </EmptyState>
       ) : (
-        <div className="mx-auto max-w-3xl space-y-4">
+        <Stagger className="mx-auto max-w-3xl space-y-4">
           {announcements.data?.map((a) => (
+            <StaggerItem key={a.id}>
             <AnnouncementItem
-              key={a.id}
               a={a}
               actions={
                 isOwner && (
@@ -64,8 +65,9 @@ export default function AnnouncementsPage() {
                 )
               }
             />
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       )}
       <PostAnnouncementDialog open={posting} onClose={() => setPosting(false)} />
     </>

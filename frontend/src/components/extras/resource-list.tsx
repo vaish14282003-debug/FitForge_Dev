@@ -3,6 +3,8 @@
 import { Download, FileText, Image as ImageIcon, Trash2, Users } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { Tilt } from "@/components/motion/tilt";
 import { useToast } from "@/components/ui/toast";
 import { useDeleteResource } from "@/hooks/use-extras";
 import type { Resource } from "@/lib/types";
@@ -15,11 +17,13 @@ export function ResourceList({ resources, canDelete, showAudience }: { resources
   const toast = useToast();
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {resources.map((r) => {
         const Icon = r.mimeType === "application/pdf" ? FileText : ImageIcon;
         return (
-          <Card key={r.id} className="flex flex-col">
+          <StaggerItem key={r.id} className="flex">
+          <Tilt className="flex w-full" max={5}>
+          <Card className="flex w-full flex-col">
             <div className="flex items-start gap-3">
               <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-accent-text ring-1 ring-primary/20">
                 <Icon className="size-5" aria-hidden />
@@ -69,8 +73,10 @@ export function ResourceList({ resources, canDelete, showAudience }: { resources
               </span>
             </div>
           </Card>
+          </Tilt>
+          </StaggerItem>
         );
       })}
-    </div>
+    </Stagger>
   );
 }

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CalendarClock, ChevronRight, ClipboardCheck, ClipboardList, MessageSquare, Users } from "lucide-react";
 import { EmptyState, PageHeader, StatCard } from "@/components/stat-card";
 import { Avatar } from "@/components/ui/avatar";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Card } from "@/components/ui/card";
 import { LatestAnnouncement, MessageClientsDialog } from "@/components/notifications/announcement-bits";
 import { Agenda } from "@/components/schedule/agenda";
@@ -82,9 +83,9 @@ export default function TrainerDashboard() {
         </EmptyState>
       ) : (
         <Card className="p-2">
-          <ul>
+          <Stagger as="ul">
             {clients?.map((client) => (
-              <li key={client.id}>
+              <StaggerItem as="li" key={client.id}>
                 <Link
                   href={`/clients/${client.id}`}
                   className="group flex items-center gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-white/[0.04]"
@@ -95,9 +96,9 @@ export default function TrainerDashboard() {
                 <span className="text-sm text-muted-foreground transition group-hover:text-foreground">Progress</span>
                 <ChevronRight className="size-4 text-muted-foreground transition group-hover:translate-x-0.5" aria-hidden />
                 </Link>
-              </li>
+              </StaggerItem>
             ))}
-          </ul>
+          </Stagger>
         </Card>
       )}
       <MessageClientsDialog open={messaging} clients={clients ?? []} onClose={() => setMessaging(false)} />

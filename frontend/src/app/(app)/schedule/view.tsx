@@ -7,6 +7,7 @@ import { AvailabilityEditor } from "@/components/schedule/availability-editor";
 import { ClassCard } from "@/components/schedule/class-card";
 import { BookForClientDialog, ConfirmBooking, NewClassDialog } from "@/components/schedule/schedule-dialogs";
 import { SlotPicker } from "@/components/schedule/slot-picker";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -22,13 +23,15 @@ import type { GymClass, Slot } from "@/lib/types";
 function ClassesByDay({ classes, userId, canJoin, canCancel }: { classes: GymClass[]; userId: string; canJoin: boolean; canCancel: (c: GymClass) => boolean }) {
   if (classes.length === 0) return <p className="text-sm text-muted-foreground">No classes scheduled in the next two weeks.</p>;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {[...classes]
         .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
         .map((c) => (
-          <ClassCard key={c.id} gymClass={c} userId={userId} canJoin={canJoin} canCancel={canCancel(c)} />
+          <StaggerItem key={c.id}>
+            <ClassCard gymClass={c} userId={userId} canJoin={canJoin} canCancel={canCancel(c)} />
+          </StaggerItem>
         ))}
-    </div>
+    </Stagger>
   );
 }
 

@@ -10,6 +10,7 @@ import { z } from "zod";
 import { Plus, Users } from "lucide-react";
 import { FormError } from "@/components/auth/auth-card";
 import { Avatar } from "@/components/ui/avatar";
+import { Reveal } from "@/components/motion/reveal";
 import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -184,6 +185,7 @@ export default function TeamPage() {
             : `Add your first ${tab.singular} to give them a login.`}
         </EmptyState>
       ) : (
+        <Reveal>
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-left text-sm">
             <thead className="text-xs font-medium text-muted-foreground">
@@ -236,6 +238,7 @@ export default function TeamPage() {
             </tbody>
           </table>
         </Card>
+        </Reveal>
       )}
       <EditPersonDialog person={editing} onClose={() => setEditing(null)} />
     </>
