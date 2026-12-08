@@ -3,6 +3,7 @@
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CHART, ChartTooltip, axisTick } from "@/components/progress/chart-card";
 import type { Macros, NutritionDay, NutritionGoals } from "@/lib/types";
+import { CountUp, FillBar } from "@/components/motion/count-up";
 import { cn } from "@/lib/utils";
 
 export const MACROS: { key: keyof Macros; label: string; unit: string }[] = [
@@ -20,13 +21,13 @@ export function MacroBar({ label, value, goal, unit, highlight }: { label: strin
     <div className={cn("rounded-3xl border border-white/10 bg-white/[0.03] p-5", highlight && "border-transparent bg-linear-to-br from-primary to-[#a8130a]")}>
       <p className={cn("text-sm", highlight ? "text-white/85" : "text-muted-foreground")}>{label}</p>
       <p className="font-display mt-2 text-3xl font-semibold tabular-nums">
-        {Math.round(value)}
+        <CountUp value={Math.round(value)} />
         <span className={cn("ml-1 text-base", highlight ? "text-white/80" : "text-muted-foreground")}>{goal ? `/ ${goal} ${unit}` : unit}</span>
       </p>
       <div className={cn("mt-3 h-2 overflow-hidden rounded-full", highlight ? "bg-white/25" : "bg-white/10")} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} towards goal`}>
-        <div
-          className={cn("h-full rounded-full transition-[width] duration-500", highlight ? "bg-white" : over ? "bg-amber-400" : "bg-linear-to-r from-primary to-[#ff7a4d]")}
-          style={{ width: `${goal ? pct : 0}%` }}
+        <FillBar
+          percent={goal ? pct : 0}
+          className={cn("h-full rounded-full", highlight ? "bg-white" : over ? "bg-amber-400" : "bg-linear-to-r from-primary to-[#ff7a4d]")}
         />
       </div>
       <p className={cn("mt-2 text-xs", highlight ? "text-white/80" : "text-muted-foreground")}>

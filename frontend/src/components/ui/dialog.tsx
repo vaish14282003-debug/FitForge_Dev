@@ -31,7 +31,7 @@ export function Dialog({ open, onClose, title, description, className, children 
       onClick={(e) => e.target === ref.current && onClose()}
       className={cn(
         "m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl border border-white/10 bg-[#0e0909] p-0 text-foreground shadow-2xl",
-        "backdrop:bg-black/70 backdrop:backdrop-blur-sm open:animate-scale-in",
+        "backdrop:bg-black/70 backdrop:backdrop-blur-sm open:animate-dialog-in",
         className,
       )}
     >

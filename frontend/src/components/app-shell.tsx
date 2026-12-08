@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { CalendarDays, ChartLine, ClipboardList, CreditCard, Dumbbell, FolderOpen, History, LayoutDashboard, Library, LogOut, Salad, ScanLine, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notifications/notification-bell";
@@ -101,7 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-white/10 bg-black/40 py-2 pr-2 pl-4 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:pl-5">
           <Logo href={ROLE_HOME[user.role]} className="shrink-0 text-xl" />
 
-          <nav className="hidden gap-1 lg:flex" aria-label="Main">
+          <nav className="isolate hidden gap-1 lg:flex" aria-label="Main">
             {nav.map(({ href, label, icon: Icon }) => {
               const active = isActive(href);
               return (
@@ -112,10 +113,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   title={label}
                   data-tour={`nav:${href}`}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition duration-200 xl:px-4",
-                    active ? "bg-white text-black" : "text-white/70 hover:bg-white/10 hover:text-white",
+                    "relative inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200 xl:px-4",
+                    active ? "text-black" : "text-white/70 hover:bg-white/10 hover:text-white",
                   )}
                 >
+                  {active && <SlidePill group="main-nav" className="bg-white" />}
                   <Icon className="size-4" aria-hidden />
                   {/* Icons only on small laptops, where all the labels don't fit beside the logo. */}
                   <span className="sr-only xl:not-sr-only">{label}</span>

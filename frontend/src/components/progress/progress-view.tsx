@@ -13,6 +13,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useDeleteMetric, useMetrics, useStrength, useTrainingProgress } from "@/hooks/use-progress";
 import type { BodyMetric, Measurements } from "@/lib/types";
+import { FillBar } from "@/components/motion/count-up";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { cn } from "@/lib/utils";
 import { formatVolume } from "@/lib/workout";
 
@@ -191,7 +193,7 @@ export function ProgressView({ memberId }: { memberId?: string }) {
             <span className="font-semibold">{goalPct}%</span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to goal weight">
-            <div className="h-full rounded-full bg-linear-to-r from-primary to-[#ff7a4d] transition-[width] duration-700" style={{ width: `${goalPct}%` }} />
+            <FillBar percent={goalPct} className="h-full rounded-full bg-linear-to-r from-primary to-[#ff7a4d]" />
           </div>
         </div>
       )}
@@ -241,7 +243,7 @@ export function ProgressView({ memberId }: { memberId?: string }) {
           )
         }
         actions={
-          <div className="flex rounded-full border border-white/10 bg-white/5 p-0.5" role="group" aria-label="Strength measure">
+          <div className="isolate flex rounded-full border border-white/10 bg-white/5 p-0.5" role="group" aria-label="Strength measure">
             {(
               [
                 ["e1rm", "Est. 1RM"],
@@ -254,10 +256,11 @@ export function ProgressView({ memberId }: { memberId?: string }) {
                 aria-pressed={metric === value}
                 onClick={() => setMetric(value)}
                 className={cn(
-                  "rounded-full px-3 py-1 text-xs font-medium transition",
-                  metric === value ? "bg-white text-black" : "text-muted-foreground hover:text-foreground",
+                  "relative rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                  metric === value ? "text-black" : "text-muted-foreground hover:text-foreground",
                 )}
               >
+                {metric === value && <SlidePill group="lift-metric" className="bg-white" />}
                 {label}
               </button>
             ))}

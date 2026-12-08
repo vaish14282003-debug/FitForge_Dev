@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarCheck, CreditCard, Download, Users } from "lucide-react";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Tilt } from "@/components/motion/tilt";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
@@ -50,7 +51,7 @@ export default function ReportsPage() {
         subtitle="Export your data as spreadsheets and see how each trainer is doing."
       />
 
-      <div className="mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Period">
+      <div className="isolate mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Period">
         {RANGES.map((r) => (
           <button
             key={r.days}
@@ -58,10 +59,11 @@ export default function ReportsPage() {
             aria-pressed={days === r.days}
             onClick={() => setDays(r.days)}
             className={cn(
-              "rounded-full border px-4 py-2 text-sm font-medium transition",
-              days === r.days ? "border-primary bg-primary text-white" : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
+              "relative rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+              days === r.days ? "border-transparent text-white" : "border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground",
             )}
           >
+            {days === r.days && <SlidePill group="report-range" className="-inset-px bg-primary" />}
             {r.label}
           </button>
         ))}

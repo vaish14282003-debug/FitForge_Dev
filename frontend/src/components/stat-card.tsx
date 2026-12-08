@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tilt } from "@/components/motion/tilt";
+import { CountUp } from "@/components/motion/count-up";
 import { cn } from "@/lib/utils";
 
 type StatCardProps = {
@@ -63,7 +64,7 @@ export function StatCard({ label, value, icon: Icon, index = 0, highlight = fals
                 typeof value === "number" ? "text-4xl sm:text-5xl" : "line-clamp-2 text-2xl leading-tight sm:text-3xl",
               )}
             >
-              {value}
+              {typeof value === "number" ? <CountUp value={value} decimals={Number.isInteger(value) ? 0 : 1} /> : value}
             </p>
           )}
           {hint && !loading ? (

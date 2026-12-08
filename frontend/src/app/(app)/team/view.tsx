@@ -11,6 +11,7 @@ import { Plus, Users } from "lucide-react";
 import { FormError } from "@/components/auth/auth-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Reveal } from "@/components/motion/reveal";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -147,7 +148,7 @@ export default function TeamPage() {
       <PageHeader eyebrow="People" title={<>Your <span className="text-primary">team</span></>} subtitle="Everyone with an account at your gym." />
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1 rounded-full border border-white/10 bg-white/5 p-1" role="tablist">
+        <div className="isolate flex gap-1 rounded-full border border-white/10 bg-white/5 p-1" role="tablist">
           {tabs.map(({ role, label }) => (
             <button
               key={role}
@@ -158,10 +159,11 @@ export default function TeamPage() {
                 setAdding(false);
               }}
               className={cn(
-                "rounded-full px-4 py-2 text-sm font-medium transition duration-200",
-                role === tab.role ? "bg-primary text-white shadow-[0_6px_20px_-8px_var(--primary)]" : "text-muted-foreground hover:text-foreground",
+                "relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200",
+                role === tab.role ? "text-white" : "text-muted-foreground hover:text-foreground",
               )}
             >
+              {role === tab.role && <SlidePill group="team-tabs" className="bg-primary shadow-[0_6px_20px_-8px_var(--primary)]" />}
               {label}
             </button>
           ))}
