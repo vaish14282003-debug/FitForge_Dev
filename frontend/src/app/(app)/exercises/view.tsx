@@ -66,13 +66,15 @@ export default function ExerciseLibrary() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: Math.min(i, 12) * 0.03 }}
             >
-              <Card className="h-full overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:border-ink/20">
+              <Card className="group h-full overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_20px_40px_-24px_var(--primary)]">
                 {exercise.imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element -- served by our API with auth cookies
-                  <img src={exercise.imageUrl} alt="" loading="lazy" className="-mx-6 -mt-6 mb-5 aspect-video w-[calc(100%+3rem)] max-w-none object-cover" />
+                  <div className="-mx-6 -mt-6 mb-5 overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- served by our API with auth cookies */}
+                    <img src={exercise.imageUrl} alt="" loading="lazy" className="aspect-video w-full object-cover transition duration-700 ease-out group-hover:scale-110" />
+                  </div>
                 )}
                 <div className="flex items-start gap-4">
-                  <MuscleIconTile group={exercise.muscleGroup} />
+                  <MuscleIconTile group={exercise.muscleGroup} className="transition duration-300 group-hover:-rotate-6 group-hover:scale-110" />
                   <div className="min-w-0 space-y-2">
                     <h2 className="text-base leading-snug font-semibold">{exercise.name}</h2>
                     <ExerciseMeta exercise={exercise} />

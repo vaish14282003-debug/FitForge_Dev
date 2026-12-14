@@ -972,3 +972,42 @@ main h2.font-display.text-3xl::after {
     animation: none;
   }
 }
+
+/* ---- Sign-up choices, exercise cards, status badges ---- */
+
+/* An icon bounces when its card is picked (the class is added on selection, so it plays once). */
+.icon-bounce {
+  animation: icon-bounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes icon-bounce {
+  0% {
+    transform: scale(0.6) rotate(-12deg);
+  }
+  60% {
+    transform: scale(1.25) rotate(6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* A badge that needs attention (membership expiring soon) pulses softly. */
+.attention {
+  animation: attention 2.2s ease-in-out infinite;
+}
+@keyframes attention {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(252, 211, 77, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(252, 211, 77, 0.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-bounce,
+  .attention {
+    animation: none;
+  }
+}

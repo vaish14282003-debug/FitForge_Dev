@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Droplet, Minus, Plus, Target, Trash2 } from "lucide-react";
 import { FormError } from "@/components/auth/auth-card";
 import { CalorieWeekChart, MACROS, MacroBar } from "@/components/extras/nutrition-bits";
@@ -266,8 +267,18 @@ export default function NutritionPage() {
                     <p className="mt-2 text-sm text-muted-foreground">Nothing logged.</p>
                   ) : (
                     <ul className="mt-2 divide-y divide-ink/5">
+                      {/* New entries slide in; deleted ones fold away. */}
+                      <AnimatePresence initial={false}>
                       {entries.map((e) => (
-                        <li key={e.id} className="flex items-center gap-3 py-2.5">
+                        <motion.li
+                          key={e.id}
+                          layout
+                          initial={{ opacity: 0, x: -16, height: 0 }}
+                          animate={{ opacity: 1, x: 0, height: "auto" }}
+                          exit={{ opacity: 0, x: 16, height: 0 }}
+                          transition={{ type: "spring", stiffness: 260, damping: 26 }}
+                          className="flex items-center gap-3 overflow-hidden py-2.5"
+                        >
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium">{e.name}</span>
                             <span className="block text-xs text-muted-foreground">
@@ -283,8 +294,9 @@ export default function NutritionPage() {
                           >
                             <Trash2 className="size-4" aria-hidden />
                           </button>
-                        </li>
+                        </motion.li>
                       ))}
+                      </AnimatePresence>
                     </ul>
                   )}
                 </Card>

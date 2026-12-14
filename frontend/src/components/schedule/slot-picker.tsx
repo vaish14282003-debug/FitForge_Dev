@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CalendarX } from "lucide-react";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { dayLabel, formatTime } from "@/lib/schedule";
 import type { Slot, SlotDays } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ export function SlotPicker({ data, onPick }: { data: SlotDays; onPick: (slot: Sl
 
   return (
     <div>
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2" role="tablist" aria-label="Day">
+      <div className="isolate -mx-1 flex gap-2 overflow-x-auto px-1 pb-2" role="tablist" aria-label="Day">
         {data.days.map((d, i) => {
           const open = d.slots.filter((s) => s.available).length;
           const date = new Date(`${d.date}T12:00:00`);
@@ -25,14 +26,15 @@ export function SlotPicker({ data, onPick }: { data: SlotDays; onPick: (slot: Sl
               aria-selected={i === active}
               onClick={() => setActive(i)}
               className={cn(
-                "flex w-16 shrink-0 flex-col items-center rounded-2xl border py-2.5 transition",
-                i === active ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]" : "border-ink/10 bg-ink/[0.04] hover:border-ink/25",
+                "relative flex w-16 shrink-0 flex-col items-center rounded-2xl border py-2.5 transition-colors",
+                i === active ? "border-transparent text-primary-foreground" : "border-ink/10 bg-ink/[0.04] hover:border-ink/25",
                 open === 0 && i !== active && "opacity-50",
               )}
             >
+              {i === active && <SlidePill group="slot-day" className="-inset-px rounded-2xl bg-primary shadow-[0_6px_20px_-8px_var(--primary)]" />}
               <span className="text-xs font-medium opacity-80">{date.toLocaleDateString(undefined, { weekday: "short" })}</span>
               <span className="font-display text-xl font-semibold">{date.getDate()}</span>
-              <span className={cn("text-[11px]", i === active ? "text-ink/80" : "text-muted-foreground")}>{open ? `${open} open` : "full"}</span>
+              <span className={cn("text-[11px]", i === active ? "text-primary-foreground/80" : "text-muted-foreground")}>{open ? `${open} open` : "full"}</span>
             </button>
           );
         })}

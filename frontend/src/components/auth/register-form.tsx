@@ -107,8 +107,10 @@ export function RegisterForm() {
             <label
               key={value}
               className={cn(
-                "cursor-pointer rounded-2xl border p-4 transition duration-200 has-focus-visible:outline-2 has-focus-visible:outline-primary",
-                role === value ? "border-primary bg-primary/10" : "border-border hover:border-foreground/40",
+                "cursor-pointer rounded-2xl border p-4 transition duration-300 has-focus-visible:outline-2 has-focus-visible:outline-primary",
+                role === value
+                  ? "scale-[1.02] border-primary bg-primary/10 shadow-[0_0_30px_-10px_var(--primary)]"
+                  : "border-border hover:-translate-y-0.5 hover:border-foreground/40",
               )}
             >
               <input
@@ -118,7 +120,7 @@ export function RegisterForm() {
                 // A server error from the other account type no longer applies.
                 {...register("role", { onChange: () => signUp.reset() })}
               />
-              <Icon className="mb-2 size-5 text-accent-text" aria-hidden />
+              <Icon className={cn("mb-2 size-5 text-accent-text", role === value && "icon-bounce")} aria-hidden />
               <span className="block text-sm font-semibold">{label}</span>
               <span className="mt-1 block text-xs text-muted-foreground">{description}</span>
             </label>

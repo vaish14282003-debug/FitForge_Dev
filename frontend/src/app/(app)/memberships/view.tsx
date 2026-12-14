@@ -32,7 +32,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 const STANDING_STYLE: Record<Standing, string> = {
   ACTIVE: "bg-emerald-500/15 text-emerald-400",
-  EXPIRING: "bg-amber-400/15 text-amber-300",
+  EXPIRING: "attention bg-amber-400/15 text-amber-300",
   UPCOMING: "bg-sky-500/15 text-sky-300",
   EXPIRED: "bg-primary/15 text-accent-text",
   NONE: "bg-ink/[0.06] text-muted-foreground",
