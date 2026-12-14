@@ -230,6 +230,7 @@ function QrPanel() {
         {isPending || !svg ? (
           <Skeleton className="aspect-square w-full rounded-3xl" />
         ) : (
+          <div className="relative">
           <AnimatePresence mode="wait">
             <motion.div
               key={data?.token}
@@ -243,6 +244,15 @@ function QrPanel() {
               dangerouslySetInnerHTML={{ __html: svg }}
             />
           </AnimatePresence>
+          {/* A scanner look: a sweeping line and breathing corner brackets. */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
+            <span className="qr-scan" />
+          </div>
+          <span aria-hidden className="qr-corner -top-2 -left-2 rounded-tl-2xl border-t-4 border-l-4" />
+          <span aria-hidden className="qr-corner -top-2 -right-2 rounded-tr-2xl border-t-4 border-r-4" />
+          <span aria-hidden className="qr-corner -bottom-2 -left-2 rounded-bl-2xl border-b-4 border-l-4" />
+          <span aria-hidden className="qr-corner -right-2 -bottom-2 rounded-br-2xl border-r-4 border-b-4" />
+          </div>
         )}
       </div>
       <div className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">

@@ -333,13 +333,22 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
                           aria-pressed={set.done}
                           aria-label={`Mark set ${si + 1} ${set.done ? "not done" : "done"}`}
                           className={cn(
-                            "grid size-11 place-items-center rounded-xl border transition-colors",
+                            "relative grid size-11 place-items-center rounded-xl border transition-colors",
                             set.done
                               ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]"
                               : "border-ink/15 text-muted-foreground hover:border-ink/30 hover:text-foreground",
                           )}
                         >
-                          <Check className="size-5" aria-hidden />
+                          {/* Keyed on done, so ticking a set replays the pop and the burst. */}
+                          <motion.span
+                            key={String(set.done)}
+                            initial={set.done ? { scale: 0.3, rotate: -25 } : false}
+                            animate={{ scale: 1, rotate: 0 }}
+                            transition={{ type: "spring", stiffness: 500, damping: 15 }}
+                          >
+                            <Check className="size-5" aria-hidden />
+                          </motion.span>
+                          {set.done && <span key={`burst-${si}`} className="done-burst" aria-hidden />}
                         </motion.button>
                       </motion.li>
                     );

@@ -772,3 +772,95 @@ main h2.font-display.text-3xl::after {
     opacity: 1;
   }
 }
+
+/* ---- Page details (front desk, nutrition, workout logger, profile) ---- */
+
+/* Front desk QR: a scanning line sweeps over the code, and its corner brackets breathe. */
+.qr-scan {
+  position: absolute;
+  inset-inline: 6%;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  box-shadow: 0 0 18px 4px rgba(200, 241, 53, 0.55);
+  animation: qr-scan 2.6s ease-in-out infinite alternate;
+}
+@keyframes qr-scan {
+  from {
+    top: 6%;
+  }
+  to {
+    top: 94%;
+  }
+}
+.qr-corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-color: var(--primary);
+  animation: qr-corner 2s ease-in-out infinite;
+}
+@keyframes qr-corner {
+  0%,
+  100% {
+    opacity: 0.55;
+    scale: 1;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.06;
+  }
+}
+
+/* A slowly turning ring of light around the profile photo. */
+.glow-ring {
+  position: relative;
+  border-radius: 9999px;
+}
+.glow-ring::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: inherit;
+  padding: 3px;
+  background: conic-gradient(from var(--ai-angle), var(--primary), transparent 35%, #5fc7a8 60%, transparent 80%, var(--primary));
+  /* Only the ring: the middle is cut out, so the photo or initials never tint. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: ai-turn 5s linear infinite;
+}
+
+/* A set ticked off: a ring bursts out of the button. */
+.done-burst {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--primary);
+  animation: done-burst 0.55s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes done-burst {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qr-scan,
+  .qr-corner,
+  .glow-ring::before,
+  .done-burst {
+    animation: none;
+  }
+  .qr-scan {
+    display: none;
+  }
+}

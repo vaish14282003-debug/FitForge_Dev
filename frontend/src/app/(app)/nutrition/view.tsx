@@ -228,9 +228,18 @@ export default function NutritionPage() {
                     type="button"
                     aria-label={`Set water to ${(i + 1) * GLASS_ML} ml`}
                     onClick={() => setWater.mutate({ day, waterMl: (i + 1) * GLASS_ML === water ? i * GLASS_ML : (i + 1) * GLASS_ML })}
-                    className={cn("grid h-12 w-9 place-items-center rounded-xl border transition", full ? "border-sky-400/40 bg-sky-500/20 text-sky-300" : "border-ink/10 bg-ink/[0.03] text-muted-foreground/40 hover:border-ink/25")}
+                    className={cn(
+                      "relative grid h-12 w-9 place-items-center overflow-hidden rounded-xl border transition hover:-translate-y-0.5",
+                      full ? "border-sky-400/40 text-sky-200" : "border-ink/10 bg-ink/[0.03] text-muted-foreground/40 hover:border-ink/25",
+                    )}
                   >
-                    <Droplet className={cn("size-4", full && "fill-current")} aria-hidden />
+                    {/* The water level rises when a glass is filled and drains when it's emptied. */}
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-0 bg-linear-to-t from-sky-500/45 to-sky-400/20 transition-[height] duration-500 ease-out"
+                      style={{ height: full ? "100%" : "0%", transitionDelay: full ? `${i * 40}ms` : "0ms" }}
+                    />
+                    <Droplet className={cn("relative size-4 transition-transform duration-300", full && "scale-110 fill-current")} aria-hidden />
                   </button>
                 );
               })}

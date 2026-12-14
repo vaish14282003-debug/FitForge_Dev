@@ -73,8 +73,10 @@ function PhotoCard({ user }: { user: User }) {
         pick(e.dataTransfer.files[0]);
       }}
     >
-      <div className="relative">
-        <Avatar name={user.name} src={shown} size="xl" className={cn("ring-4 ring-ink/10", upload.isPending && "opacity-60")} />
+      <div className="relative isolate">
+        <div className="glow-ring">
+          <Avatar name={user.name} src={shown} size="xl" className={cn("ring-4 ring-background", upload.isPending && "opacity-60")} />
+        </div>
         <button
           type="button"
           onClick={() => input.current?.click()}

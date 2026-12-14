@@ -8,6 +8,7 @@ import { useClassAction } from "@/hooks/use-schedule";
 import { dayLabel, formatTime } from "@/lib/schedule";
 import type { GymClass } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { FillBar } from "@/components/motion/count-up";
 
 /** One class with live capacity. Members join/leave; trainers and owners can cancel. */
 export function ClassCard({ gymClass, userId, canJoin, canCancel }: { gymClass: GymClass; userId: string; canJoin: boolean; canCancel: boolean }) {
@@ -70,7 +71,7 @@ export function ClassCard({ gymClass, userId, canJoin, canCancel }: { gymClass: 
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-ink/10">
-          <div className="h-full rounded-full bg-linear-to-r from-primary to-primary-soft" style={{ width: `${(taken / gymClass.capacity) * 100}%` }} />
+          <FillBar percent={(taken / gymClass.capacity) * 100} className="h-full rounded-full bg-linear-to-r from-primary to-primary-soft" />
         </div>
       </div>
 

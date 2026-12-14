@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, ArrowRight, BrainCircuit, RefreshCw, Trophy } from "lucide-react";
+import { FillBar } from "@/components/motion/count-up";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Button } from "@/components/ui/button";
 import { useAiStatus, useAnalyseProgress, useProgressInsights } from "@/hooks/use-ai";
@@ -114,7 +115,7 @@ function InsightsBody({ data, generatedAt }: { data: Insights; generatedAt: stri
                     </span>
                   </div>
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/10" aria-hidden>
-                    <div className={cn("h-full rounded-full", b.tone)} style={{ width: `${b.fill}%` }} />
+                    <FillBar percent={b.fill} className={cn("h-full rounded-full", b.tone)} />
                   </div>
                 </StaggerItem>
               );
