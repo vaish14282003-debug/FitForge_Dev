@@ -1099,3 +1099,57 @@ main h2.font-display.text-3xl::after {
     display: none;
   }
 }
+
+/* ---- Loader, not-found page ---- */
+
+/* Branded loader: the logo lifts like a rep while a ring of light circles it. */
+.brand-loader-orbit {
+  animation: hero-spin 1.4s linear infinite;
+}
+.brand-loader-lift {
+  animation: brand-lift 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes brand-lift {
+  0%,
+  100% {
+    transform: translateY(2px) scale(0.96);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.04);
+  }
+}
+
+/* The not-found page: the 404 floats and its dumbbell does reps. */
+.float-big {
+  animation: float-big 5s ease-in-out infinite;
+}
+@keyframes float-big {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(1deg);
+  }
+}
+.rep {
+  animation: rep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes rep {
+  0%,
+  100% {
+    transform: translateY(18px) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader-orbit,
+  .brand-loader-lift,
+  .float-big,
+  .rep {
+    animation: none;
+  }
+}

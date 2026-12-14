@@ -6,6 +6,7 @@ import { EmptyState, PageHeader } from "@/components/stat-card";
 import { BackToPlans } from "@/components/workouts/back-to-plans";
 import { PlanEditor } from "@/components/workouts/plan-editor";
 import { PlanExplainer } from "@/components/ai/plan-explainer";
+import { BrandLoader } from "@/components/motion/brand-loader";
 import { usePlan } from "@/hooks/use-workouts";
 
 export default function EditPlan() {
@@ -20,8 +21,8 @@ export default function EditPlan() {
           It may have been deleted, or it belongs to another trainer.
         </EmptyState>
       ) : isPending ? (
-        <div className="grid h-64 place-items-center" role="status" aria-label="Loading plan">
-          <span className="size-9 animate-spin rounded-full border-2 border-ink/10 border-t-primary" />
+        <div className="grid h-64 place-items-center">
+          <BrandLoader label="Loading plan" />
         </div>
       ) : (
         <>

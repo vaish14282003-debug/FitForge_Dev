@@ -34,7 +34,10 @@ export function ForgotPasswordForm() {
     return (
       <AuthCard title="Check your email" subtitle={`If ${getValues("email")} has a FitForge account, a reset link is on its way.`} footer={backToLogin}>
         <div className="flex items-start gap-3 rounded-2xl border border-ink/10 bg-ink/[0.04] p-4 text-sm text-muted-foreground">
-          <MailCheck className="mt-0.5 size-5 shrink-0 text-emerald-400" aria-hidden />
+          {/* The envelope lands with a bounce, a ring breathing out behind it. */}
+          <span className="ring-breathe relative grid size-9 shrink-0 place-items-center rounded-full bg-emerald-500/15">
+            <MailCheck className="icon-bounce size-5 text-emerald-400" aria-hidden />
+          </span>
           The link works once and expires in 30 minutes. Check your spam folder if it doesn&apos;t arrive in a few minutes.
         </div>
         <Button variant="outline" className="mt-5 w-full" onClick={() => send.reset()}>
@@ -86,7 +89,9 @@ export function ResetPasswordForm() {
     return (
       <AuthCard title="Password updated" subtitle="You've been signed out everywhere else. Log in with your new password." footer={null}>
         <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm">
-          <ShieldCheck className="size-5 text-emerald-400" aria-hidden />
+          <span className="ring-breathe relative grid size-9 shrink-0 place-items-center rounded-full bg-emerald-500/15">
+            <ShieldCheck className="icon-bounce size-5 text-emerald-400" aria-hidden />
+          </span>
           Your account is secure.
         </div>
         <Link href="/login" className={buttonClass({ className: "mt-5 w-full" })}>

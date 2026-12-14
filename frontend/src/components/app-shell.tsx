@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
+import { BrandLoader } from "@/components/motion/brand-loader";
 import { SlidePill } from "@/components/motion/slide-pill";
 import { CalendarDays, ChartLine, ClipboardList, CreditCard, Dumbbell, FolderOpen, History, LayoutDashboard, Library, LogOut, Salad, ScanLine, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -87,9 +88,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (isPending || !session || !allowed) {
     return (
-      <div className="grid flex-1 place-items-center" role="status" aria-label="Loading">
+      <div className="grid flex-1 place-items-center">
         <Backdrop />
-        <span className="size-9 animate-spin rounded-full border-2 border-ink/10 border-t-primary" />
+        <BrandLoader />
       </div>
     );
   }

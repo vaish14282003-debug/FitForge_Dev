@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CloudUpload, WifiOff, X } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
@@ -84,30 +85,38 @@ export function OfflineSync({ userId }: { userId: string }) {
     };
   }, [reachable]);
 
-  if (online && !hasWaiting && refused.length === 0) return null;
+  // Notices spring up from the bottom and drop away when they no longer apply.
+  const pop = {
+    initial: { opacity: 0, y: 20, scale: 0.95 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    exit: { opacity: 0, y: 12, scale: 0.95 },
+    transition: { type: "spring" as const, stiffness: 380, damping: 28 },
+  };
 
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-24 z-50 flex flex-col items-center gap-2 lg:bottom-6" aria-live="polite">
+      <AnimatePresence>
       {!online && (
-        <p className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/95 px-4 py-2 text-sm shadow-xl backdrop-blur-xl">
+        <motion.p key="offline" {...pop} className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/95 px-4 py-2 text-sm shadow-xl backdrop-blur-xl">
           <WifiOff className="size-4 text-amber-300" aria-hidden />
           You&apos;re offline. Workouts save to this phone.
-        </p>
+        </motion.p>
       )}
       {hasWaiting && (
-        <p className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/95 px-4 py-2 text-sm shadow-xl backdrop-blur-xl">
-          <CloudUpload className="size-4 text-accent-text" aria-hidden />
+        <motion.p key="waiting" {...pop} className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/95 px-4 py-2 text-sm shadow-xl backdrop-blur-xl">
+          <CloudUpload className="float-soft size-4 text-accent-text" aria-hidden />
           {waiting.length === 1 ? "1 workout waiting to upload" : `${waiting.length} workouts waiting to upload`}
           {online && (
             <button type="button" onClick={sync} className="font-semibold text-primary hover:underline">
               Upload now
             </button>
           )}
-        </p>
+        </motion.p>
       )}
       {refused.map((item) => (
-        <div
+        <motion.div
           key={item.id}
+          {...pop}
           role="alert"
           className="pointer-events-auto flex max-w-md items-start gap-2 rounded-2xl border border-amber-400/30 bg-surface/95 px-4 py-3 text-sm shadow-xl backdrop-blur-xl"
         >
@@ -123,8 +132,9 @@ export function OfflineSync({ userId }: { userId: string }) {
           >
             <X className="size-4" aria-hidden />
           </button>
-        </div>
+        </motion.div>
       ))}
+      </AnimatePresence>
     </div>
   );
 }
