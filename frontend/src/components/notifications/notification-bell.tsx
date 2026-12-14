@@ -90,7 +90,8 @@ export function NotificationBell() {
         aria-expanded={open}
         className="relative grid size-10 place-items-center rounded-full text-ink/80 transition hover:bg-ink/10 hover:text-ink"
       >
-        <Bell className="size-5" aria-hidden />
+        {/* Re-mounted when the count changes, so the bell swings again for news. */}
+        <Bell key={count} className={cn("size-5", count > 0 && "bell-ring")} aria-hidden />
         <AnimatePresence>
           {count > 0 && (
             <motion.span
@@ -152,7 +153,7 @@ export function NotificationBell() {
                         <button
                           type="button"
                           onClick={() => openItem(n)}
-                          className={cn("flex w-full items-start gap-3 rounded-2xl px-3 py-3 text-left transition hover:bg-primary-foreground/[0.05]", !n.readAt && "bg-primary/[0.06]")}
+                          className={cn("flex w-full items-start gap-3 rounded-2xl px-3 py-3 text-left transition hover:bg-ink/[0.05]", !n.readAt && "bg-primary/[0.06]")}
                         >
                           <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", tone)}>
                             <Icon className="size-4" aria-hidden />

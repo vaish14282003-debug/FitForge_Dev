@@ -45,13 +45,14 @@ export function AttendanceCalendar({ memberId }: { memberId?: string }) {
             </div>
             {weeks.map((days, w) => (
               <div key={w} className="grid shrink-0 grid-rows-7 gap-1.5 sm:gap-2">
-                {days.map((day) => (
+                {days.map((day, d) => (
                   <span
                     key={day.key}
+                    style={{ animationDelay: `${w * 30 + d * 10}ms` }}
                     title={day.future ? undefined : `${shortDate(day.key)}: ${day.visited ? "visited" : "no visit"}`}
                     className={cn(
-                      "size-4 rounded-[5px] transition-colors sm:size-5",
-                      day.future ? "bg-transparent" : day.visited ? "bg-primary shadow-[0_0_12px_-2px_var(--primary)]" : "bg-primary-foreground/[0.07]",
+                      "pop-in size-4 rounded-[5px] transition-colors sm:size-5",
+                      day.future ? "bg-transparent" : day.visited ? "bg-primary shadow-[0_0_12px_-2px_var(--primary)]" : "bg-ink/[0.07]",
                       day.isToday && "ring-2 ring-ink/60 ring-offset-2 ring-offset-surface",
                     )}
                   />

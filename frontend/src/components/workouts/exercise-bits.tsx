@@ -30,7 +30,7 @@ export function Tag({ children, tone = "muted" }: { children: React.ReactNode; t
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
-        tone === "red" ? "bg-primary/15 text-accent-text" : "bg-primary-foreground/[0.06] text-muted-foreground",
+        tone === "red" ? "bg-primary/15 text-accent-text" : "bg-ink/[0.06] text-muted-foreground",
       )}
     >
       {children}

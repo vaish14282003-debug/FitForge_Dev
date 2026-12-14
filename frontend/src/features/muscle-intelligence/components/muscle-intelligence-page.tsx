@@ -302,7 +302,7 @@ export default function MuscleIntelligence() {
                   onBlur={() => setHovered(null)}
                   className={cn(
                     "rounded-full border px-3 py-1.5 text-sm transition",
-                    selected === m.id ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-primary-foreground/[0.04] text-muted-foreground hover:text-foreground",
+                    selected === m.id ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {m.name}
@@ -388,7 +388,7 @@ export default function MuscleIntelligence() {
                         onClick={() => selectExercise(e)}
                         className={cn(
                           "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition",
-                          e.id === exerciseId ? "border-primary/50 bg-primary/10" : "border-ink/10 bg-primary-foreground/[0.03] hover:border-ink/20",
+                          e.id === exerciseId ? "border-primary/50 bg-primary/10" : "border-ink/10 bg-ink/[0.03] hover:border-ink/20",
                         )}
                       >
                         <MuscleIconTile group={e.muscleGroup} imageUrl={e.imageUrl} className="size-10" />

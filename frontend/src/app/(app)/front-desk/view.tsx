@@ -389,7 +389,7 @@ export default function FrontDesk() {
                     >
                       <Avatar name={c.member.name} src={c.member.avatarUrl} />
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.member.name}</span>
-                      <span className={cn("rounded-full px-2 py-0.5 text-xs", c.method === "QR" ? "bg-primary-foreground/[0.06] text-muted-foreground" : "bg-primary/15 text-accent-text")}>
+                      <span className={cn("rounded-full px-2 py-0.5 text-xs", c.method === "QR" ? "bg-ink/[0.06] text-muted-foreground" : "bg-primary/15 text-accent-text")}>
                         {c.method === "QR" ? "QR" : "Desk"}
                       </span>
                       <span className="w-16 text-right text-sm text-muted-foreground tabular-nums">{time(c.checkedInAt)}</span>

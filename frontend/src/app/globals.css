@@ -572,3 +572,203 @@ html.ff-snap {
     color: var(--primary);
   }
 }
+
+/* ---- App-wide motion details ---- */
+
+/* Loading placeholders: a soft light passing over them instead of a blink. */
+.skeleton-shimmer {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.11) 45%, rgba(255, 255, 255, 0.05) 90%) 0 0 / 220% 100%;
+  animation: ai-shimmer 1.5s ease-in-out infinite;
+}
+
+/* Primary buttons: a streak of light crosses them on hover. */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%) 0 0 / 250% 100%;
+  background-position: 100% 0;
+  opacity: 0;
+}
+.btn-shine:hover::after {
+  opacity: 1;
+  animation: btn-shine 0.8s ease-out;
+}
+@keyframes btn-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Empty states: the icon floats, with a ring breathing out behind it. */
+.float-soft {
+  animation: float-soft 4s ease-in-out infinite;
+}
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.ring-breathe::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 1px solid var(--primary);
+  opacity: 0;
+  animation: ring-breathe 2.8s ease-out infinite;
+}
+@keyframes ring-breathe {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* A live dot: pulses outwards like a "recording" light. */
+.live-dot {
+  position: relative;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: live-dot 2s ease-out infinite;
+}
+@keyframes live-dot {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+/* Children appear one after another (forms, short lists). */
+.cascade > *,
+.cascade-form form > * {
+  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cascade > :nth-child(1),
+.cascade-form form > :nth-child(1) { animation-delay: 0.15s; }
+.cascade > :nth-child(2),
+.cascade-form form > :nth-child(2) { animation-delay: 0.22s; }
+.cascade > :nth-child(3),
+.cascade-form form > :nth-child(3) { animation-delay: 0.29s; }
+.cascade > :nth-child(4),
+.cascade-form form > :nth-child(4) { animation-delay: 0.36s; }
+.cascade > :nth-child(5),
+.cascade-form form > :nth-child(5) { animation-delay: 0.43s; }
+.cascade > :nth-child(6),
+.cascade-form form > :nth-child(6) { animation-delay: 0.5s; }
+.cascade > :nth-child(n + 7),
+.cascade-form form > :nth-child(n + 7) { animation-delay: 0.57s; }
+
+/* Calendar squares pop in, column by column (delay set inline). */
+.pop-in {
+  animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* The bell swings when something new arrives. */
+.bell-ring {
+  animation: bell-ring 0.9s ease-in-out;
+  transform-origin: 50% 10%;
+}
+@keyframes bell-ring {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: 16deg;
+  }
+  30% {
+    rotate: -14deg;
+  }
+  45% {
+    rotate: 10deg;
+  }
+  60% {
+    rotate: -6deg;
+  }
+  75% {
+    rotate: 3deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer,
+  .btn-shine:hover::after,
+  .float-soft,
+  .ring-breathe::before,
+  .live-dot::after,
+  .cascade > *,
+  .cascade-form form > *,
+  .pop-in,
+  .bell-ring {
+    animation: none;
+  }
+}
+
+/* Section headings inside the app get a short lime bar that draws in as they scroll into view.
+   Browsers without scroll-driven animations just show the bar. */
+main h2.font-display.text-3xl::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--primary), transparent);
+  transform-origin: left;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main h2.font-display.text-3xl::after {
+      animation: heading-bar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes heading-bar {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}

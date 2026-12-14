@@ -86,7 +86,7 @@ function SellForm({ entry, onDone }: { entry: RosterEntry; onDone: () => void })
                 aria-pressed={selected}
                 className={cn(
                   "relative rounded-2xl border p-4 text-left transition",
-                  selected ? "border-primary bg-primary/10" : "border-ink/10 bg-primary-foreground/[0.03] hover:border-ink/25",
+                  selected ? "border-primary bg-primary/10" : "border-ink/10 bg-ink/[0.03] hover:border-ink/25",
                 )}
               >
                 {selected && (

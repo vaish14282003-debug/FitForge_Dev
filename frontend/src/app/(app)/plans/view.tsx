@@ -87,7 +87,7 @@ export default function PlansList() {
                         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{plan.description}</p>
                       ) : null}
                     </div>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-foreground/[0.06] transition group-hover:bg-primary group-hover:text-primary-foreground">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink/[0.06] transition group-hover:bg-primary group-hover:text-primary-foreground">
                       <ArrowUpRight className="size-4" aria-hidden />
                     </span>
                   </div>

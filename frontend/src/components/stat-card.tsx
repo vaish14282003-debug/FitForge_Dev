@@ -33,7 +33,7 @@ export function StatCard({ label, value, icon: Icon, index = 0, highlight = fals
       <Tilt className="h-full">
         <Card
           className={cn(
-            "relative h-full overflow-hidden transition duration-300 hover:-translate-y-0.5",
+            "group relative h-full overflow-hidden transition duration-300 hover:-translate-y-0.5",
             highlight
               ? "border-transparent bg-linear-to-br from-primary to-primary-deep text-primary-foreground shadow-[0_20px_50px_-20px_var(--primary)]"
               : "hover:border-ink/20",
@@ -43,7 +43,7 @@ export function StatCard({ label, value, icon: Icon, index = 0, highlight = fals
             <CardTitle className={highlight ? "text-primary-foreground/85" : undefined}>{label}</CardTitle>
             <span
               className={cn(
-                "grid size-10 shrink-0 place-items-center rounded-2xl",
+                "grid size-10 shrink-0 place-items-center rounded-2xl transition duration-300 group-hover:scale-110 group-hover:-rotate-6",
                 highlight ? "bg-primary-foreground/15 text-primary-foreground" : "bg-primary/10 text-accent-text",
               )}
             >
@@ -79,7 +79,7 @@ export function StatCard({ label, value, icon: Icon, index = 0, highlight = fals
 export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) {
   return (
     <Card className="flex flex-col items-center gap-3 py-14 text-center">
-      <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-accent-text ring-1 ring-primary/20">
+      <span className="ring-breathe float-soft relative grid size-14 place-items-center rounded-2xl bg-primary/10 text-accent-text ring-1 ring-primary/20">
         <Icon className="size-6" aria-hidden />
       </span>
       <p className="font-display text-2xl font-semibold">{title}</p>
@@ -96,7 +96,7 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: PageHeaderProp
       <div>
         {eyebrow ? (
           <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-ink/5 px-3 py-1 text-xs font-medium text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+            <span className="live-dot size-1.5 rounded-full bg-primary" aria-hidden />
             {eyebrow}
           </p>
         ) : null}

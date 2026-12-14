@@ -221,7 +221,7 @@ function AssignPanel({ selected, onToggle }: { selected: Set<string>; onToggle: 
                 <label
                   className={cn(
                     "flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-2 transition",
-                    checked ? "bg-primary/10" : "hover:bg-primary-foreground/[0.05]",
+                    checked ? "bg-primary/10" : "hover:bg-ink/[0.05]",
                   )}
                 >
                   <input type="checkbox" className="sr-only" checked={checked} onChange={() => onToggle(person.id)} />

@@ -147,7 +147,7 @@ export default function MuscleExplorer() {
                   onClick={() => chooseGroup(m.value)}
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition",
-                    group === m.value ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-primary-foreground/[0.04] text-muted-foreground hover:text-foreground",
+                    group === m.value ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {m.label}
@@ -182,7 +182,7 @@ export default function MuscleExplorer() {
                     onClick={() => setExerciseId(exercise.id)}
                     className={cn(
                       "group flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition",
-                      exercise.id === exerciseId ? "border-primary/50 bg-primary/10" : "border-ink/10 bg-primary-foreground/[0.03] hover:border-ink/20",
+                      exercise.id === exerciseId ? "border-primary/50 bg-primary/10" : "border-ink/10 bg-ink/[0.03] hover:border-ink/20",
                     )}
                   >
                     <MuscleIconTile group={exercise.muscleGroup} imageUrl={exercise.imageUrl} className="size-10" />

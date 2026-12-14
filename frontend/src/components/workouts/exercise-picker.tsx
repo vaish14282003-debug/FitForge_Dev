@@ -40,7 +40,7 @@ export function ExercisePicker({ open, onClose, onPick, pickedIds, dayName }: Ex
                   onClick={() => onPick(exercise)}
                   className={cn(
                     "flex w-full items-center gap-4 rounded-2xl border px-3 py-3 text-left transition duration-200",
-                    picked ? "border-primary/40 bg-primary/10" : "border-transparent hover:bg-primary-foreground/[0.05]",
+                    picked ? "border-primary/40 bg-primary/10" : "border-transparent hover:bg-ink/[0.05]",
                   )}
                 >
                   <MuscleIconTile group={exercise.muscleGroup} imageUrl={exercise.imageUrl} className="size-10" />

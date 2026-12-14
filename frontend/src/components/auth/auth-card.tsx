@@ -53,7 +53,7 @@ export function AuthCard({ title, subtitle, footer, children }: AuthCardProps) {
             <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl">{title}</h1>
             <p className="text-sm text-muted-foreground">{subtitle}</p>
           </div>
-          <div className="animate-fade-up-delay-1">{children}</div>
+          <div className="animate-fade-up-delay-1 cascade-form">{children}</div>
           <p className="animate-fade-up-delay-2 mt-8 text-sm text-muted-foreground">{footer}</p>
         </div>
       </main>

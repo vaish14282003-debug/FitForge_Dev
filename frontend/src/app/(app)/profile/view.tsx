@@ -207,7 +207,7 @@ function DetailsCard({ user }: { user: User }) {
                     onClick={() => setGoal(goal === g.value ? null : g.value)}
                     className={cn(
                       "rounded-full border px-4 py-2 text-sm font-medium transition",
-                      goal === g.value ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-primary-foreground/[0.04] text-muted-foreground hover:text-foreground",
+                      goal === g.value ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {g.label}
