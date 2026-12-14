@@ -43,6 +43,7 @@ function productionWarnings(config) {
     warnings.push('STORAGE_DRIVER=local: uploads are lost when the server is redeployed. Use s3.');
   }
   if (!config.sentryDsn) warnings.push('SENTRY_DSN is not set: server errors are only in the log.');
+  if (config.aiDemoRequested) warnings.push('AI_DEMO is ignored on a live site: AI features use ANTHROPIC_API_KEY or stay off.');
   return warnings;
 }
 

@@ -15,6 +15,8 @@ const aiInsightSchema = new mongoose.Schema(
     viewer: { type: ObjectId, default: null },
     version: { type: String, default: '' },
     data: { type: mongoose.Schema.Types.Mixed, required: true },
+    // Written by demo mode (a sample), not the real AI.
+    demo: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

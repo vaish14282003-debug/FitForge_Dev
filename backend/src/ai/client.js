@@ -4,6 +4,7 @@ const Anthropic = require('@anthropic-ai/sdk');
 const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
 const logger = require('../config/logger');
+const demo = require('./demo');
 
 let client;
 // Reads ANTHROPIC_API_KEY (or an `ant auth login` profile) from the environment.
@@ -52,6 +53,7 @@ const declined = () =>
  */
 async function generateJson({ system, prompt, schema, effort = 'medium' }) {
   assertEnabled();
+  if (env.ai.demo) return demo.demoJson({ prompt, schema });
   try {
     const message = await anthropic().beta.messages.create({
       ...FALLBACK,
@@ -75,6 +77,7 @@ async function generateJson({ system, prompt, schema, effort = 'medium' }) {
  */
 async function streamChat({ system, messages, onText, signal, effort = 'low' }) {
   assertEnabled();
+  if (env.ai.demo) return demo.demoChat({ onText, signal });
   try {
     const stream = anthropic().beta.messages.stream(
       {

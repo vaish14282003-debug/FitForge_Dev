@@ -6,13 +6,20 @@ import { fetchWithWake } from "@/lib/wake";
 import type { AiConversation, AiConversationSummary, PlanExplanation, ProgressInsights, Saved } from "@/lib/types";
 
 /** Whether the server has the AI coach switched on. Everything AI hides when it isn't. */
+const statusQuery = (enabled: boolean) => ({
+  queryKey: ["ai", "status"],
+  queryFn: () => api<{ enabled: boolean; demo?: boolean }>("/ai/status"),
+  enabled,
+  staleTime: 10 * 60_000,
+});
+
 export function useAiStatus(enabled = true) {
-  return useQuery({
-    queryKey: ["ai", "status"],
-    queryFn: () => api<{ enabled: boolean }>("/ai/status").then((r) => r.enabled),
-    enabled,
-    staleTime: 10 * 60_000,
-  });
+  return useQuery({ ...statusQuery(enabled), select: (r) => r.enabled });
+}
+
+/** Demo mode (local only): the AI features show built-in sample answers instead of real AI. */
+export function useAiDemo() {
+  return useQuery({ ...statusQuery(true), select: (r) => r.demo === true }).data === true;
 }
 
 // ---- Plan explainer ----

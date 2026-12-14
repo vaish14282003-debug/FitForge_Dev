@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
+import { useAiDemo } from "@/hooks/use-ai";
 import { cn } from "@/lib/utils";
 
 /** The AI coach's orb. `thinking` quickens it while an answer is being written. */
@@ -11,10 +12,21 @@ export function AiOrb({ className, thinking = false }: { className?: string; thi
 
 /** Small "AI" label for anything the coach wrote, so it's never mistaken for the trainer's words. */
 export function AiBadge({ className, children = "AI coach" }: { className?: string; children?: React.ReactNode }) {
+  const demo = useAiDemo();
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-accent-text ring-1 ring-primary/25", className)}>
-      <Sparkles className="size-3.5" aria-hidden />
-      {children}
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-accent-text ring-1 ring-primary/25", className)}>
+        <Sparkles className="size-3.5" aria-hidden />
+        {children}
+      </span>
+      {demo && (
+        <span
+          className="rounded-full bg-amber-300/15 px-2.5 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-300/30"
+          title="Demo mode: sample answers, not real AI. Set ANTHROPIC_API_KEY on the server for the real coach."
+        >
+          Demo · sample answers
+        </span>
+      )}
     </span>
   );
 }

@@ -137,6 +137,10 @@ Three AI features, powered by Claude (model `claude-opus-5-5`):
    and insights are reused until the plan changes or someone asks for a fresh analysis, so
    reopening a page costs nothing.
 
+**Without credits?** On your own computer, `AI_DEMO=true` in `backend/.env` turns the AI screens on
+with built-in sample answers, each labelled "Demo · sample answers". It is not real AI, and it is
+ignored on a live site.
+
 What is sent to Anthropic: the plan, the member's workouts, personal records, body weight entries,
 goal, age and height, and the gym's exercise names. Never email addresses, phone numbers or other
 members' data. If Claude declines a request on safety grounds, the API retries it on the fallback
@@ -186,6 +190,7 @@ here.
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | for Strava | From strava.com/settings/api. |
 | `ANTHROPIC_API_KEY` | for AI | Turns on the AI coach. |
 | `AI_RATE_LIMIT` | | New AI answers per person per hour (default 30). |
+| `AI_DEMO` | | Local only: sample AI answers without a key. Ignored on a live site. |
 | `TOKEN_ENCRYPTION_KEY` | with Strava | 32 random bytes (hex or base64). Encrypts stored Strava tokens. |
 | `STORAGE_DRIVER` | | `local` (default) or `s3`, plus `AWS_*`. |
 | `TRUST_PROXY` | | Proxies in front: `1` locally, `2` for Vercel → Render. |

@@ -43,6 +43,9 @@ const schema = Joi.object({
   AI_MODEL: Joi.string().default('claude-opus-5-5'),
   // AI requests each person may make per hour (they cost money per call).
   AI_RATE_LIMIT: Joi.number().integer().min(1).default(30),
+  // Demo mode: the AI features answer with built-in sample answers instead of calling Claude, so
+  // the screens can be tried without an API key or credits. Never active on a live deployment.
+  AI_DEMO: Joi.boolean().default(false),
   // Login/sign-up/reset attempts allowed per IP per 15 minutes. Raise only for automated test runs.
   AUTH_RATE_LIMIT: Joi.number().integer().min(1).default(20),
   // Proxies in front of the API that add X-Forwarded-For. 1 locally (the website); 2 for
@@ -125,6 +128,11 @@ const config = {
 // A real deployment: production mode on a public address. Production mode on localhost (docker
 // compose, CI's browser tests) keeps development conveniences such as the demo accounts.
 config.isLive = config.isProd && !require('./production').isLocalUrl(config.clientOrigin);
+
+// AI demo mode is for trying the screens locally; a live site always uses the real AI (or none).
+config.ai.demo = value.AI_DEMO && !config.isLive;
+config.aiDemoRequested = value.AI_DEMO && config.isLive;
+if (config.ai.demo) config.ai.enabled = true;
 
 // A live deployment must not run with development shortcuts (see productionProblems).
 if (config.isProd) {

@@ -60,9 +60,9 @@ const eventsOf = (res) =>
 
 describe('status', () => {
   it('says whether AI features are on', async () => {
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, demo: false });
     jest.replaceProperty(env, 'ai', { ...env.ai, enabled: false });
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: false });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: false, demo: false });
   });
 
   it('refuses AI work when switched off, without calling Claude', async () => {
@@ -192,5 +192,55 @@ describe('fitness assistant', () => {
 
     expect((await client.agent.delete(`/api/ai/conversations/${conversationId}`)).status).toBe(204);
     expect((await client.agent.get('/api/ai/conversations')).body.conversations).toEqual([]);
+  });
+});
+
+describe('demo mode', () => {
+  beforeEach(() => jest.replaceProperty(env, 'ai', { enabled: true, demo: true, model: 'claude-opus-5-5', rateLimit: 30 }));
+
+  it('answers with labelled samples shaped like the real thing, without calling Claude', async () => {
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, demo: true });
+
+    const plan_ = (await client.agent.post(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data;
+    expect(plan_.summary).toMatch(/Demo mode/);
+    expect(plan_.weeklyStructure.map((d) => d.day)).toEqual(['Push', 'Pull']);
+
+    await logBench(40);
+    expect((await client.agent.post('/api/ai/progress')).body.insights.data.headline).toMatch(/Demo mode/);
+
+    const events = eventsOf(await client.agent.post('/api/ai/chat').send({ message: 'Hi' }));
+    expect(events[0].type).toBe('start');
+    expect(events.at(-1).type).toBe('done');
+    expect(events.filter((e) => e.type === 'text').map((e) => e.text).join('')).toMatch(/Demo mode/);
+  });
+
+  it("never lets a demo sample stand in for a real answer", async () => {
+    await client.agent.post(`/api/ai/plans/${plan.id}/explanation`);
+    jest.replaceProperty(env, 'ai', { enabled: true, demo: false, model: 'claude-opus-5-5', rateLimit: 30 });
+    expect((await client.agent.get(`/api/ai/plans/${plan.id}/explanation`)).body.explanation).toBeNull();
+  });
+
+  it('is ignored on a live site', () => {
+    const { execFileSync } = require('child_process');
+    const read = (extra) =>
+      JSON.parse(
+        execFileSync(process.execPath, ['-e', "const c = require('./src/config/env'); console.log(JSON.stringify(c.ai))"], {
+          cwd: require('path').join(__dirname, '..'),
+          env: {
+            PATH: process.env.PATH,
+            MONGO_URI: 'mongodb://127.0.0.1:27017/x',
+            JWT_ACCESS_SECRET: 'Zq8xP2mVt7Lw4Rk9Bn3Hc6Fy1Gd5Js0Ue',
+            ANTHROPIC_API_KEY: '',
+            STRAVA_CLIENT_ID: '',
+            AI_DEMO: 'true',
+            ...extra,
+          },
+        }).toString()
+      );
+    expect(read({ NODE_ENV: 'development' })).toMatchObject({ demo: true, enabled: true });
+    expect(read({ NODE_ENV: 'production', CLIENT_ORIGIN: 'https://fitforge.example', APP_URL: 'https://fitforge.example' })).toMatchObject({
+      demo: false,
+      enabled: false,
+    });
   });
 });

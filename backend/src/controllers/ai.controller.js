@@ -18,10 +18,12 @@ const HISTORY_LIMIT = 30;
 
 const isMember = (user) => user.role === ROLES.MEMBER;
 const saved = (insight) => (insight ? { data: insight.data, generatedAt: insight.updatedAt } : null);
+// Demo-mode samples and real answers never stand in for each other.
+const sameMode = () => (env.ai.demo ? { demo: true } : { demo: { $ne: true } });
 
 /** Whether the AI features are switched on here; the app hides them when they aren't. */
 function status(_req, res) {
-  res.json({ enabled: env.ai.enabled });
+  res.json({ enabled: env.ai.enabled, demo: Boolean(env.ai.demo) });
 }
 
 // ---- Plan explainer ----
@@ -37,7 +39,7 @@ const planKey = (req, plan) => ({ kind: 'plan', subject: plan._id, viewer: isMem
 /** The saved explanation, if there is one for the plan as it is now. */
 async function getPlanExplanation(req, res) {
   const plan = await findPlan(req);
-  const insight = await AiInsight.findOne({ ...planKey(req, plan), version: plan.updatedAt.toISOString() });
+  const insight = await AiInsight.findOne({ ...planKey(req, plan), version: plan.updatedAt.toISOString(), ...sameMode() });
   res.json({ explanation: saved(insight) });
 }
 
@@ -54,7 +56,7 @@ async function explainPlan(req, res) {
   });
   const insight = await AiInsight.findOneAndUpdate(
     planKey(req, plan),
-    { gym: req.user.gym, version: plan.updatedAt.toISOString(), data },
+    { gym: req.user.gym, version: plan.updatedAt.toISOString(), data, demo: Boolean(env.ai.demo) },
     { upsert: true, returnDocument: 'after' }
   );
   res.json({ explanation: saved(insight) });
@@ -72,7 +74,7 @@ async function resolveMember(req) {
 
 async function getProgressInsights(req, res) {
   const member = await resolveMember(req);
-  const insight = await AiInsight.findOne({ kind: 'progress', subject: member._id, viewer: null });
+  const insight = await AiInsight.findOne({ kind: 'progress', subject: member._id, viewer: null, ...sameMode() });
   res.json({ insights: saved(insight) });
 }
 
@@ -89,7 +91,7 @@ async function analyseProgress(req, res) {
   });
   const insight = await AiInsight.findOneAndUpdate(
     { kind: 'progress', subject: member._id, viewer: null },
-    { gym: member.gym, version: '', data },
+    { gym: member.gym, version: '', data, demo: Boolean(env.ai.demo) },
     { upsert: true, returnDocument: 'after' }
   );
   res.json({ insights: saved(insight) });
