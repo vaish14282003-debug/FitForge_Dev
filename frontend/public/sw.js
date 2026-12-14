@@ -8,7 +8,7 @@
  *   personal data (everything personal is fetched by the page through /api), so the copies are safe.
  * Bump VERSION to drop old caches.
  */
-const VERSION = "v3";
+const VERSION = "v4";
 const STATIC_CACHE = `ff-static-${VERSION}`;
 const PAGE_CACHE = `ff-pages-${VERSION}`;
 const MAX_STATIC_ENTRIES = 300;
