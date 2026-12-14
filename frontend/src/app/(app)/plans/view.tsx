@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, ClipboardList, Clock, Dumbbell, Layers, Library, Plus } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Avatar } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/button";
 import { Tag } from "@/components/workouts/exercise-bits";
 import { useSession } from "@/hooks/use-session";
@@ -16,9 +17,10 @@ function Avatars({ people }: { people: { id: string; name: string; avatarUrl?: s
   if (people.length === 0) return <span className="text-sm text-muted-foreground">Not assigned yet</span>;
   const shown = people.slice(0, 4);
   return (
-    <span className="flex items-center">
+    <span className="group/avatars flex items-center">
       {shown.map((p, i) => (
-        <span key={p.id} title={p.name} style={{ marginLeft: i === 0 ? 0 : -8 }}>
+        // Overlapping faces fan out when the card is hovered.
+        <span key={p.id} title={p.name} className={cn("transition-all duration-300", i > 0 && "-ml-2 group-hover/avatars:ml-1 group-hover:ml-1")}>
           <Avatar name={p.name} src={p.avatarUrl} className="size-8 text-xs ring-2 ring-background" />
         </span>
       ))}

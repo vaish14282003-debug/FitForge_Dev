@@ -106,9 +106,9 @@ export default function MemberDashboard() {
 
       <Link
         href="/schedule"
-        className="group mt-6 flex items-center gap-4 rounded-3xl border border-ink/10 bg-ink/[0.03] p-4 transition hover:border-ink/20 sm:p-5"
+        className="group mt-6 flex items-center gap-4 rounded-3xl border border-ink/10 bg-ink/[0.03] p-4 transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-ink/[0.05] sm:p-5"
       >
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-500/15 text-sky-300">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-500/15 text-sky-300 transition duration-300 group-hover:-rotate-12 group-hover:scale-110">
           <CalendarDays className="size-5" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
@@ -117,7 +117,7 @@ export default function MemberDashboard() {
             {nextUp ? `${dayLabel(nextUp.at)}, ${formatTime(nextUp.at)} · ${nextUp.label}` : "Nothing booked. Book a session or join a class"}
           </span>
         </span>
-        <ChevronRight className="size-5 text-muted-foreground transition group-hover:translate-x-0.5" aria-hidden />
+        <ChevronRight className="nudge-x size-5 text-muted-foreground transition group-hover:text-primary" aria-hidden />
       </Link>
 
       {(membership.data?.status === "EXPIRING" || membership.data?.status === "EXPIRED") && (

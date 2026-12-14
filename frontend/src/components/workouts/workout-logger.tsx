@@ -228,10 +228,15 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
         <div className="mt-4 flex items-center gap-3">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuenow={totals.done} aria-valuemax={totals.total} aria-label="Sets completed">
             <motion.div
-              className="h-full rounded-full bg-linear-to-r from-primary to-primary-soft"
+              className="relative h-full rounded-full bg-linear-to-r from-primary to-primary-soft"
               animate={{ width: `${progress * 100}%` }}
               transition={{ type: "spring", stiffness: 120, damping: 20 }}
-            />
+            >
+              {/* A bright head on the bar, like a runner's light. */}
+              {progress > 0 && progress < 1 && (
+                <span className="live-dot absolute top-1/2 right-0 size-2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_3px_rgba(200,241,53,0.8)]" aria-hidden />
+              )}
+            </motion.div>
           </div>
           <span className="text-sm font-medium text-muted-foreground tabular-nums">
             {totals.done}/{totals.total} sets

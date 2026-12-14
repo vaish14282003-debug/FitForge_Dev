@@ -27,7 +27,7 @@ export function AnnouncementItem({ a, actions }: { a: Announcement; actions?: Re
             <span className="font-semibold">{a.title}</span>
             {a.pinned && (
               <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-accent-text">
-                <Pin className="size-3" aria-hidden />
+                <Pin className="wiggle size-3" aria-hidden />
                 Pinned
               </span>
             )}

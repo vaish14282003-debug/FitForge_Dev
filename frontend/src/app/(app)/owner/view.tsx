@@ -53,12 +53,26 @@ function JoinCode({ code }: { code: string }) {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.35 }}
-      className="relative mt-6 flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-3xl bg-linear-to-br from-primary to-primary-deep p-8 text-primary-foreground shadow-[0_30px_60px_-30px_var(--primary)]"
+      className="banner-sweep relative mt-6 flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-3xl bg-linear-to-br from-primary to-primary-deep p-8 text-primary-foreground shadow-[0_30px_60px_-30px_var(--primary)]"
     >
       <div className="pointer-events-none absolute -right-16 -bottom-24 size-72 rounded-full border-[28px] border-primary-foreground/10" aria-hidden />
       <div className="relative">
         <p className="text-sm font-medium text-primary-foreground/80">Member join code</p>
-        <p className="mt-2 font-mono text-4xl font-bold tracking-[0.3em]">{code}</p>
+        <p className="mt-2 flex font-mono text-4xl font-bold tracking-[0.3em]" aria-label={code} style={{ perspective: 600 }}>
+          {/* Each character flips in; a new code flips in again. */}
+          {code.split("").map((ch, i) => (
+            <motion.span
+              key={`${code}-${i}`}
+              aria-hidden
+              initial={{ rotateX: -90, opacity: 0 }}
+              animate={{ rotateX: 0, opacity: 1 }}
+              transition={{ delay: 0.45 + i * 0.06, type: "spring", stiffness: 260, damping: 18 }}
+              className="inline-block"
+            >
+              {ch}
+            </motion.span>
+          ))}
+        </p>
         <p className="mt-3 max-w-md text-sm text-primary-foreground/80">
           Members enter this code when they sign up, and land straight in your gym. Make a new one if the old
           code was shared too widely; existing members stay put.

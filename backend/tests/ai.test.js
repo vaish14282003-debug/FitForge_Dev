@@ -238,6 +238,8 @@ describe('demo mode', () => {
         }).toString()
       );
     expect(read({ NODE_ENV: 'development' })).toMatchObject({ demo: true, enabled: true });
+    // An empty setting means off (and must not stop the server from starting).
+    expect(read({ NODE_ENV: 'development', AI_DEMO: '', AI_ENABLED: '' })).toMatchObject({ demo: false, enabled: false });
     expect(read({ NODE_ENV: 'production', CLIENT_ORIGIN: 'https://fitforge.example', APP_URL: 'https://fitforge.example' })).toMatchObject({
       demo: false,
       enabled: false,
