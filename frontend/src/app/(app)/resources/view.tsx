@@ -36,6 +36,7 @@ function UploadForm({ onDone }: { onDone: () => void }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [everyone, setEveryone] = useState(true);
+  const [dragging, setDragging] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string>();
 
@@ -53,14 +54,22 @@ function UploadForm({ onDone }: { onDone: () => void }) {
       <button
         type="button"
         onClick={() => input.current?.click()}
-        onDragOver={(e) => e.preventDefault()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
         onDrop={(e) => {
           e.preventDefault();
+          setDragging(false);
           choose(e.dataTransfer.files[0]);
         }}
-        className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-ink/20 px-4 py-8 text-sm text-muted-foreground transition hover:border-primary/60 hover:bg-primary/5"
+        className={cn(
+          "flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-ink/20 px-4 py-8 text-sm text-muted-foreground transition hover:border-primary/60 hover:bg-primary/5",
+          dragging && "drop-active text-foreground",
+        )}
       >
-        <Upload className="size-6 text-accent-text" aria-hidden />
+        <Upload className={cn("size-6 text-accent-text transition-transform duration-300", dragging && "float-soft scale-125")} aria-hidden />
         {file ? (
           <span className="text-foreground">
             {file.name} · {fileSize(file.size)}

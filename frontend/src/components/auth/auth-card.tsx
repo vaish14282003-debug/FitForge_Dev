@@ -64,7 +64,7 @@ export function AuthCard({ title, subtitle, footer, children }: AuthCardProps) {
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="animate-fade-in rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+    <p role="alert" key={message} className="shake rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
       {message}
     </p>
   );

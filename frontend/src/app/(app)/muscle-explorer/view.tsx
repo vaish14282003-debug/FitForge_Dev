@@ -12,12 +12,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ExerciseMeta, MuscleIconTile } from "@/components/workouts/exercise-bits";
 import { useExercises } from "@/hooks/use-workouts";
 import type { Exercise, MuscleGroup } from "@/lib/types";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { cn } from "@/lib/utils";
 import { MUSCLE_GROUPS, equipmentLabel, muscleLabel } from "@/lib/workout";
 
 function SideToggle({ side, onChange }: { side: BodySide; onChange: (s: BodySide) => void }) {
   return (
-    <div className="mx-auto flex w-fit gap-1 rounded-full border border-ink/10 bg-ink/5 p-1" role="radiogroup" aria-label="Body view">
+    <div className="isolate mx-auto flex w-fit gap-1 rounded-full border border-ink/10 bg-ink/5 p-1" role="radiogroup" aria-label="Body view">
       {(["front", "back"] as const).map((s) => (
         <button
           key={s}
@@ -26,10 +27,11 @@ function SideToggle({ side, onChange }: { side: BodySide; onChange: (s: BodySide
           aria-checked={side === s}
           onClick={() => onChange(s)}
           className={cn(
-            "rounded-full px-5 py-1.5 text-sm font-medium capitalize transition",
-            side === s ? "bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]" : "text-muted-foreground hover:text-foreground",
+            "relative rounded-full px-5 py-1.5 text-sm font-medium capitalize transition-colors",
+            side === s ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
+          {side === s && <SlidePill group="body-side" className="bg-primary shadow-[0_6px_20px_-8px_var(--primary)]" />}
           {s}
         </button>
       ))}

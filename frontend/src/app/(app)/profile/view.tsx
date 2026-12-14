@@ -61,7 +61,7 @@ function PhotoCard({ user }: { user: User }) {
 
   return (
     <Card
-      className={cn("flex flex-col items-center text-center transition", dragging && "border-primary bg-primary/10")}
+      className={cn("flex flex-col items-center text-center transition", dragging && "drop-active")}
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);

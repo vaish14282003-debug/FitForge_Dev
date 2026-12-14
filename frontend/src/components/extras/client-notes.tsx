@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Lock, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -59,8 +60,18 @@ export function ClientNotes({ memberId }: { memberId: string }) {
         <p className="mt-4 text-sm text-muted-foreground">No notes yet. Injuries, preferences and goals worth remembering go here.</p>
       ) : (
         <ul className="mt-4 divide-y divide-ink/5">
+          {/* New notes slide in at the top; deleted ones fold away. */}
+          <AnimatePresence initial={false}>
           {notes.data?.map((n) => (
-            <li key={n.id} className="flex gap-3 py-3">
+            <motion.li
+              key={n.id}
+              layout
+              initial={{ opacity: 0, y: -10, height: 0 }}
+              animate={{ opacity: 1, y: 0, height: "auto" }}
+              exit={{ opacity: 0, x: 20, height: 0 }}
+              transition={{ type: "spring", stiffness: 260, damping: 26 }}
+              className="flex gap-3 overflow-hidden py-3"
+            >
               <Avatar name={n.author.name} src={n.author.avatarUrl} className="size-8 text-xs" />
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted-foreground">
@@ -78,8 +89,9 @@ export function ClientNotes({ memberId }: { memberId: string }) {
                   <Trash2 className="size-4" aria-hidden />
                 </button>
               )}
-            </li>
+            </motion.li>
           ))}
+          </AnimatePresence>
         </ul>
       )}
     </Card>
