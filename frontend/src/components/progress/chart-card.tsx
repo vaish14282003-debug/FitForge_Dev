@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 
 // Literal values of the theme tokens: chart libraries draw SVG attributes, which can't read Tailwind classes.
 export const CHART = {
-  series: "#b8dc68",
-  seriesSoft: "rgba(184, 220, 104, 0.16)",
+  series: "#c8f135",
+  seriesSoft: "rgba(200, 241, 53, 0.16)",
   grid: "rgba(255, 255, 255, 0.06)",
   axis: "#8c9389",
   reference: "rgba(255, 255, 255, 0.4)",

@@ -1,7 +1,7 @@
 // A short confetti burst in FitForge colours, drawn on a temporary full-screen canvas that removes
 // itself when done. No library; skipped entirely when the device asks to reduce motion.
 
-const COLORS = ["#b8dc68", "#e4f5b8", "#7fd1b9", "#f2f4ee", "#86a843"];
+const COLORS = ["#c8f135", "#efffc2", "#7fd1b9", "#f2f4ee", "#9cc21f"];
 
 type Piece = { x: number; y: number; vx: number; vy: number; size: number; color: string; angle: number; spin: number; tilt: number };
 

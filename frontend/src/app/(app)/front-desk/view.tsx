@@ -382,8 +382,8 @@ export default function FrontDesk() {
                     <motion.li
                       key={c.id}
                       layout
-                      initial={{ opacity: 0, x: -12, backgroundColor: "rgba(184,220,104,0.18)" }}
-                      animate={{ opacity: 1, x: 0, backgroundColor: "rgba(184,220,104,0)" }}
+                      initial={{ opacity: 0, x: -12, backgroundColor: "rgba(200, 241, 53,0.18)" }}
+                      animate={{ opacity: 1, x: 0, backgroundColor: "rgba(200, 241, 53,0)" }}
                       transition={{ duration: 0.6 }}
                       className="flex items-center gap-3 rounded-2xl px-2 py-2"
                     >

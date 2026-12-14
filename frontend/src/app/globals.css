@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
-/* One theme for every screen: soft dark. Graphite surfaces (never pure black), off-white text (never
-   pure white) and a single gentle lime accent, so long sessions stay easy on the eyes. "ink" and
+/* One theme for every screen: performance dark. Near-black surfaces, high-contrast off-white text
+   and one neon-lime accent, like a training app. "ink" and
    "paper" are the text and page colours; translucent ink (bg-ink/5, border-ink/10) makes the quiet
    glass surfaces and lines. */
 :root {
-  --background: #111311;
-  --foreground: #e8ebe4;
-  --ink: #e8ebe4;
-  --paper: #111311;
-  --surface: #1a1d19;
-  --card: rgb(255 255 255 / 0.035);
-  --muted: rgb(255 255 255 / 0.05);
-  --muted-foreground: #9aa197;
-  --border: rgb(255 255 255 / 0.08);
-  --primary: #b8dc68;
-  --primary-deep: #86a843;
-  --primary-soft: #d6ef9a;
-  --primary-foreground: #141a0b;
-  --accent-text: #c3e27c;
-  --title-accent: #c3e27c;
-  --destructive: #f0907f;
+  --background: #0a0b09;
+  --foreground: #f4f6ef;
+  --ink: #f4f6ef;
+  --paper: #0a0b09;
+  --surface: #151713;
+  --card: rgb(255 255 255 / 0.045);
+  --muted: rgb(255 255 255 / 0.06);
+  --muted-foreground: #b3b9ad;
+  --border: rgb(255 255 255 / 0.1);
+  --primary: #c8f135;
+  --primary-deep: #9cc21f;
+  --primary-soft: #e2fb8a;
+  --primary-foreground: #10140a;
+  --accent-text: #d4f75a;
+  --title-accent: #d4f75a;
+  --destructive: #ff9a85;
 }
 
 @theme inline {
@@ -48,10 +48,10 @@ html {
   color-scheme: dark;
 }
 
-/* Headlines and big numbers: heavy, tightly tracked sans, like a training app's scoreboard. */
+/* Headlines and big numbers: extra-bold, tightly tracked sans, like a training app's scoreboard. */
 .font-display {
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
 /* The highlighted word of a headline ("Your <span class=text-primary>progress</span>") is lime. */
@@ -59,9 +59,11 @@ html {
   color: var(--title-accent);
 }
 
+/* Body text a touch heavier than regular, so it stays crisp and readable on the dark background. */
 body {
   background: var(--background);
   color: var(--foreground);
+  font-weight: 500;
 }
 
 @keyframes fade-up {
@@ -243,8 +245,8 @@ html[data-intro-seen] .ff-intro {
   left: 10%;
   right: 10%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #86a843, #e4f5b8, #86a843, transparent);
-  box-shadow: 0 0 24px 4px rgba(184, 220, 104, 0.45);
+  background: linear-gradient(90deg, transparent, #9cc21f, #efffc2, #9cc21f, transparent);
+  box-shadow: 0 0 24px 4px rgba(200, 241, 53, 0.45);
   transform: scaleX(0);
   animation:
     ff-intro-line 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards,
@@ -310,10 +312,10 @@ html.ff-snap {
   background:
     radial-gradient(circle at 30% 30%, #f3ffd6 0%, transparent 38%),
     radial-gradient(circle at 70% 65%, #5fc7a8 0%, transparent 55%),
-    radial-gradient(circle at 40% 80%, #86a843 0%, transparent 60%),
-    radial-gradient(circle at 50% 50%, #b8dc68 0%, #2b3a1a 75%);
+    radial-gradient(circle at 40% 80%, #9cc21f 0%, transparent 60%),
+    radial-gradient(circle at 50% 50%, #c8f135 0%, #2b3a1a 75%);
   box-shadow:
-    0 0 40px -6px rgba(184, 220, 104, 0.55),
+    0 0 40px -6px rgba(200, 241, 53, 0.55),
     inset 0 -6px 18px rgba(0, 0, 0, 0.35);
   animation: ai-orb-drift 9s ease-in-out infinite;
 }
@@ -322,7 +324,7 @@ html.ff-snap {
   position: absolute;
   inset: -18%;
   border-radius: inherit;
-  background: radial-gradient(circle, rgba(184, 220, 104, 0.28), transparent 65%);
+  background: radial-gradient(circle, rgba(200, 241, 53, 0.28), transparent 65%);
   animation: ai-orb-breathe 4s ease-in-out infinite;
   z-index: -1;
 }
@@ -374,7 +376,7 @@ html.ff-snap {
   background: conic-gradient(
     from var(--ai-angle),
     rgba(255, 255, 255, 0.06) 0deg,
-    rgba(184, 220, 104, 0.85) 60deg,
+    rgba(200, 241, 53, 0.85) 60deg,
     rgba(95, 199, 168, 0.6) 110deg,
     rgba(255, 255, 255, 0.06) 170deg 360deg
   );
@@ -395,7 +397,7 @@ html.ff-snap {
 
 /* Placeholder lines while an answer is written. */
 .ai-shimmer {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0%, rgba(184, 220, 104, 0.18) 45%, rgba(255, 255, 255, 0.05) 90%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0%, rgba(200, 241, 53, 0.18) 45%, rgba(255, 255, 255, 0.05) 90%);
   background-size: 220% 100%;
   animation: ai-shimmer 1.6s ease-in-out infinite;
 }

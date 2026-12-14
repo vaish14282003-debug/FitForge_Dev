@@ -176,7 +176,7 @@ export function WelcomeTour({ session, navHrefs }: { session: Session; navHrefs:
               // (a Tailwind ring would be overwritten, since rings are box-shadows too).
               style={{
                 borderRadius: spot.radius,
-                boxShadow: "0 0 0 2px #b8dc68, 0 0 0 9999px rgba(8,10,8,0.74), 0 0 32px 6px rgba(184,220,104,0.35)",
+                boxShadow: "0 0 0 2px #c8f135, 0 0 0 9999px rgba(8,10,8,0.74), 0 0 32px 6px rgba(200, 241, 53,0.35)",
               }}
             />
           ) : (

@@ -158,7 +158,7 @@ const AnatomyCanvas = forwardRef<AnatomyCanvasHandle, Props>(function AnatomyCan
       scene={{ environmentIntensity: 0.35 }}
       aria-label="3D model of the human muscular system"
     >
-      <color attach="background" args={["#121512"]} />
+      <color attach="background" args={["#0d0f0b"]} />
       <StudioEnvironment />
       {/* Key, fill and rim: soft studio light that keeps contours readable from every side. */}
       <directionalLight position={[2.2, 3.2, 2.6]} intensity={2.1} color="#fff1ea" />

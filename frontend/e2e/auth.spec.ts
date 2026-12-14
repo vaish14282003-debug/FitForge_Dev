@@ -4,7 +4,7 @@ import { DEMO, logIn, writesAllowed } from "./helpers";
 test("landing page shows the hero and links to sign-up @mobile", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Train.");
-  await page.getByRole("link", { name: /start training/i }).click();
+  await page.getByRole("link", { name: /start your journey/i }).click();
   await expect(page).toHaveURL(/\/register/);
 });
 

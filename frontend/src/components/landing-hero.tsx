@@ -6,7 +6,7 @@ import Link from "next/link";
 import { motion, useMotionTemplate, useScroll, useSpring, useTransform } from "framer-motion";
 import { Logo } from "@/components/logo";
 import { useMotionPrefs } from "@/components/motion/use-motion-prefs";
-import { ArrowUpRight, ChartLine, Dumbbell, Leaf, Users, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Brain, ChartLine, Dumbbell, Flame, HeartPulse, Salad, Sparkles, X, Zap } from "lucide-react";
 
 // Optional looping clip you own the rights to, e.g. "/hero.mp4" in public/. Without one the hero
 // shows the gym photo, which also sits underneath while a video loads or if it fails.
@@ -19,21 +19,23 @@ const NAV_LINKS = [
   { label: "Log in", href: "/login" },
 ];
 
-// Facts about the product rather than usage numbers we don't have yet.
-const STATS = [
-  { value: "3", label: "Roles, One App", icon: Users },
-  { value: "24/7", label: "Progress Tracking", icon: ChartLine },
-  { value: "1", label: "Home For Your Gym", icon: Dumbbell },
-];
-
+// What FitForge does, in four words each.
 const FEATURES = [
-  { title: "Guided Training", body: "Plans from your trainer", icon: Dumbbell },
-  { title: "Real Progress", body: "Lifts, weight & streaks", icon: ChartLine },
-  { title: "One Gym Home", body: "Classes, plans & check-ins", icon: Leaf },
+  { title: "Guided", body: "Workouts", icon: Dumbbell },
+  { title: "Nutrition", body: "Tracking", icon: Salad },
+  { title: "AI", body: "Coaching", icon: Brain },
+  { title: "Track", body: "Progress", icon: ChartLine },
 ];
 
-// An organic, pebble-like outline for the hero photo (and the soft shape behind it).
-const BLOB = "62% 38% 46% 54% / 46% 42% 58% 54%";
+// A glimpse of the member app over the photo. Illustrative numbers, labelled as an example.
+const PREVIEW = [
+  { label: "Calories burned", value: "2,450", note: "+8% from last week", icon: Flame },
+  { label: "Workouts", value: "28", note: "Completed this month", icon: Zap },
+  { label: "Active streak", value: "14", note: "Days in a row", icon: Sparkles },
+];
+
+// One heartbeat-like trace for the heart-rate card.
+const PULSE = "M0 22 L14 22 L20 12 L26 30 L32 6 L38 26 L44 18 L54 18 L60 10 L66 28 L72 16 L80 20 L96 20";
 
 /**
  * The hero's "camera": on arrival the photo settles from a close, soft-focus shot into place (a
@@ -78,7 +80,7 @@ function useHeroCamera(section: React.RefObject<HTMLElement | null>) {
     // Scroll: pull back and fade.
     pullBack: { scale: useTransform(scrollYProgress, [0, 1], [1, 1.12]), y: useTransform(scrollYProgress, [0, 1], [0, 80]) },
     fade: { opacity: useTransform(scrollYProgress, [0, 0.7], [1, 0]), y: useTransform(scrollYProgress, [0, 1], [0, -60]) },
-    light: useMotionTemplate`radial-gradient(520px circle at ${lightX}% ${lightY}%, rgba(184,220,104,0.12), transparent 60%)`,
+    light: useMotionTemplate`radial-gradient(520px circle at ${lightX}% ${lightY}%, rgba(200, 241, 53,0.12), transparent 60%)`,
   };
 }
 
@@ -118,7 +120,7 @@ export function LandingHero() {
             <Link
               key={label}
               href={href}
-              className="rounded-full px-4 py-2 text-sm font-medium text-ink/70 transition hover:bg-ink/[0.06] hover:text-ink"
+              className="rounded-full px-4 py-2 text-sm font-semibold text-ink/80 transition hover:bg-ink/[0.06] hover:text-ink"
             >
               {label}
             </Link>
@@ -184,65 +186,68 @@ export function LandingHero() {
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-6 pt-10 pb-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-8 lg:px-16 lg:pt-6">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-6 pt-8 pb-14 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6 lg:px-16 lg:pt-4">
         <motion.div style={camera.animate ? camera.fade : undefined}>
           <motion.div style={camera.pointer ? camera.content : undefined}>
-            <p className="animate-fade-up mb-6 inline-flex w-fit items-center gap-2 rounded-full bg-ink/[0.05] px-4 py-1.5 text-xs font-medium text-ink/75 sm:text-sm lg:mb-8">
-              <Leaf className="size-4 text-accent-text" aria-hidden />
-              Built for Members, Trainers &amp; Gyms
+            <p className="animate-fade-up mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-ink/15 bg-ink/[0.05] px-4 py-1.5 text-xs font-bold tracking-[0.18em] text-ink/85 uppercase lg:mb-8">
+              <span className="size-1.5 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" aria-hidden />
+              Train smarter
             </p>
 
-            <h1 className="animate-fade-up-delay-1 font-display leading-[1.02]">
-              <span className="block text-[clamp(2.8rem,6.4vw,5.6rem)]">Train.</span>
-              <span className="block text-[clamp(2.8rem,6.4vw,5.6rem)]">Track.</span>
-              <span className="block text-[clamp(2.8rem,6.4vw,5.6rem)] text-primary">Transform.</span>
+            <h1 className="animate-fade-up-delay-1 font-display leading-[0.92] font-extrabold tracking-[-0.04em] uppercase">
+              <span className="block text-[clamp(3rem,12vw,5.2rem)] lg:text-[clamp(3rem,5.3vw,5.6rem)]">Train.</span>
+              <span className="block text-[clamp(3rem,12vw,5.2rem)] lg:text-[clamp(3rem,5.3vw,5.6rem)]">Track.</span>
+              <span className="block text-[clamp(3rem,12vw,5.2rem)] lg:text-[clamp(3rem,5.3vw,5.6rem)] text-primary [text-shadow:0_0_40px_rgba(200,241,53,0.35)]">Transform.</span>
             </h1>
 
-            <p className="animate-fade-up-delay-2 mt-6 max-w-md text-base leading-relaxed text-ink/70 lg:mt-8">
-              Workouts, progress and gym management in one calm place. Built for people who don&apos;t just show up &mdash;{" "}
-              <span className="font-semibold text-ink">they level up.</span>
+            <p className="animate-fade-up-delay-2 mt-7 max-w-md text-base leading-relaxed font-semibold text-ink/85 sm:text-lg lg:mt-8">
+              Personalised workouts, expert guidance and real results. Built for people who don&apos;t just show up &mdash;{" "}
+              <span className="font-extrabold text-ink">they level up.</span>
             </p>
 
             <div className="animate-fade-up-delay-3 mt-8 flex flex-wrap items-center gap-3 sm:gap-4 lg:mt-10">
               <Link
                 href="/register"
-                className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_14px_30px_-14px_var(--primary)] transition hover:bg-primary-deep sm:px-7"
+                className="group inline-flex items-center gap-3 rounded-full bg-primary py-2 pr-2 pl-6 text-sm font-extrabold tracking-wide text-primary-foreground uppercase shadow-[0_0_40px_-8px_var(--primary)] transition hover:bg-primary-soft"
               >
-                Start Training
-                <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+                Start your journey
+                <span className="grid size-9 place-items-center rounded-full bg-primary-foreground text-primary transition-transform group-hover:translate-x-0.5">
+                  <ArrowRight className="size-4" aria-hidden />
+                </span>
               </Link>
               <Link
                 href="#members"
-                className="inline-flex items-center rounded-full border border-ink/30 px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-ink/60 hover:bg-ink/[0.04] sm:px-7"
+                className="inline-flex items-center rounded-full border border-ink/25 px-6 py-3.5 text-sm font-bold text-ink transition hover:border-ink/60 hover:bg-ink/[0.05]"
               >
-                Explore Features
+                Explore features
               </Link>
             </div>
 
-            <ul className="animate-fade-up-delay-4 mt-12 grid max-w-lg grid-cols-3 gap-4 lg:mt-14">
+            <ul className="animate-fade-up-delay-4 mt-12 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 lg:mt-14">
               {FEATURES.map(({ title, body, icon: Icon }) => (
-                <li key={title} className="text-center">
-                  <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary/10 text-accent-text ring-1 ring-primary/25">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <p className="mt-3 text-sm font-semibold">{title}</p>
-                  <p className="mt-0.5 text-xs leading-snug text-ink/55">{body}</p>
+                <li key={title} className="flex items-center gap-3">
+                  <Icon className="size-6 shrink-0 text-primary" aria-hidden />
+                  <p className="text-sm leading-tight font-bold">
+                    {title}
+                    <span className="block font-semibold text-ink/60">{body}</span>
+                  </p>
                 </li>
               ))}
             </ul>
           </motion.div>
         </motion.div>
 
-        {/* The photo in an organic frame: it settles from a soft close-up (focus pull), drifts against
-            the pointer, and pulls back as you scroll. */}
-        <div className="animate-fade-in relative mx-auto aspect-[1/1.02] w-full max-w-[600px]">
-          <div aria-hidden className="absolute -bottom-6 -left-8 h-[62%] w-[55%] bg-primary/15 blur-[2px]" style={{ borderRadius: BLOB }} />
-          <div aria-hidden className="absolute -top-2 -right-2 grid grid-cols-5 gap-3.5 opacity-60">
-            {Array.from({ length: 20 }, (_, i) => (
-              <span key={i} className="size-1.5 rounded-full bg-primary/50" />
-            ))}
-          </div>
-          <motion.div className="absolute inset-[4%] overflow-hidden shadow-[0_40px_80px_-40px_rgba(0,0,0,0.8)]" style={{ borderRadius: BLOB, ...(camera.animate ? camera.pullBack : {}) }} aria-hidden>
+        {/* The photo panel: a lime glow behind, the photo settling from a soft close-up (focus pull),
+            drifting against the pointer and pulling back on scroll, with the app's cards floating over it. */}
+        <div className="w-full">
+        <div className="animate-fade-in relative mx-auto h-[460px] w-full max-w-[640px] sm:h-[560px] lg:h-[640px]">
+          <div aria-hidden className="absolute top-1/2 left-1/2 size-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-[90px]" />
+          <div aria-hidden className="absolute top-1/2 left-1/2 size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/25" />
+          <motion.div
+            className="absolute inset-y-[4%] right-[10%] left-[4%] overflow-hidden rounded-[36px] border border-ink/10 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)] sm:right-[16%]"
+            style={camera.animate ? camera.pullBack : undefined}
+            aria-hidden
+          >
             <motion.div className="absolute -inset-[6%]" style={camera.pointer ? { ...camera.photo, transformPerspective: 1200 } : undefined}>
               <motion.div
                 className="absolute inset-0"
@@ -257,27 +262,77 @@ export function LandingHero() {
                   loading="eager"
                   fetchPriority="high"
                   quality={90}
-                  sizes="(min-width: 1024px) 600px, 100vw"
-                  className="object-cover [filter:saturate(0.85)]"
+                  sizes="(min-width: 1024px) 640px, 100vw"
+                  className="object-cover [filter:contrast(1.08)_saturate(0.9)]"
                   aria-hidden
                 />
                 {HERO_VIDEO && <video className="absolute inset-0 h-full w-full object-cover" src={HERO_VIDEO} autoPlay muted loop playsInline aria-hidden />}
-                {/* A cool wash so the photo sits in the graphite page. */}
-                <div className="absolute inset-0 bg-linear-to-tr from-paper/40 via-transparent to-transparent" />
+                {/* Lime rim light and a dark floor, so the floating cards read clearly. */}
+                <div className="absolute inset-0 bg-linear-to-t from-paper via-paper/10 to-transparent" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(200,241,53,0.25),transparent_55%)] mix-blend-screen" />
               </motion.div>
             </motion.div>
           </motion.div>
 
-          <dl className="animate-fade-up-delay-4 absolute right-[4%] -bottom-4 left-[18%] grid grid-cols-3 divide-x divide-ink/10 rounded-3xl bg-surface/90 px-2 py-5 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:-bottom-2">
-            {STATS.map(({ value, label, icon: Icon }) => (
-              <div key={label} className="flex flex-col items-center px-2 text-center">
-                <Icon className="size-5 text-ink/70" aria-hidden />
-                <dt className="sr-only">{label}</dt>
-                <dd className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">{value}</dd>
-                <dd className="mt-0.5 text-[11px] leading-tight text-ink/55 sm:text-xs">{label}</dd>
-              </div>
+          {/* The member app, floating over the photo. */}
+          <div className="absolute top-[8%] right-0 flex w-[44%] max-w-[210px] flex-col gap-3 sm:gap-4">
+            {PREVIEW.map(({ label, value, note, icon: Icon }, i) => (
+              <motion.div
+                key={label}
+                className="rounded-2xl border border-ink/12 bg-paper/70 p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-4"
+                initial={camera.animate ? { opacity: 0, x: 30 } : false}
+                animate={camera.animate ? { opacity: 1, x: 0, y: [0, -6, 0] } : { opacity: 1 }}
+                transition={{
+                  opacity: { delay: 0.9 + i * 0.15, duration: 0.6 },
+                  x: { delay: 0.9 + i * 0.15, type: "spring", stiffness: 120, damping: 18 },
+                  y: { delay: 2 + i * 0.4, duration: 5 + i, repeat: Infinity, ease: "easeInOut" },
+                }}
+              >
+                <p className="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] text-ink/60 uppercase sm:text-[11px]">
+                  {label}
+                  <Icon className="size-3.5 text-primary" aria-hidden />
+                </p>
+                <p className="font-display mt-1 text-2xl text-primary sm:text-3xl">{value}</p>
+                <p className="text-[11px] font-semibold text-ink/60 sm:text-xs">{note}</p>
+              </motion.div>
             ))}
-          </dl>
+          </div>
+
+          <motion.div
+            className="absolute bottom-[6%] left-0 w-[52%] max-w-[240px] rounded-2xl border border-ink/12 bg-paper/70 p-4 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+            initial={camera.animate ? { opacity: 0, y: 30 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.4, type: "spring", stiffness: 110, damping: 18 }}
+          >
+            <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-ink/60 uppercase">
+              <HeartPulse className="size-3.5 text-primary" aria-hidden />
+              Heart rate
+            </p>
+            <p className="font-display mt-1 text-3xl">
+              128 <span className="text-sm font-bold text-ink/60">BPM</span>
+            </p>
+            <svg viewBox="0 0 96 34" className="mt-1 h-9 w-full" aria-hidden>
+              <motion.path
+                d={PULSE}
+                fill="none"
+                stroke="var(--primary)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={camera.animate ? { pathLength: 0 } : false}
+                animate={{ pathLength: 1 }}
+                transition={{ delay: 1.7, duration: 1.4, ease: "easeInOut" }}
+                style={{ filter: "drop-shadow(0 0 6px rgba(200,241,53,0.7))" }}
+              />
+            </svg>
+            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-ink/60">
+              <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+              Optimal zone
+            </p>
+          </motion.div>
+        </div>
+        {/* Below the panel, clear of the photo even when scrolling zooms it. */}
+        <p className="relative z-10 mx-auto mt-10 max-w-[640px] text-right text-[10px] font-semibold tracking-wide text-ink/40 uppercase">App preview · example numbers</p>
         </div>
       </div>
     </section>

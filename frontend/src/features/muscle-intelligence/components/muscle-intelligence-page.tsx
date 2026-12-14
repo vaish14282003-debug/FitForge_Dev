@@ -244,7 +244,7 @@ export default function MuscleIntelligence() {
               initial={reducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6 }}
-              className="relative h-[480px] touch-pan-y bg-[radial-gradient(ellipse_at_50%_35%,#1d211b_0%,#111311_70%)] sm:h-[620px]"
+              className="relative h-[480px] touch-pan-y bg-[radial-gradient(ellipse_at_50%_35%,#191c16_0%,#0a0b09_70%)] sm:h-[620px]"
             >
               {viewport}
               {webgl && variant === "model" && <ModelLoading />}

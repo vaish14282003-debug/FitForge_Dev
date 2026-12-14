@@ -17,7 +17,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 // Phone browsers tint their address bar with this, matching the app's dark background.
-export const viewport: Viewport = { themeColor: "#111311" };
+export const viewport: Viewport = { themeColor: "#0a0b09" };
 
 export const metadata: Metadata = {
   title: { default: "FitForge", template: "%s · FitForge" },
