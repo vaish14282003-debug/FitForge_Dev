@@ -47,7 +47,7 @@ export function WeightChart({ metrics, goal }: { metrics: BodyMetric[]; goal: nu
           />
         )}
         <Tooltip
-          cursor={{ stroke: "rgba(29,51,38,0.25)", strokeWidth: 1 }}
+          cursor={{ stroke: "rgba(255,255,255,0.25)", strokeWidth: 1 }}
           content={({ active, payload }) =>
             active && payload?.length ? (
               <ChartTooltip title={shortDate(payload[0].payload.day)} rows={[{ label: "body weight", value: `${payload[0].value} kg` }]} />
@@ -82,7 +82,7 @@ export function StrengthChart({ series, metric }: { series: StrengthSeries; metr
         <XAxis dataKey="date" tickFormatter={shortDate} tick={axisTick} tickLine={false} axisLine={false} minTickGap={24} />
         <YAxis domain={["dataMin - 5", "dataMax + 5"]} tick={axisTick} tickLine={false} axisLine={false} width={58} unit=" kg" allowDecimals={false} />
         <Tooltip
-          cursor={{ stroke: "rgba(29,51,38,0.25)", strokeWidth: 1 }}
+          cursor={{ stroke: "rgba(255,255,255,0.25)", strokeWidth: 1 }}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null;
             const point = payload[0].payload as (typeof data)[number];
@@ -113,7 +113,7 @@ export function VolumeChart({ weekly }: { weekly: TrainingProgress["weekly"] }) 
         <XAxis dataKey="weekStart" tickFormatter={shortDate} tick={axisTick} tickLine={false} axisLine={false} minTickGap={16} />
         <YAxis tick={axisTick} tickLine={false} axisLine={false} width={58} tickFormatter={(v: number) => (v >= 1000 ? `${v / 1000}t` : String(v))} />
         <Tooltip
-          cursor={{ fill: "rgba(29,51,38,0.05)" }}
+          cursor={{ fill: "rgba(255,255,255,0.04)" }}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null;
             const week = payload[0].payload as TrainingProgress["weekly"][number];
@@ -142,7 +142,7 @@ export function CheckInChart({ daily }: { daily: { day: string; count: number }[
         <XAxis dataKey="day" tickFormatter={shortDate} tick={axisTick} tickLine={false} axisLine={false} minTickGap={16} />
         <YAxis tick={axisTick} tickLine={false} axisLine={false} width={40} allowDecimals={false} />
         <Tooltip
-          cursor={{ fill: "rgba(29,51,38,0.05)" }}
+          cursor={{ fill: "rgba(255,255,255,0.04)" }}
           content={({ active, payload }) =>
             active && payload?.length ? (
               <ChartTooltip
@@ -169,7 +169,7 @@ export function RevenueChart({ months }: { months: { month: string; amount: numb
         <XAxis dataKey="month" tickFormatter={monthLabel} tick={axisTick} tickLine={false} axisLine={false} />
         <YAxis tick={axisTick} tickLine={false} axisLine={false} width={58} tickFormatter={inrShort} />
         <Tooltip
-          cursor={{ fill: "rgba(29,51,38,0.05)" }}
+          cursor={{ fill: "rgba(255,255,255,0.04)" }}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null;
             const row = payload[0].payload as { month: string; amount: number; count: number };

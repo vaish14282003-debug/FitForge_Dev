@@ -49,6 +49,7 @@ module.exports = {
     { name: 'Resources', description: 'Files trainers share with clients (PDFs, images)' },
     { name: 'Nutrition', description: 'Nutrition goals and a daily food and water log' },
     { name: 'Reports', description: 'Owner CSV exports and trainer performance' },
+    { name: 'AI coach', description: 'Plan explainer, progress insights and the fitness assistant, powered by Claude. Off unless the server has an Anthropic key; each person gets AI_RATE_LIMIT new answers per hour' },
     { name: 'Integrations', description: 'Connected fitness services (Strava, more to come): members link them; finished workouts are posted there' },
     { name: 'Files', description: 'Uploaded images, served only within the owning gym' },
     { name: 'Attendance', description: 'Front-desk QR check-in, manual check-in, visit history and daily counts' },
@@ -1784,6 +1785,94 @@ module.exports = {
           403: forbidden,
           404: errorResponse('Workout or provider not found'),
           503: errorResponse('This provider is not set up on this server'),
+        },
+      },
+    },
+    '/ai/status': {
+      get: {
+        tags: ['AI coach'],
+        summary: 'Whether AI features are switched on',
+        responses: { 200: { description: '`{ enabled }`', content: json({ type: 'object', properties: { enabled: { type: 'boolean' } } }) }, 401: unauthorized },
+      },
+    },
+    '/ai/plans/{id}/explanation': {
+      get: {
+        tags: ['AI coach'],
+        summary: 'The saved explanation of a plan, if it is still current',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: '`{ explanation: { data, generatedAt } | null }`' }, 401: unauthorized, 404: errorResponse('Plan not found') },
+      },
+      post: {
+        tags: ['AI coach'],
+        summary: 'Explain a plan: weekly structure, the reasoning behind it, progression and exercise swaps',
+        description: 'Anyone who can see the plan. Members get an explanation that mentions their own goal. Saved until the plan changes.',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: '`{ explanation: { data, generatedAt } }`' },
+          400: errorResponse('The plan has no exercises'),
+          401: unauthorized,
+          404: errorResponse('Plan not found'),
+          429: errorResponse('Hourly AI limit reached, or the AI service is busy'),
+          503: errorResponse('AI features are not set up on this server'),
+        },
+      },
+    },
+    '/ai/progress': {
+      get: {
+        tags: ['AI coach'],
+        summary: 'The saved progress insights',
+        parameters: [{ name: 'member', in: 'query', schema: { type: 'string' }, description: 'Trainers and owners: the member. Members always get their own.' }],
+        responses: { 200: { description: '`{ insights: { data, generatedAt } | null }`' }, 401: unauthorized, 403: forbidden, 404: errorResponse('Member not found') },
+      },
+      post: {
+        tags: ['AI coach'],
+        summary: 'Analyse recent training: consistency, strength trends, PRs, muscle balance and next steps',
+        description: 'Reads the last 12 weeks of workouts and body weight. Body: `{ member }` for trainers and owners.',
+        responses: {
+          200: { description: '`{ insights: { data, generatedAt } }`' },
+          400: errorResponse('No workouts logged yet, or no member picked'),
+          401: unauthorized,
+          403: forbidden,
+          404: errorResponse('Member not found'),
+          429: errorResponse('Hourly AI limit reached, or the AI service is busy'),
+          503: errorResponse('AI features are not set up on this server'),
+        },
+      },
+    },
+    '/ai/conversations': {
+      get: {
+        tags: ['AI coach'],
+        summary: 'Your conversations with the fitness assistant, newest first',
+        responses: { 200: { description: '`{ conversations: [{ id, title, messageCount, preview, updatedAt }] }`' }, 401: unauthorized, 403: forbidden },
+      },
+    },
+    '/ai/conversations/{id}': {
+      get: {
+        tags: ['AI coach'],
+        summary: 'One conversation with all its messages',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: '`{ conversation }`' }, 401: unauthorized, 403: forbidden, 404: errorResponse('Conversation not found') },
+      },
+      delete: {
+        tags: ['AI coach'],
+        summary: 'Delete a conversation',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 204: { description: 'Deleted' }, 401: unauthorized, 403: forbidden, 404: errorResponse('Conversation not found') },
+      },
+    },
+    '/ai/chat': {
+      post: {
+        tags: ['AI coach'],
+        summary: 'Ask the fitness assistant (streamed)',
+        description: 'Members only. Body `{ message, conversationId? }`. Answers stream as server-sent events: `start` (with conversationId), `text` pieces, then `done` or `error`. Answers use your own training data and the gym exercise library.',
+        responses: {
+          200: { description: 'text/event-stream of `{ type, ... }` events' },
+          400: badRequest,
+          401: unauthorized,
+          403: forbidden,
+          404: errorResponse('Conversation not found'),
+          429: errorResponse('Hourly AI limit reached'),
+          503: errorResponse('AI features are not set up on this server'),
         },
       },
     },

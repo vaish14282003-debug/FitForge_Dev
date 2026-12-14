@@ -51,7 +51,7 @@ function Panel({ children, label }: { children: ReactNode; label: string }) {
         variants={variants}
         transition={{ duration: 1.1, ease, delay: 0.15 }}
         style={reduce ? undefined : { transformPerspective: 1200 }}
-        className="rounded-[28px] border border-ink/12 bg-paper/45 p-5 shadow-[0_40px_120px_-40px_rgba(29,51,38,0.35)] backdrop-blur-xl sm:p-6"
+        className="rounded-[28px] border border-ink/12 bg-paper/45 p-5 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-6"
       >
         {children}
       </motion.figure>
@@ -255,7 +255,7 @@ function WorldDots() {
           <span className="text-xs text-ink/0 transition group-hover:text-ink/70">{w.label}</span>
           <span
             className="block h-2 rounded-full transition-all duration-500"
-            style={{ width: i === active ? 22 : 8, background: i === active ? w.glow : "rgba(29,51,38,0.22)" }}
+            style={{ width: i === active ? 22 : 8, background: i === active ? w.glow : "rgba(255,255,255,0.22)" }}
           />
         </button>
       ))}

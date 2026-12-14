@@ -38,6 +38,7 @@ const RULES: Rule[] = [
   { prefix: "/schedule", allow: (s) => s.user.role === "MEMBER" || can(s, "workout:create") },
   { prefix: "/resources", allow: (s) => can(s, "workout:create") },
   { prefix: "/nutrition", allow: (s) => s.user.role === "MEMBER" },
+  { prefix: "/coach", allow: (s) => s.user.role === "MEMBER" },
   { prefix: "/reports", allow: (s) => can(s, "revenue:read") },
   { prefix: "/muscle-explorer", allow: (s) => s.user.role === "MEMBER" || s.user.role === "TRAINER" },
   { prefix: "/muscle-intelligence", allow: (s) => s.user.role === "MEMBER" || s.user.role === "TRAINER" },

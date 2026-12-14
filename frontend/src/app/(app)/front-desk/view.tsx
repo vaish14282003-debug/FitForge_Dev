@@ -247,7 +247,7 @@ function QrPanel() {
       </div>
       <div className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
         <svg viewBox="0 0 20 20" className="size-5 -rotate-90" aria-hidden>
-          <circle cx="10" cy="10" r="8" fill="none" stroke="rgb(29 51 38 / 0.12)" strokeWidth="2.5" />
+          <circle cx="10" cy="10" r="8" fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="2.5" />
           <circle
             cx="10"
             cy="10"
@@ -382,8 +382,8 @@ export default function FrontDesk() {
                     <motion.li
                       key={c.id}
                       layout
-                      initial={{ opacity: 0, x: -12, backgroundColor: "rgba(147,168,115,0.25)" }}
-                      animate={{ opacity: 1, x: 0, backgroundColor: "rgba(147,168,115,0)" }}
+                      initial={{ opacity: 0, x: -12, backgroundColor: "rgba(184,220,104,0.18)" }}
+                      animate={{ opacity: 1, x: 0, backgroundColor: "rgba(184,220,104,0)" }}
                       transition={{ duration: 0.6 }}
                       className="flex items-center gap-3 rounded-2xl px-2 py-2"
                     >

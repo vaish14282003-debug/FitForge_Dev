@@ -47,7 +47,7 @@ export function CalorieWeekChart({ week, goal }: { week: NutritionDay["week"]; g
         <YAxis tick={axisTick} tickLine={false} axisLine={false} width={48} />
         {goal ? <ReferenceLine y={goal} stroke={CHART.reference} strokeDasharray="5 5" label={{ value: "Goal", position: "insideTopRight", fill: CHART.reference, fontSize: 12 }} /> : null}
         <Tooltip
-          cursor={{ fill: "rgba(29,51,38,0.05)" }}
+          cursor={{ fill: "rgba(255,255,255,0.04)" }}
           content={({ active, payload }) =>
             active && payload?.length ? (
               <ChartTooltip

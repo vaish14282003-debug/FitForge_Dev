@@ -1,25 +1,26 @@
 @import "tailwindcss";
 
-/* One theme for every screen: warm cream paper, deep forest ink, sage and olive accents, soft
-   rounded shapes. "ink" and "paper" are the text and page colours; translucent ink (bg-ink/5,
-   border-ink/10) makes the quiet surfaces and lines. */
+/* One theme for every screen: soft dark. Graphite surfaces (never pure black), off-white text (never
+   pure white) and a single gentle lime accent, so long sessions stay easy on the eyes. "ink" and
+   "paper" are the text and page colours; translucent ink (bg-ink/5, border-ink/10) makes the quiet
+   glass surfaces and lines. */
 :root {
-  --background: #f5f1e8;
-  --foreground: #1d3326;
-  --ink: #1d3326;
-  --paper: #fbf9f4;
-  --surface: #fdfbf7;
-  --card: rgb(255 255 255 / 0.62);
-  --muted: rgb(29 51 38 / 0.05);
-  --muted-foreground: #5d6a60;
-  --border: rgb(29 51 38 / 0.12);
-  --primary: #2d4a37;
-  --primary-deep: #1b3024;
-  --primary-soft: #93a873;
-  --primary-foreground: #f7f4ec;
-  --accent-text: #627a46;
-  --title-accent: #7f975f;
-  --destructive: #b23b2a;
+  --background: #111311;
+  --foreground: #e8ebe4;
+  --ink: #e8ebe4;
+  --paper: #111311;
+  --surface: #1a1d19;
+  --card: rgb(255 255 255 / 0.035);
+  --muted: rgb(255 255 255 / 0.05);
+  --muted-foreground: #9aa197;
+  --border: rgb(255 255 255 / 0.08);
+  --primary: #b8dc68;
+  --primary-deep: #86a843;
+  --primary-soft: #d6ef9a;
+  --primary-foreground: #141a0b;
+  --accent-text: #c3e27c;
+  --title-accent: #c3e27c;
+  --destructive: #f0907f;
 }
 
 @theme inline {
@@ -40,21 +41,20 @@
   --color-destructive: var(--destructive);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
-/* Editorial serif headlines: light weight, tight, like a wellness magazine. */
+/* Headlines and big numbers: heavy, tightly tracked sans, like a training app's scoreboard. */
 .font-display {
-  font-variation-settings: "SOFT" 50, "WONK" 0;
-  font-weight: 450;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
-/* The highlighted word of a headline ("Your <span class=text-primary>progress</span>") is olive. */
+/* The highlighted word of a headline ("Your <span class=text-primary>progress</span>") is lime. */
 :is(h1, h2, .font-display) .text-primary {
   color: var(--title-accent);
 }
@@ -243,8 +243,8 @@ html[data-intro-seen] .ff-intro {
   left: 10%;
   right: 10%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #2d4a37, #93a873, #2d4a37, transparent);
-  box-shadow: 0 0 24px 4px rgba(147, 168, 115, 0.45);
+  background: linear-gradient(90deg, transparent, #86a843, #e4f5b8, #86a843, transparent);
+  box-shadow: 0 0 24px 4px rgba(184, 220, 104, 0.45);
   transform: scaleX(0);
   animation:
     ff-intro-line 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards,
@@ -255,8 +255,8 @@ html[data-intro-seen] .ff-intro {
   display: flex;
   gap: 0.02em;
   font-size: clamp(2.6rem, 9vw, 7.5rem);
-  font-weight: 450;
-  letter-spacing: 0.04em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   color: var(--ink);
   margin-top: -0.9em;
   animation: ff-intro-out 0.35s ease-in 1.3s forwards;
@@ -299,4 +299,139 @@ html[data-intro-seen] .ff-intro {
 /* Landing page: gentle snapping between full-screen scenes. */
 html.ff-snap {
   scroll-snap-type: y proximity;
+}
+
+/* ---- AI coach (components/ai) ---- */
+
+/* The coach's orb: layered light that drifts slowly, and quickens while it is thinking. */
+.ai-orb {
+  position: relative;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 30% 30%, #f3ffd6 0%, transparent 38%),
+    radial-gradient(circle at 70% 65%, #5fc7a8 0%, transparent 55%),
+    radial-gradient(circle at 40% 80%, #86a843 0%, transparent 60%),
+    radial-gradient(circle at 50% 50%, #b8dc68 0%, #2b3a1a 75%);
+  box-shadow:
+    0 0 40px -6px rgba(184, 220, 104, 0.55),
+    inset 0 -6px 18px rgba(0, 0, 0, 0.35);
+  animation: ai-orb-drift 9s ease-in-out infinite;
+}
+.ai-orb::after {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  border-radius: inherit;
+  background: radial-gradient(circle, rgba(184, 220, 104, 0.28), transparent 65%);
+  animation: ai-orb-breathe 4s ease-in-out infinite;
+  z-index: -1;
+}
+.ai-orb[data-thinking="true"] {
+  animation-duration: 2.2s;
+}
+.ai-orb[data-thinking="true"]::after {
+  animation-duration: 1.2s;
+}
+@keyframes ai-orb-drift {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.04);
+    filter: hue-rotate(-25deg);
+  }
+}
+@keyframes ai-orb-breathe {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* A slowly turning line of light around AI cards. */
+@property --ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.ai-border {
+  position: relative;
+  isolation: isolate;
+}
+.ai-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--ai-angle),
+    rgba(255, 255, 255, 0.06) 0deg,
+    rgba(184, 220, 104, 0.85) 60deg,
+    rgba(95, 199, 168, 0.6) 110deg,
+    rgba(255, 255, 255, 0.06) 170deg 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: ai-turn 6s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes ai-turn {
+  to {
+    --ai-angle: 360deg;
+  }
+}
+
+/* Placeholder lines while an answer is written. */
+.ai-shimmer {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0%, rgba(184, 220, 104, 0.18) 45%, rgba(255, 255, 255, 0.05) 90%);
+  background-size: 220% 100%;
+  animation: ai-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes ai-shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+/* The blinking caret at the end of a streaming answer. */
+.ai-caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 2px;
+  background: var(--primary);
+  animation: ai-caret 1s steps(2) infinite;
+}
+@keyframes ai-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-orb,
+  .ai-orb::after,
+  .ai-border::before,
+  .ai-shimmer,
+  .ai-caret::after {
+    animation: none;
+  }
 }

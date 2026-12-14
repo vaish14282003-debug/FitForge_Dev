@@ -5,20 +5,22 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { SlidePill } from "@/components/motion/slide-pill";
-import { CalendarDays, ChartLine, ClipboardList, CreditCard, Dumbbell, FolderOpen, History, LayoutDashboard, Library, LogOut, Salad, ScanLine, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChartLine, ClipboardList, CreditCard, Dumbbell, FolderOpen, History, LayoutDashboard, Library, LogOut, Salad, ScanLine, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { WelcomeTour } from "@/features/tour/welcome-tour";
 import { OfflineSync } from "@/components/offline-sync";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { useAiStatus } from "@/hooks/use-ai";
 import { useLogout, useSession } from "@/hooks/use-session";
 import { ROLE_HOME, ROLE_LABEL, can, canVisit } from "@/lib/access";
 import type { Session } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 // `hide` trims the nav for roles with many pages; the page itself stays reachable.
-type NavItem = { href: string; label: string; icon: LucideIcon; hide?: (session: Session) => boolean };
+// `ai` items appear only when the server has the AI coach switched on.
+type NavItem = { href: string; label: string; icon: LucideIcon; hide?: (session: Session) => boolean; ai?: boolean };
 
 const NAV: NavItem[] = [
   { href: "/member", label: "Dashboard", icon: LayoutDashboard },
@@ -28,6 +30,7 @@ const NAV: NavItem[] = [
   { href: "/schedule", label: "Schedule", icon: CalendarDays },
   { href: "/progress", label: "Progress", icon: ChartLine },
   { href: "/nutrition", label: "Nutrition", icon: Salad },
+  { href: "/coach", label: "AI Coach", icon: Sparkles, ai: true },
   // Members reach history from Workouts, keeping their nav to five items.
   { href: "/history", label: "History", icon: History, hide: (s) => s.user.role === "MEMBER" },
   // Owners reach training plans from their dashboard, keeping their nav to five items.
@@ -46,8 +49,8 @@ const NAV: NavItem[] = [
 function Backdrop() {
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
-      <div className="absolute -top-40 right-[-10%] size-[42rem] rounded-full bg-primary-soft/30 blur-[140px]" />
-      <div className="absolute bottom-[-20%] left-[-10%] size-[36rem] rounded-full bg-[#e8d6b8]/50 blur-[140px]" />
+      <div className="absolute -top-40 right-[-10%] size-[42rem] rounded-full bg-primary/[0.07] blur-[140px]" />
+      <div className="absolute bottom-[-20%] left-[-10%] size-[36rem] rounded-full bg-[#2f6b5a]/15 blur-[140px]" />
     </div>
   );
 }
@@ -57,6 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session, isPending, isError, refetch } = useSession();
   const logout = useLogout();
+  const aiStatus = useAiStatus(!!session);
 
   const signedOut = session === null;
   const allowed = session ? canVisit(session, pathname) : false;
@@ -90,7 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const { user } = session;
-  const nav = NAV.filter((item) => canVisit(session, item.href) && !item.hide?.(session));
+  const nav = NAV.filter((item) => canVisit(session, item.href) && !item.hide?.(session) && (!item.ai || aiStatus.data === true));
   const navHrefs = nav.map((item) => item.href).join(" ");
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -99,7 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Backdrop />
 
       <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6 lg:px-10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-ink/10 bg-paper/40 py-2 pr-2 pl-4 shadow-[0_10px_40px_-20px_rgba(29,51,38,0.3)] backdrop-blur-xl sm:pl-5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-ink/10 bg-paper/40 py-2 pr-2 pl-4 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:pl-5">
           <Logo href={ROLE_HOME[user.role]} className="shrink-0 text-xl" />
 
           <nav className="isolate hidden gap-1 lg:flex" aria-label="Main">
@@ -162,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Phone and tablet navigation: a thumb-reachable tab bar instead of the header links. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full border border-ink/10 bg-paper/70 p-1.5 shadow-[0_-10px_40px_-20px_rgba(29,51,38,0.35)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full border border-ink/10 bg-paper/70 p-1.5 shadow-[0_-10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl lg:hidden"
       >
         {nav.map(({ href, label, icon: Icon }) => {
           const active = isActive(href);

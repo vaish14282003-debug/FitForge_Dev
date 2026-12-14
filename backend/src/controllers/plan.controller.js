@@ -97,4 +97,4 @@ async function setAssignees(req, res) {
   res.json({ plan });
 }
 
-module.exports = { listPlans, getPlan, createPlan, updatePlan, deletePlan, setAssignees };
+module.exports = { listPlans, getPlan, createPlan, updatePlan, deletePlan, setAssignees, scopeFor, POPULATE };

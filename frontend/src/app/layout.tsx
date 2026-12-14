@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -8,22 +8,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Soft, chunky serif for headlines and the wordmark. The SOFT axis rounds the terminals.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  axes: ["SOFT", "WONK", "opsz"],
-});
-
-// Highly legible at small sizes, for body text, labels and forms.
+// One geometric sans for everything: legible at small sizes for body text and forms, and heavy,
+// tightly tracked for headlines and numbers (the sporty look of training apps).
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 // Phone browsers tint their address bar with this, matching the app's dark background.
-export const viewport: Viewport = { themeColor: "#f5f1e8" };
+export const viewport: Viewport = { themeColor: "#111311" };
 
 export const metadata: Metadata = {
   title: { default: "FitForge", template: "%s · FitForge" },
@@ -36,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // The landing page marks <html> before React loads (intro already seen this visit).
       suppressHydrationWarning
       lang="en"
-      className={`dark ${geistMono.variable} ${fraunces.variable} ${jakarta.variable} h-full antialiased`}
+      className={`dark ${geistMono.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
         <Providers>{children}</Providers>

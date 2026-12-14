@@ -78,7 +78,7 @@ function useHeroCamera(section: React.RefObject<HTMLElement | null>) {
     // Scroll: pull back and fade.
     pullBack: { scale: useTransform(scrollYProgress, [0, 1], [1, 1.12]), y: useTransform(scrollYProgress, [0, 1], [0, 80]) },
     fade: { opacity: useTransform(scrollYProgress, [0, 0.7], [1, 0]), y: useTransform(scrollYProgress, [0, 1], [0, -60]) },
-    light: useMotionTemplate`radial-gradient(520px circle at ${lightX}% ${lightY}%, rgba(255,244,222,0.55), transparent 60%)`,
+    light: useMotionTemplate`radial-gradient(520px circle at ${lightX}% ${lightY}%, rgba(184,220,104,0.12), transparent 60%)`,
   };
 }
 
@@ -108,9 +108,9 @@ export function LandingHero() {
   return (
     <section ref={sectionRef} className="relative flex min-h-svh flex-col overflow-hidden text-ink">
       {/* Warm light that follows the pointer, like sun moving across the room. */}
-      {camera.pointer && <motion.div className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{ background: camera.light }} aria-hidden />}
+      {camera.pointer && <motion.div className="pointer-events-none absolute inset-0 mix-blend-screen" style={{ background: camera.light }} aria-hidden />}
 
-      <nav className="relative z-10 mx-4 mt-4 flex items-center justify-between rounded-full border border-ink/10 bg-paper/70 py-2 pr-2 pl-4 shadow-[0_10px_30px_-20px_rgba(29,51,38,0.35)] backdrop-blur-xl sm:mx-10 sm:pl-5 lg:mx-16 lg:mt-6">
+      <nav className="relative z-10 mx-4 mt-4 flex items-center justify-between rounded-full border border-ink/10 bg-paper/70 py-2 pr-2 pl-4 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:mx-10 sm:pl-5 lg:mx-16 lg:mt-6">
         <Logo className="text-ink sm:text-3xl" />
 
         <div className="hidden items-center gap-1 md:flex">
@@ -222,7 +222,7 @@ export function LandingHero() {
             <ul className="animate-fade-up-delay-4 mt-12 grid max-w-lg grid-cols-3 gap-4 lg:mt-14">
               {FEATURES.map(({ title, body, icon: Icon }) => (
                 <li key={title} className="text-center">
-                  <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft/20 text-accent-text ring-1 ring-primary-soft/40">
+                  <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary/10 text-accent-text ring-1 ring-primary/25">
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <p className="mt-3 text-sm font-semibold">{title}</p>
@@ -236,13 +236,13 @@ export function LandingHero() {
         {/* The photo in an organic frame: it settles from a soft close-up (focus pull), drifts against
             the pointer, and pulls back as you scroll. */}
         <div className="animate-fade-in relative mx-auto aspect-[1/1.02] w-full max-w-[600px]">
-          <div aria-hidden className="absolute -bottom-6 -left-8 h-[62%] w-[55%] bg-primary-soft/35" style={{ borderRadius: BLOB }} />
+          <div aria-hidden className="absolute -bottom-6 -left-8 h-[62%] w-[55%] bg-primary/15 blur-[2px]" style={{ borderRadius: BLOB }} />
           <div aria-hidden className="absolute -top-2 -right-2 grid grid-cols-5 gap-3.5 opacity-60">
             {Array.from({ length: 20 }, (_, i) => (
-              <span key={i} className="size-1.5 rounded-full bg-primary-soft" />
+              <span key={i} className="size-1.5 rounded-full bg-primary/50" />
             ))}
           </div>
-          <motion.div className="absolute inset-[4%] overflow-hidden shadow-[0_40px_80px_-40px_rgba(29,51,38,0.45)]" style={{ borderRadius: BLOB, ...(camera.animate ? camera.pullBack : {}) }} aria-hidden>
+          <motion.div className="absolute inset-[4%] overflow-hidden shadow-[0_40px_80px_-40px_rgba(0,0,0,0.8)]" style={{ borderRadius: BLOB, ...(camera.animate ? camera.pullBack : {}) }} aria-hidden>
             <motion.div className="absolute -inset-[6%]" style={camera.pointer ? { ...camera.photo, transformPerspective: 1200 } : undefined}>
               <motion.div
                 className="absolute inset-0"
@@ -258,17 +258,17 @@ export function LandingHero() {
                   fetchPriority="high"
                   quality={90}
                   sizes="(min-width: 1024px) 600px, 100vw"
-                  className="object-cover [filter:brightness(1.18)_saturate(0.75)_sepia(0.18)]"
+                  className="object-cover [filter:saturate(0.85)]"
                   aria-hidden
                 />
                 {HERO_VIDEO && <video className="absolute inset-0 h-full w-full object-cover" src={HERO_VIDEO} autoPlay muted loop playsInline aria-hidden />}
-                {/* A wash of warm daylight so the photo sits in the cream page. */}
-                <div className="absolute inset-0 bg-linear-to-tr from-[#f5e9d4]/35 via-transparent to-[#ffffff]/20" />
+                {/* A cool wash so the photo sits in the graphite page. */}
+                <div className="absolute inset-0 bg-linear-to-tr from-paper/40 via-transparent to-transparent" />
               </motion.div>
             </motion.div>
           </motion.div>
 
-          <dl className="animate-fade-up-delay-4 absolute right-[4%] -bottom-4 left-[18%] grid grid-cols-3 divide-x divide-ink/10 rounded-3xl bg-surface/90 px-2 py-5 shadow-[0_24px_50px_-24px_rgba(29,51,38,0.4)] backdrop-blur-xl sm:-bottom-2">
+          <dl className="animate-fade-up-delay-4 absolute right-[4%] -bottom-4 left-[18%] grid grid-cols-3 divide-x divide-ink/10 rounded-3xl bg-surface/90 px-2 py-5 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:-bottom-2">
             {STATS.map(({ value, label, icon: Icon }) => (
               <div key={label} className="flex flex-col items-center px-2 text-center">
                 <Icon className="size-5 text-ink/70" aria-hidden />

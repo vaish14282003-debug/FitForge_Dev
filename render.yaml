@@ -35,6 +35,10 @@ services:
         sync: false # optional: from the same page
       - key: TOKEN_ENCRYPTION_KEY
         generateValue: true # encrypts stored Strava tokens; changing it disconnects everyone from Strava
+      - key: ANTHROPIC_API_KEY
+        sync: false # optional: turns on the AI coach (plan explainer, progress insights, assistant)
+      - key: AI_RATE_LIMIT
+        value: 30 # new AI answers per person per hour
       - key: STORAGE_DRIVER
         sync: false # "local" to start (uploads reset on each deploy); "s3" once the AWS_* values are set
       - key: AWS_REGION

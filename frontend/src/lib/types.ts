@@ -400,3 +400,36 @@ export type TrainerPerformance = {
   clientWorkouts: number;
   clientVisitsPerWeek: number | null;
 };
+
+// ---- AI coach ----
+
+/** A saved AI answer and when it was written. */
+export type Saved<T> = { data: T; generatedAt: string };
+
+export type TitledPoint = { title: string; detail: string };
+
+export type PlanExplanation = {
+  summary: string;
+  goalFit: string;
+  weeklyStructure: { day: string; focus: string; why: string }[];
+  principles: TitledPoint[];
+  progression: string;
+  alternatives: { exercise: string; swapFor: string; reason: string }[];
+  tips: string[];
+};
+
+export type ProgressInsights = {
+  headline: string;
+  summary: string;
+  consistency: { rating: "great" | "steady" | "patchy" | "getting_started"; note: string };
+  wins: TitledPoint[];
+  watchouts: TitledPoint[];
+  muscleBalance: { group: string; status: "low" | "balanced" | "high"; note: string }[];
+  nextSteps: TitledPoint[];
+};
+
+export type AiMessage = { role: "user" | "assistant"; content: string; at: string };
+
+export type AiConversation = { id: string; title: string; messages: AiMessage[]; createdAt: string; updatedAt: string };
+
+export type AiConversationSummary = { id: string; title: string; messageCount: number; preview: string; updatedAt: string };

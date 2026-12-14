@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useDeleteMetric, useMetrics, useStrength, useTrainingProgress } from "@/hooks/use-progress";
 import type { BodyMetric, Measurements } from "@/lib/types";
+import { ProgressInsights } from "@/components/ai/progress-insights";
 import { FillBar } from "@/components/motion/count-up";
 import { SlidePill } from "@/components/motion/slide-pill";
 import { cn } from "@/lib/utils";
@@ -183,6 +184,8 @@ export function ProgressView({ memberId }: { memberId?: string }) {
           hint={bestLift?.bestWeight ? bestLift.name : "Log a workout to see it"}
         />
       </div>
+
+      <ProgressInsights memberId={memberId} />
 
       {goalPct != null && (
         <div className="rounded-3xl border border-ink/10 bg-ink/[0.03] p-5">

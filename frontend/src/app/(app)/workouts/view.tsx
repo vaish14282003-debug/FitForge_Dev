@@ -8,6 +8,7 @@ import { EmptyState, PageHeader } from "@/components/stat-card";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { startHref } from "@/components/workouts/todays-workout";
+import { PlanExplainer } from "@/components/ai/plan-explainer";
 import { PlanDayView } from "@/components/workouts/plan-day-view";
 import { ResourceList } from "@/components/extras/resource-list";
 import { useResources } from "@/hooks/use-extras";
@@ -75,6 +76,7 @@ export default function MyWorkouts() {
               {plan.description ? <p className="mt-2 max-w-2xl text-muted-foreground">{plan.description}</p> : null}
             </Card>
           </Tilt>
+          <PlanExplainer key={`ai-${plan.id}`} planId={plan.id} />
           <PlanDayView
             key={plan.id}
             days={plan.days}

@@ -1,0 +1,196 @@
+const env = require('../src/config/env');
+const ai = require('../src/ai/client');
+const Exercise = require('../src/models/Exercise');
+const AiConversation = require('../src/models/AiConversation');
+const { loadExerciseLibrary } = require('../src/data/loadExercises');
+const { startDb, clearDb, stopDb, registerOwner, registerMember, createAndLogin } = require('./helpers');
+
+// Claude is never called in tests: generateJson and streamChat are replaced, and each test checks
+// what FitForge would have sent and what it does with the answer.
+beforeAll(startDb);
+afterEach(async () => {
+  jest.restoreAllMocks();
+  await clearDb();
+});
+afterAll(stopDb);
+
+let owner, trainer, client, stranger, plan, bench, row;
+
+beforeEach(async () => {
+  jest.replaceProperty(env, 'ai', { enabled: true, model: 'claude-opus-5-5', rateLimit: 30 });
+  await loadExerciseLibrary();
+  [bench, row] = await Promise.all([
+    Exercise.findOne({ name: 'Barbell Bench Press' }),
+    Exercise.findOne({ name: 'Barbell Row' }),
+  ]);
+  owner = await registerOwner();
+  trainer = await createAndLogin(owner.agent, 'TRAINER', 'trainer@example.com');
+  client = await registerMember(owner.gym.joinCode, { email: 'client@example.com', name: 'Mia Member' });
+  stranger = await registerMember(owner.gym.joinCode, { email: 'stranger@example.com' });
+  await owner.agent.patch(`/api/users/${client.user.id}/trainer`).send({ trainerId: trainer.user.id });
+  plan = (
+    await trainer.agent.post('/api/plans').send({
+      name: 'Two Day',
+      days: [
+        { name: 'Push', exercises: [{ exercise: bench.id, sets: 3, reps: '8', weight: 40 }] },
+        { name: 'Pull', exercises: [{ exercise: row.id, sets: 3, reps: '10' }] },
+      ],
+    })
+  ).body.plan;
+  await trainer.agent.put(`/api/plans/${plan.id}/assignees`).send({ memberIds: [client.user.id] });
+});
+
+const logBench = (weight) =>
+  client.agent.post('/api/sessions').send({
+    planId: plan.id,
+    dayIndex: 0,
+    startedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+    entries: [{ exercise: bench.id, sets: [{ reps: 8, weight, done: true }, { reps: 8, weight, done: true }] }],
+  });
+
+const EXPLANATION = { summary: 'A two-day split.', goalFit: 'No goal set.', weeklyStructure: [], principles: [], progression: 'Add weight.', alternatives: [], tips: [] };
+const INSIGHTS = { headline: 'Bench is climbing.', summary: '…', consistency: { rating: 'steady', note: '…' }, wins: [], watchouts: [], muscleBalance: [], nextSteps: [] };
+
+/** Reads a server-sent-events body into its events. */
+const eventsOf = (res) =>
+  res.text
+    .split('\n\n')
+    .filter((chunk) => chunk.startsWith('data: '))
+    .map((chunk) => JSON.parse(chunk.slice(6)));
+
+describe('status', () => {
+  it('says whether AI features are on', async () => {
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true });
+    jest.replaceProperty(env, 'ai', { ...env.ai, enabled: false });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: false });
+  });
+
+  it('refuses AI work when switched off, without calling Claude', async () => {
+    jest.replaceProperty(env, 'ai', { ...env.ai, enabled: false });
+    const res = await client.agent.post(`/api/ai/plans/${plan.id}/explanation`);
+    expect(res.status).toBe(503);
+  });
+});
+
+describe('plan explainer', () => {
+  it('explains a plan from its exercises and the reader goal, then serves the saved answer', async () => {
+    await client.agent.patch('/api/users/me').send({ fitnessGoal: 'GET_STRONGER' });
+    const generate = jest.spyOn(ai, 'generateJson').mockResolvedValue(EXPLANATION);
+
+    expect((await client.agent.get(`/api/ai/plans/${plan.id}/explanation`)).body.explanation).toBeNull();
+    const res = await client.agent.post(`/api/ai/plans/${plan.id}/explanation`);
+    expect(res.status).toBe(200);
+    expect(res.body.explanation.data).toEqual(EXPLANATION);
+
+    const { prompt } = generate.mock.calls[0][0];
+    expect(prompt).toContain('Barbell Bench Press');
+    expect(prompt).toContain('3 x 8 @ 40 kg');
+    expect(prompt).toContain('Goal: get stronger');
+    expect(prompt).not.toContain('client@example.com');
+
+    expect((await client.agent.get(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data).toEqual(EXPLANATION);
+  });
+
+  it('forgets the explanation when the plan changes', async () => {
+    jest.spyOn(ai, 'generateJson').mockResolvedValue(EXPLANATION);
+    await client.agent.post(`/api/ai/plans/${plan.id}/explanation`);
+    await trainer.agent.put(`/api/plans/${plan.id}`).send({
+      name: 'Two Day v2',
+      days: [{ name: 'Push', exercises: [{ exercise: bench.id, sets: 5, reps: '5' }] }],
+    });
+    expect((await client.agent.get(`/api/ai/plans/${plan.id}/explanation`)).body.explanation).toBeNull();
+  });
+
+  it("keeps other members' plans private", async () => {
+    const generate = jest.spyOn(ai, 'generateJson');
+    expect((await stranger.agent.post(`/api/ai/plans/${plan.id}/explanation`)).status).toBe(404);
+    expect(generate).not.toHaveBeenCalled();
+  });
+});
+
+describe('progress intelligence', () => {
+  it('needs some workouts first', async () => {
+    const generate = jest.spyOn(ai, 'generateJson');
+    expect((await client.agent.post('/api/ai/progress')).status).toBe(400);
+    expect(generate).not.toHaveBeenCalled();
+  });
+
+  it('reads the training history and saves the insights', async () => {
+    await logBench(40);
+    await logBench(50);
+    const generate = jest.spyOn(ai, 'generateJson').mockResolvedValue(INSIGHTS);
+
+    const res = await client.agent.post('/api/ai/progress');
+    expect(res.status).toBe(200);
+    expect(res.body.insights.data).toEqual(INSIGHTS);
+    const { prompt } = generate.mock.calls[0][0];
+    expect(prompt).toContain('Workouts logged: 2.');
+    expect(prompt).toContain('CHEST: 4 sets');
+    expect(prompt).toMatch(/Barbell Bench Press: trained in 2 workouts/);
+
+    expect((await client.agent.get('/api/ai/progress')).body.insights.data).toEqual(INSIGHTS);
+  });
+
+  it("lets a trainer read their client's insights, but not other members'", async () => {
+    await logBench(40);
+    jest.spyOn(ai, 'generateJson').mockResolvedValue(INSIGHTS);
+    expect((await trainer.agent.post('/api/ai/progress').send({ member: client.user.id })).status).toBe(200);
+    expect((await trainer.agent.get(`/api/ai/progress?member=${client.user.id}`)).body.insights.data).toEqual(INSIGHTS);
+    expect((await trainer.agent.post('/api/ai/progress').send({ member: stranger.user.id })).status).toBe(404);
+    expect((await trainer.agent.post('/api/ai/progress')).status).toBe(400);
+  });
+});
+
+describe('fitness assistant', () => {
+  it('streams an answer grounded in the member data and saves the conversation', async () => {
+    await logBench(50);
+    const chat = jest.spyOn(ai, 'streamChat').mockImplementation(async ({ onText }) => {
+      onText('Keep ');
+      onText('benching.');
+      return 'Keep benching.';
+    });
+
+    const res = await client.agent.post('/api/ai/chat').send({ message: 'How is my bench going?' });
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/text\/event-stream/);
+    const events = eventsOf(res);
+    expect(events.map((e) => e.type)).toEqual(['start', 'text', 'text', 'done']);
+    const { conversationId } = events[0];
+
+    const { system, messages } = chat.mock.calls[0][0];
+    expect(messages).toEqual([{ role: 'user', content: 'How is my bench going?' }]);
+    expect(system[1].text).toContain('Barbell Bench Press');
+    expect(system[1].text).toContain('CHEST:');
+    expect(system[1].text).not.toContain('client@example.com');
+
+    // The next turn carries the history.
+    await client.agent.post('/api/ai/chat').send({ message: 'And next week?', conversationId });
+    expect(chat.mock.calls[1][0].messages.map((m) => m.role)).toEqual(['user', 'assistant', 'user']);
+
+    const list = (await client.agent.get('/api/ai/conversations')).body.conversations;
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ title: 'How is my bench going?', messageCount: 4 });
+  });
+
+  it('reports a failed answer in the stream and keeps the question', async () => {
+    const ApiError = require('../src/utils/ApiError');
+    jest.spyOn(ai, 'streamChat').mockRejectedValue(new ApiError(429, 'The AI coach is busy right now.'));
+    const res = await client.agent.post('/api/ai/chat').send({ message: 'Hi' });
+    expect(eventsOf(res).at(-1)).toEqual({ type: 'error', message: 'The AI coach is busy right now.' });
+    const saved = await AiConversation.findOne();
+    expect(saved.messages.map((m) => m.role)).toEqual(['user']);
+  });
+
+  it('keeps conversations private, lets owners delete them, and is for members only', async () => {
+    jest.spyOn(ai, 'streamChat').mockResolvedValue('Hello!');
+    const { conversationId } = eventsOf(await client.agent.post('/api/ai/chat').send({ message: 'Hi' }))[0];
+
+    expect((await stranger.agent.get(`/api/ai/conversations/${conversationId}`)).status).toBe(404);
+    expect((await stranger.agent.post('/api/ai/chat').send({ message: 'Hi', conversationId })).status).toBe(404);
+    expect((await trainer.agent.post('/api/ai/chat').send({ message: 'Hi' })).status).toBe(403);
+    expect((await client.agent.post('/api/ai/chat').send({ message: '' })).status).toBe(400);
+
+    expect((await client.agent.delete(`/api/ai/conversations/${conversationId}`)).status).toBe(204);
+    expect((await client.agent.get('/api/ai/conversations')).body.conversations).toEqual([]);
+  });
+});

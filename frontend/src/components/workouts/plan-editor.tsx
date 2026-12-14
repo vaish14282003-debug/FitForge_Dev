@@ -141,7 +141,7 @@ function ExerciseRow({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-      whileDrag={{ scale: 1.02, boxShadow: "0 25px 50px -20px rgba(45,74,55,0.3)" }}
+      whileDrag={{ scale: 1.02, boxShadow: "0 25px 50px -20px rgba(0,0,0,0.6)" }}
       className="relative mb-3 rounded-2xl border border-ink/10 bg-surface p-4"
     >
       <div className="flex items-start gap-3">

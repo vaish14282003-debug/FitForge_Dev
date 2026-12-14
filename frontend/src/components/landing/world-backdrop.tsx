@@ -22,7 +22,7 @@ export function WorldBackdrop() {
         />
       ))}
       {/* Fine grain so the gradients don't band. */}
-      <div className="absolute inset-0 opacity-[0.03] mix-blend-multiply [background-image:radial-gradient(#1d3326_1px,transparent_1px)] [background-size:3px_3px]" />
+      <div className="absolute inset-0 opacity-[0.04] mix-blend-overlay [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:3px_3px]" />
     </div>
   );
 }

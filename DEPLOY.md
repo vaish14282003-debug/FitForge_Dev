@@ -119,7 +119,30 @@ New Strava apps start in **single-player mode**: only your own Strava account ca
 Strava's API settings you can raise that to 10 athletes; beyond that, Strava reviews the app
 (they ask for screenshots of the "Connect with Strava" button and of Strava data in the app).
 
-## 9. First login
+## 9. AI coach (optional)
+
+Three AI features, powered by Claude (model `claude-opus-5-5`):
+
+- **Plan explainer** (Workouts and plan pages): what each day is for, the reasoning behind the sets
+  and reps, how to progress, and exercise swaps.
+- **Progress intelligence** (Progress page, and a trainer's client page): consistency, strength
+  trends, personal records, muscle balance and next steps from the last 12 weeks.
+- **AI assistant** (members, **AI Coach** in the menu): a chat that answers with the member's own
+  training data and the gym's exercise library. Conversations are saved and private to the member.
+
+1. Create an API key at **https://platform.claude.com → API keys** (the account needs credits).
+2. Set `ANTHROPIC_API_KEY` on Render, then redeploy. The features appear for everyone; without a
+   key they stay hidden.
+3. Each person may ask for `AI_RATE_LIMIT` new answers per hour (default 30). Saved explanations
+   and insights are reused until the plan changes or someone asks for a fresh analysis, so
+   reopening a page costs nothing.
+
+What is sent to Anthropic: the plan, the member's workouts, personal records, body weight entries,
+goal, age and height, and the gym's exercise names. Never email addresses, phone numbers or other
+members' data. If Claude declines a request on safety grounds, the API retries it on the fallback
+model Anthropic recommends (server-side fallback).
+
+## 10. First login
 
 Production starts empty. Open the website, choose **Get started → I own a gym**, and create the real
 owner account. Add trainers and staff from **Team**. Members join with the gym code, or the owner
@@ -161,6 +184,8 @@ here.
 | `MAIL_FROM` | for email | Sender on a domain verified with the email provider. |
 | `SENTRY_DSN` | | Error tracking. |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | for Strava | From strava.com/settings/api. |
+| `ANTHROPIC_API_KEY` | for AI | Turns on the AI coach. |
+| `AI_RATE_LIMIT` | | New AI answers per person per hour (default 30). |
 | `TOKEN_ENCRYPTION_KEY` | with Strava | 32 random bytes (hex or base64). Encrypts stored Strava tokens. |
 | `STORAGE_DRIVER` | | `local` (default) or `s3`, plus `AWS_*`. |
 | `TRUST_PROXY` | | Proxies in front: `1` locally, `2` for Vercel → Render. |

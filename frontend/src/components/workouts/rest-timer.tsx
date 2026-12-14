@@ -43,7 +43,7 @@ export function RestTimer({ endsAt, total, onAdd, onSkip }: RestTimerProps) {
         >
           <span className="relative grid size-11 place-items-center">
             <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden>
-              <circle cx="22" cy="22" r="19" fill="none" stroke="rgb(29 51 38 / 0.1)" strokeWidth="3" />
+              <circle cx="22" cy="22" r="19" fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth="3" />
               <circle
                 cx="22"
                 cy="22"

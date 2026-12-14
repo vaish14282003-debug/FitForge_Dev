@@ -35,6 +35,14 @@ const schema = Joi.object({
     .allow('')
     .custom((value, helpers) => (value === '' || keyBytes(value) ? value : helpers.error('any.invalid')))
     .messages({ 'any.invalid': 'TOKEN_ENCRYPTION_KEY must be 32 random bytes, as 64 hex characters or base64' }),
+  // AI features (plan explainer, progress insights, fitness assistant), powered by Claude. Off
+  // without a key. AI_ENABLED=true turns them on without a key for local development signed in
+  // with `ant auth login`.
+  ANTHROPIC_API_KEY: Joi.string().allow(''),
+  AI_ENABLED: Joi.boolean(),
+  AI_MODEL: Joi.string().default('claude-opus-5-5'),
+  // AI requests each person may make per hour (they cost money per call).
+  AI_RATE_LIMIT: Joi.number().integer().min(1).default(30),
   // Login/sign-up/reset attempts allowed per IP per 15 minutes. Raise only for automated test runs.
   AUTH_RATE_LIMIT: Joi.number().integer().min(1).default(20),
   // Proxies in front of the API that add X-Forwarded-For. 1 locally (the website); 2 for
@@ -95,6 +103,11 @@ const config = {
   },
   // Normalised to hex for utils/secretBox.
   tokenEncryptionKey: value.TOKEN_ENCRYPTION_KEY ? keyBytes(value.TOKEN_ENCRYPTION_KEY).toString('hex') : '',
+  ai: {
+    enabled: value.AI_ENABLED ?? Boolean(value.ANTHROPIC_API_KEY),
+    model: value.AI_MODEL,
+    rateLimit: value.AI_RATE_LIMIT,
+  },
   authRateLimit: value.AUTH_RATE_LIMIT,
   trustProxy: value.TRUST_PROXY,
   storage: {

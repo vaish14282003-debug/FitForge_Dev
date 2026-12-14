@@ -116,7 +116,7 @@ function Equipment({ kind, geo, mat }: { kind: Kind; geo: ReturnType<typeof useE
   }
 }
 
-/** Ribbons of silk: long strips that wave and twist in a shader, softly tinted over the light page. */
+/** Ribbons of light: long strips that wave and twist in a shader, glowing additively. */
 const silkVertex = /* glsl */ `
   uniform float uTime;
   uniform float uSeed;
@@ -170,7 +170,7 @@ function Silk({ seed, y, z, opacity, width }: { seed: number; y: number; z: numb
         uniforms={uniforms}
         transparent
         depthWrite={false}
-        blending={THREE.NormalBlending}
+        blending={THREE.AdditiveBlending}
         side={THREE.DoubleSide}
       />
     </mesh>
@@ -298,12 +298,12 @@ export default function ForgeScene({ compact, followPointer, running }: { compac
       aria-hidden
     >
       <StudioEnvironment />
-      <ambientLight intensity={0.6} />
+      <ambientLight intensity={0.3} />
       <directionalLight position={[5, 6, 6]} intensity={2.2} />
-      <pointLight position={[-6, -2, 3]} intensity={18} color="#f3dcb8" distance={20} />
+      <pointLight position={[-6, -2, 3]} intensity={22} color="#c8e88a" distance={20} />
       <ClearOfText compact={compact}>
-        <Silk seed={0} y={-0.9} z={-3.5} opacity={0.2} width={1.4} />
-        <Silk seed={2.4} y={0.6} z={-5.5} opacity={0.14} width={2.2} />
+        <Silk seed={0} y={-0.9} z={-3.5} opacity={0.32} width={1.4} />
+        <Silk seed={2.4} y={0.6} z={-5.5} opacity={0.2} width={2.2} />
         <Floaters compact={compact} />
       </ClearOfText>
       <CameraRig followPointer={followPointer} />
