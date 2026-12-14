@@ -123,7 +123,7 @@ export default function ReportsPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ink/5">
+              <tbody className="rows-in divide-y divide-ink/5">
                 {perf.data!.trainers.map((t) => {
                   const noShowRate = t.sessions.completed + t.sessions.noShow ? t.sessions.noShow / (t.sessions.completed + t.sessions.noShow) : 0;
                   return (

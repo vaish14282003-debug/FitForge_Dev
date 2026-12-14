@@ -201,7 +201,7 @@ export default function TeamPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink/5">
+            <tbody className="rows-in divide-y divide-ink/5">
               {users.data?.map((user) => (
                 <tr key={user.id} className={cn("transition-colors hover:bg-ink/[0.03]", !user.isActive && "opacity-60")}>
                   <td className="px-6 py-4">

@@ -864,3 +864,111 @@ main h2.font-display.text-3xl::after {
     display: none;
   }
 }
+
+/* ---- Tables, history timeline, charts ---- */
+
+/* Table rows slide in one after another; the hovered row gets a lime edge. */
+.rows-in > tr {
+  animation: row-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.rows-in > tr:hover {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.rows-in > tr:nth-child(1) { animation-delay: 0.05s; }
+.rows-in > tr:nth-child(2) { animation-delay: 0.1s; }
+.rows-in > tr:nth-child(3) { animation-delay: 0.15s; }
+.rows-in > tr:nth-child(4) { animation-delay: 0.2s; }
+.rows-in > tr:nth-child(5) { animation-delay: 0.25s; }
+.rows-in > tr:nth-child(6) { animation-delay: 0.3s; }
+.rows-in > tr:nth-child(n + 7) { animation-delay: 0.35s; }
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* History: a timeline rail down the left that fills with lime as you scroll through it. */
+.timeline {
+  position: relative;
+  padding-left: 22px;
+}
+.timeline::before,
+.timeline::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 9999px;
+}
+.timeline::before {
+  background: rgba(255, 255, 255, 0.08);
+}
+.timeline::after {
+  background: linear-gradient(var(--primary), rgba(200, 241, 53, 0.15));
+  transform-origin: top;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline::after {
+      animation: timeline-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 60%;
+    }
+  }
+}
+@keyframes timeline-fill {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.timeline > li {
+  position: relative;
+}
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 9999px;
+  background: var(--background);
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 10px rgba(200, 241, 53, 0.5);
+  z-index: 1;
+  transition: transform 0.2s ease;
+}
+.timeline > li:hover::before {
+  transform: scale(1.4);
+  background: var(--primary);
+}
+
+/* Charts: lime lines and areas glow softly; bars brighten under the pointer. */
+.recharts-line-curve,
+.recharts-area-curve {
+  filter: drop-shadow(0 0 6px rgba(200, 241, 53, 0.45));
+}
+.recharts-bar-rectangle path {
+  transition: filter 0.2s ease;
+}
+.recharts-bar-rectangle:hover path {
+  filter: brightness(1.2) drop-shadow(0 0 8px rgba(200, 241, 53, 0.5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rows-in > tr {
+    animation: none;
+  }
+}

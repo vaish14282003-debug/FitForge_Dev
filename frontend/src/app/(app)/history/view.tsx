@@ -58,7 +58,7 @@ export default function WorkoutHistory() {
           {groups.map((group) => (
             <section key={group.month}>
               <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{group.month}</h2>
-              <ul className="space-y-3">
+              <ul className="timeline space-y-3">
                 {group.items.map((session, i) => {
                   const date = new Date(session.completedAt);
                   return (

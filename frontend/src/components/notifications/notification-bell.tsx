@@ -145,7 +145,7 @@ export function NotificationBell() {
                   <p className="text-sm text-muted-foreground">New plans, bookings, feedback and announcements show up here.</p>
                 </div>
               ) : (
-                <ul>
+                <ul className="cascade">
                   {list.data?.notifications.map((n) => {
                     const { icon: Icon, tone } = ICONS[n.type];
                     return (

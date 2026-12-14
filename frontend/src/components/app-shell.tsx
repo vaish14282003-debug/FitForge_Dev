@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { SlidePill } from "@/components/motion/slide-pill";
 import { CalendarDays, ChartLine, ClipboardList, CreditCard, Dumbbell, FolderOpen, History, LayoutDashboard, Library, LogOut, Salad, ScanLine, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -102,6 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="relative isolate flex flex-1 flex-col">
       <Backdrop />
 
+      <ScrollProgress />
       <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6 lg:px-10">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-ink/10 bg-paper/40 py-2 pr-2 pl-4 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:pl-5">
           <Logo href={ROLE_HOME[user.role]} className="shrink-0 text-xl" />
