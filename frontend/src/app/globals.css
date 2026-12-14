@@ -437,3 +437,138 @@ html.ff-snap {
     animation: none;
   }
 }
+
+/* ---- Landing hero extras (components/landing-hero.tsx) ---- */
+
+/* A band of light that sweeps across the lime headline word and the main button now and then. */
+.hero-shine {
+  background: linear-gradient(100deg, var(--primary) 40%, #f6ffd9 50%, var(--primary) 60%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-shine 5s ease-in-out 1.6s infinite;
+}
+@keyframes hero-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: -100% 0;
+  }
+}
+.hero-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: hero-glow 2.8s ease-in-out infinite;
+}
+.hero-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%) 0 0 / 250% 100%;
+  animation: hero-shine 4s ease-in-out 2s infinite;
+}
+@keyframes hero-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 30px -10px var(--primary);
+  }
+  50% {
+    box-shadow: 0 0 55px -6px var(--primary);
+  }
+}
+
+/* A dashed orbit around the photo, with a spark travelling along it. */
+.hero-orbit {
+  animation: hero-spin 28s linear infinite;
+}
+.hero-orbit--reverse {
+  animation-duration: 40s;
+  animation-direction: reverse;
+}
+@keyframes hero-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Sparks drifting up out of the glow. */
+.hero-spark {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--primary);
+  box-shadow: 0 0 10px 2px rgba(200, 241, 53, 0.7);
+  opacity: 0;
+  animation: hero-spark 6s ease-out infinite;
+}
+@keyframes hero-spark {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-180px) scale(1);
+  }
+}
+
+/* The heart icon beats. */
+.hero-beat {
+  animation: hero-beat 1s ease-in-out infinite;
+}
+@keyframes hero-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.25);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.15);
+  }
+}
+
+/* "Scroll" cue: a dot running down a capsule. */
+.hero-scroll-dot {
+  animation: hero-scroll 1.8s ease-in-out infinite;
+}
+@keyframes hero-scroll {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-shine,
+  .hero-cta,
+  .hero-cta::after,
+  .hero-orbit,
+  .hero-spark,
+  .hero-beat,
+  .hero-scroll-dot {
+    animation: none;
+  }
+  .hero-shine {
+    background: none;
+    color: var(--primary);
+  }
+}

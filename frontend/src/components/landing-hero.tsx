@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useMotionTemplate, useScroll, useSpring, useTransform } from "framer-motion";
 import { Logo } from "@/components/logo";
+import { cn } from "@/lib/utils";
+import { CountUp } from "@/components/motion/count-up";
 import { useMotionPrefs } from "@/components/motion/use-motion-prefs";
 import { ArrowRight, ArrowUpRight, Brain, ChartLine, Dumbbell, Flame, HeartPulse, Salad, Sparkles, X, Zap } from "lucide-react";
 
@@ -20,6 +22,8 @@ const NAV_LINKS = [
 ];
 
 // What FitForge does, in four words each.
+const HEADLINE = ["Train.", "Track.", "Transform."];
+
 const FEATURES = [
   { title: "Guided", body: "Workouts", icon: Dumbbell },
   { title: "Nutrition", body: "Tracking", icon: Salad },
@@ -29,9 +33,19 @@ const FEATURES = [
 
 // A glimpse of the member app over the photo. Illustrative numbers, labelled as an example.
 const PREVIEW = [
-  { label: "Calories burned", value: "2,450", note: "+8% from last week", icon: Flame },
-  { label: "Workouts", value: "28", note: "Completed this month", icon: Zap },
-  { label: "Active streak", value: "14", note: "Days in a row", icon: Sparkles },
+  { label: "Calories burned", value: 2450, note: "+8% from last week", icon: Flame },
+  { label: "Workouts", value: 28, note: "Completed this month", icon: Zap },
+  { label: "Active streak", value: 14, note: "Days in a row", icon: Sparkles },
+];
+
+// Sparks rising from the glow: position, size and timing for each.
+const SPARKS = [
+  { left: "8%", bottom: "10%", width: 4, height: 4, animationDelay: "0s" },
+  { left: "22%", bottom: "30%", width: 3, height: 3, animationDelay: "1.8s" },
+  { left: "41%", bottom: "5%", width: 5, height: 5, animationDelay: "3.1s" },
+  { left: "63%", bottom: "22%", width: 3, height: 3, animationDelay: "0.9s" },
+  { left: "78%", bottom: "12%", width: 4, height: 4, animationDelay: "2.5s" },
+  { left: "92%", bottom: "35%", width: 3, height: 3, animationDelay: "4.2s" },
 ];
 
 // One heartbeat-like trace for the heart-rate card.
@@ -194,10 +208,20 @@ export function LandingHero() {
               Train smarter
             </p>
 
-            <h1 className="animate-fade-up-delay-1 font-display leading-[0.92] font-extrabold tracking-[-0.04em] uppercase">
-              <span className="block text-[clamp(3rem,12vw,5.2rem)] lg:text-[clamp(3rem,5.3vw,5.6rem)]">Train.</span>
-              <span className="block text-[clamp(3rem,12vw,5.2rem)] lg:text-[clamp(3rem,5.3vw,5.6rem)]">Track.</span>
-              <span className="block text-[clamp(3rem,12vw,5.2rem)] lg:text-[clamp(3rem,5.3vw,5.6rem)] text-primary [text-shadow:0_0_40px_rgba(200,241,53,0.35)]">Transform.</span>
+            {/* Each line rises out of its own mask, one after another; the lime word catches the light. */}
+            <h1 className="font-display leading-[0.92] font-extrabold tracking-[-0.04em] uppercase">
+              {HEADLINE.map((line, i) => (
+                <span key={line} className="block overflow-hidden pb-[0.06em] text-[clamp(3rem,12vw,5.2rem)] lg:text-[clamp(3rem,5.3vw,5.6rem)]">
+                  <motion.span
+                    className={i === HEADLINE.length - 1 ? "hero-shine block" : "block"}
+                    initial={camera.animate ? { y: "110%", rotate: 4 } : false}
+                    animate={{ y: "0%", rotate: 0 }}
+                    transition={{ delay: 0.25 + i * 0.14, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {line}
+                  </motion.span>
+                </span>
+              ))}
             </h1>
 
             <p className="animate-fade-up-delay-2 mt-7 max-w-md text-base leading-relaxed font-semibold text-ink/85 sm:text-lg lg:mt-8">
@@ -208,10 +232,10 @@ export function LandingHero() {
             <div className="animate-fade-up-delay-3 mt-8 flex flex-wrap items-center gap-3 sm:gap-4 lg:mt-10">
               <Link
                 href="/register"
-                className="group inline-flex items-center gap-3 rounded-full bg-primary py-2 pr-2 pl-6 text-sm font-extrabold tracking-wide text-primary-foreground uppercase shadow-[0_0_40px_-8px_var(--primary)] transition hover:bg-primary-soft"
+                className="hero-cta group inline-flex items-center gap-3 rounded-full bg-primary py-2 pr-2 pl-6 text-sm font-extrabold tracking-wide text-primary-foreground uppercase transition hover:scale-[1.03] hover:bg-primary-soft active:scale-[0.98]"
               >
                 Start your journey
-                <span className="grid size-9 place-items-center rounded-full bg-primary-foreground text-primary transition-transform group-hover:translate-x-0.5">
+                <span className="grid size-9 place-items-center rounded-full bg-primary-foreground text-primary transition-transform duration-300 group-hover:translate-x-1 group-hover:-rotate-45">
                   <ArrowRight className="size-4" aria-hidden />
                 </span>
               </Link>
@@ -223,15 +247,23 @@ export function LandingHero() {
               </Link>
             </div>
 
-            <ul className="animate-fade-up-delay-4 mt-12 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 lg:mt-14">
-              {FEATURES.map(({ title, body, icon: Icon }) => (
-                <li key={title} className="flex items-center gap-3">
-                  <Icon className="size-6 shrink-0 text-primary" aria-hidden />
+            <ul className="mt-12 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 lg:mt-14">
+              {FEATURES.map(({ title, body, icon: Icon }, i) => (
+                <motion.li
+                  key={title}
+                  className="group flex items-center gap-3"
+                  initial={camera.animate ? { opacity: 0, y: 18 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1 + i * 0.1, type: "spring", stiffness: 140, damping: 16 }}
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 ring-1 ring-primary/20 transition duration-300 group-hover:-translate-y-1 group-hover:rotate-[-8deg] group-hover:bg-primary/20 group-hover:shadow-[0_0_20px_-4px_var(--primary)]">
+                    <Icon className="size-5 text-primary" aria-hidden />
+                  </span>
                   <p className="text-sm leading-tight font-bold">
                     {title}
                     <span className="block font-semibold text-ink/60">{body}</span>
                   </p>
-                </li>
+                </motion.li>
               ))}
             </ul>
           </motion.div>
@@ -242,7 +274,21 @@ export function LandingHero() {
         <div className="w-full">
         <div className="animate-fade-in relative mx-auto h-[460px] w-full max-w-[640px] sm:h-[560px] lg:h-[640px]">
           <div aria-hidden className="absolute top-1/2 left-1/2 size-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-[90px]" />
-          <div aria-hidden className="absolute top-1/2 left-1/2 size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/25" />
+          <div aria-hidden className="absolute top-1/2 left-1/2 size-[62%] -translate-x-1/2 -translate-y-1/2">
+            <div className="hero-orbit relative size-full rounded-full border border-dashed border-primary/30">
+              <span className="absolute -top-1.5 left-1/2 size-3 rounded-full bg-primary shadow-[0_0_16px_4px_rgba(200,241,53,0.7)]" />
+            </div>
+          </div>
+          <div aria-hidden className="absolute top-1/2 left-1/2 size-[96%] -translate-x-1/2 -translate-y-1/2">
+            <div className="hero-orbit hero-orbit--reverse relative size-full rounded-full border border-ink/[0.06]">
+              <span className="absolute top-1/2 -right-1 size-2 rounded-full bg-primary/80 shadow-[0_0_12px_3px_rgba(200,241,53,0.6)]" />
+            </div>
+          </div>
+          <div aria-hidden className="pointer-events-none absolute inset-x-[10%] bottom-[10%] h-1/2">
+            {SPARKS.map((spark, i) => (
+              <span key={i} className="hero-spark" style={spark} />
+            ))}
+          </div>
           <motion.div
             className="absolute inset-y-[4%] right-[10%] left-[4%] overflow-hidden rounded-[36px] border border-ink/10 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)] sm:right-[16%]"
             style={camera.animate ? camera.pullBack : undefined}
@@ -292,7 +338,9 @@ export function LandingHero() {
                   {label}
                   <Icon className="size-3.5 text-primary" aria-hidden />
                 </p>
-                <p className="font-display mt-1 text-2xl text-primary sm:text-3xl">{value}</p>
+                <p className="font-display mt-1 text-2xl text-primary sm:text-3xl">
+                  <CountUp value={value} />
+                </p>
                 <p className="text-[11px] font-semibold text-ink/60 sm:text-xs">{note}</p>
               </motion.div>
             ))}
@@ -305,11 +353,11 @@ export function LandingHero() {
             transition={{ delay: 1.4, type: "spring", stiffness: 110, damping: 18 }}
           >
             <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-ink/60 uppercase">
-              <HeartPulse className="size-3.5 text-primary" aria-hidden />
+              <HeartPulse className={cn("size-3.5 text-primary", camera.animate && "hero-beat")} aria-hidden />
               Heart rate
             </p>
             <p className="font-display mt-1 text-3xl">
-              128 <span className="text-sm font-bold text-ink/60">BPM</span>
+              <LiveBpm animate={camera.animate} /> <span className="text-sm font-bold text-ink/60">BPM</span>
             </p>
             <svg viewBox="0 0 96 34" className="mt-1 h-9 w-full" aria-hidden>
               <motion.path
@@ -324,6 +372,23 @@ export function LandingHero() {
                 transition={{ delay: 1.7, duration: 1.4, ease: "easeInOut" }}
                 style={{ filter: "drop-shadow(0 0 6px rgba(200,241,53,0.7))" }}
               />
+              {/* A bright pulse running along the trace, like a live monitor. */}
+              {camera.animate && (
+                <motion.path
+                  d={PULSE}
+                  fill="none"
+                  stroke="#f6ffd9"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  pathLength={1}
+                  strokeDasharray="0.12 1"
+                  initial={{ strokeDashoffset: 0.12 }}
+                  animate={{ strokeDashoffset: -1 }}
+                  transition={{ delay: 3.1, duration: 1.6, repeat: Infinity, ease: "linear" }}
+                  style={{ filter: "drop-shadow(0 0 5px rgba(246,255,217,0.9))" }}
+                />
+              )}
             </svg>
             <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-ink/60">
               <span className="size-1.5 rounded-full bg-primary" aria-hidden />
@@ -335,6 +400,28 @@ export function LandingHero() {
         <p className="relative z-10 mx-auto mt-10 max-w-[640px] text-right text-[10px] font-semibold tracking-wide text-ink/40 uppercase">App preview · example numbers</p>
         </div>
       </div>
+
+      {/* Scroll cue: the worlds below are the rest of the story. */}
+      <a
+        href="#members"
+        className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-ink/50 uppercase transition hover:text-ink lg:flex"
+      >
+        <span className="flex h-9 w-5 justify-center rounded-full border-2 border-current pt-1.5">
+          <span className="hero-scroll-dot size-1.5 rounded-full bg-primary" />
+        </span>
+        Scroll
+      </a>
     </section>
   );
+}
+
+/** The preview's heart rate, ticking like a live reading. Fixed at 128 with "reduce motion". */
+function LiveBpm({ animate }: { animate: boolean }) {
+  const [bpm, setBpm] = useState(128);
+  useEffect(() => {
+    if (!animate) return;
+    const timer = setInterval(() => setBpm(126 + Math.round(Math.random() * 5)), 1400);
+    return () => clearInterval(timer);
+  }, [animate]);
+  return <span className="tabular-nums">{bpm}</span>;
 }
