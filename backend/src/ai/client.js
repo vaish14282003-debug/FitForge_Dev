@@ -4,8 +4,10 @@
 //
 // Engines (AI_ENGINE, see config/env.js):
 // - free (default): the built-in coach only. No AI model, no key, no cost.
-// - ollama: a free, open AI model running on your own machine (https://ollama.com). If it can't be
-//   reached, the built-in coach answers instead.
+// - ollama: a free, open AI model running on your own machine (https://ollama.com) answers the
+//   AI Coach chat; the plan and progress cards stay with the built-in coach, which is instant and
+//   exact (a small local model is slow and gets numbers wrong). If Ollama can't be reached, the
+//   built-in coach answers the chat too.
 // - claude: Claude through the Anthropic API (needs a paid ANTHROPIC_API_KEY). Optional.
 const Anthropic = require('@anthropic-ai/sdk');
 const env = require('../config/env');
@@ -54,6 +56,9 @@ function toApiError(error) {
 const declined = () =>
   new ApiError(422, "The AI coach can't help with that request. Try asking about your training instead.");
 
+/** Which engine writes the plan and progress cards: Claude when configured, else the built-in coach. */
+const cardEngine = () => (env.ai.engine === 'claude' ? 'claude' : 'free');
+
 const wait = (ms, signal) =>
   new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
@@ -85,15 +90,7 @@ async function streamText(text, { onText, signal }) {
  */
 async function generateJson({ system, prompt, schema, local, effort = 'medium' }) {
   assertEnabled();
-  if (env.ai.engine === 'free') return local();
-  if (env.ai.engine === 'ollama') {
-    try {
-      return await ollama.json({ system, prompt, schema });
-    } catch (error) {
-      logger.warn(`Local AI (Ollama) unavailable, using the built-in coach: ${error.message}`);
-      return local();
-    }
-  }
+  if (cardEngine() === 'free') return local();
   try {
     const message = await anthropic().beta.messages.create({
       ...FALLBACK,
@@ -159,4 +156,4 @@ async function streamChat({ system, messages, onText, signal, local, effort = 'l
   }
 }
 
-module.exports = { generateJson, streamChat, assertEnabled };
+module.exports = { generateJson, streamChat, assertEnabled, cardEngine };

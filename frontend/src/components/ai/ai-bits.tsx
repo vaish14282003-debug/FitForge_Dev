@@ -13,12 +13,12 @@ export function AiOrb({ className, thinking = false }: { className?: string; thi
 // Says who wrote an answer when it isn't a cloud AI model.
 const ENGINE_CHIP: Partial<Record<AiEngine, { label: string; title: string }>> = {
   free: { label: "Built-in · free", title: "Worked out by FitForge's built-in coach from your own data. Free, no AI service involved." },
-  ollama: { label: "Local AI · free", title: "Written by a free AI model running on this server (Ollama)." },
+  ollama: { label: "Local AI · free", title: "Written by a free AI model running on this server (Ollama). It can make mistakes." },
 };
 
 /** Small "AI" label for anything the coach wrote, so it's never mistaken for the trainer's words. */
-export function AiBadge({ className, children = "AI coach" }: { className?: string; children?: React.ReactNode }) {
-  const engine = useAiEngine();
+export function AiBadge({ className, children = "AI coach", chat = false }: { className?: string; children?: React.ReactNode; chat?: boolean }) {
+  const engine = useAiEngine(chat ? "chat" : "cards");
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-accent-text ring-1 ring-primary/25", className)}>

@@ -136,7 +136,7 @@ Three AI features, on by default and free:
 | Engine | Cost | Where it works | What it is |
 |---|---|---|---|
 | `free` (default) | free | everywhere, including Render | FitForge's built-in coach. Every number comes from the member's data; suggestions follow standard training rules. Answers are labelled "Built-in · free". The chat handles common fitness questions rather than anything at all. |
-| `ollama` | free | your own computer | A real open AI model via [Ollama](https://ollama.com): install it, run `ollama pull llama3.2`, set `AI_ENGINE=ollama`. Data stays on your machine. Falls back to the built-in coach when Ollama isn't running (so on Render, which can't run it, you'd get the built-in coach). |
+| `ollama` | free | your own computer | The **AI Coach chat** uses a real open AI model via [Ollama](https://ollama.com) (install it, run `ollama pull llama3.2`, set `AI_ENGINE=ollama`); the plan and progress cards stay with the built-in coach, which is instant and exact. Data stays on your machine. The chat falls back to the built-in coach when Ollama isn't running (so on Render, which can't run it, everything uses the built-in coach). |
 | `claude` | paid | everywhere | Claude via the Anthropic API. Chosen automatically if `ANTHROPIC_API_KEY` is set. Each person may ask for `AI_RATE_LIMIT` new answers per hour. |
 
 Nothing needs to be set on Render for the free coach. `AI_ENABLED=false` hides the features.

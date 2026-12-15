@@ -38,8 +38,9 @@ const schema = Joi.object({
   // AI features (plan explainer, progress insights, fitness assistant). Which engine answers:
   // - free (the default): FitForge's built-in coach, worked out from each person's data. No key,
   //   no cost, works everywhere including a live site.
-  // - ollama: a free, open AI model on your own machine (OLLAMA_MODEL, e.g. llama3.2). Falls back
-  //   to the built-in coach when it can't be reached.
+  // - ollama: a free, open AI model on your own machine (OLLAMA_MODEL, e.g. llama3.2) answers the
+  //   AI Coach chat; the plan and progress cards stay with the built-in coach. Falls back to the
+  //   built-in coach when Ollama can't be reached.
   // - claude: Claude through the Anthropic API. Optional and paid: needs ANTHROPIC_API_KEY (or an
   //   `ant auth login` profile). Chosen automatically when a key is set.
   // AI_ENABLED=false hides the AI features entirely.

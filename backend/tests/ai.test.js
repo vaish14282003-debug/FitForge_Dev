@@ -61,9 +61,9 @@ const eventsOf = (res) =>
 
 describe('status', () => {
   it('says whether AI features are on', async () => {
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'claude' });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'claude', chatEngine: 'claude' });
     jest.replaceProperty(env, 'ai', { ...env.ai, enabled: false });
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: false, engine: 'claude' });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: false, engine: 'claude', chatEngine: 'claude' });
   });
 
   it('refuses AI work when switched off, without calling Claude', async () => {
@@ -209,9 +209,9 @@ describe('free built-in coach', () => {
     });
 
   it('explains a plan from its real exercises, without calling any AI model', async () => {
-    const generate = jest.spyOn(require('../src/ai/ollama'), 'json');
+    const chat = jest.spyOn(require('../src/ai/ollama'), 'chat');
     await client.agent.patch('/api/users/me').send({ fitnessGoal: 'GET_STRONGER' });
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'free' });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'free', chatEngine: 'free' });
 
     const data = (await client.agent.post(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data;
     expect(data.summary).toMatch(/^Two Day is a 2-day Push\/Pull\/Legs plan with 2 exercises and about 6 working sets a week/);
@@ -222,7 +222,7 @@ describe('free built-in coach', () => {
     expect(data.goalFit).toMatch(/get stronger|getting stronger/);
     expect(data.alternatives.length).toBeGreaterThan(0);
     expect(data.alternatives[0]).toMatchObject({ exercise: 'Barbell Bench Press' });
-    expect(generate).not.toHaveBeenCalled();
+    expect(chat).not.toHaveBeenCalled();
 
     // Saved, and served again; a Claude answer never stands in for it (or the reverse).
     expect((await client.agent.get(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data).toEqual(data);
@@ -274,18 +274,26 @@ describe('local AI (Ollama)', () => {
     jest.replaceProperty(env, 'ai', { enabled: true, engine: 'ollama', ollamaUrl: 'http://localhost:11434', ollamaModel: 'llama3.2', model: 'x', rateLimit: 30 })
   );
 
-  it('uses the local model when it answers', async () => {
-    const json = jest.spyOn(require('../src/ai/ollama'), 'json').mockResolvedValue(EXPLANATION);
+  it('answers the chat with the local model, and keeps the cards with the built-in coach', async () => {
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'free', chatEngine: 'ollama' });
+    const chat = jest.spyOn(require('../src/ai/ollama'), 'chat').mockImplementation(async ({ onText }) => {
+      onText('Brace ');
+      onText('your core.');
+      return 'Brace your core.';
+    });
+    const events = eventsOf(await client.agent.post('/api/ai/chat').send({ message: 'Deadlift tip?' }));
+    expect(events.filter((e) => e.type === 'text').map((e) => e.text).join('')).toBe('Brace your core.');
+    expect(chat.mock.calls[0][0].system[1].text).toContain('Barbell Bench Press');
+
     const data = (await client.agent.post(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data;
-    expect(data).toEqual(EXPLANATION);
-    expect(json.mock.calls[0][0].prompt).toContain('Barbell Bench Press');
+    expect(data.summary).toMatch(/^Two Day is a 2-day/);
+    // The same saved card serves both engines that use the built-in coach.
+    jest.replaceProperty(env, 'ai', { ...env.ai, engine: 'free' });
+    expect((await client.agent.get(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data).toEqual(data);
   });
 
   it('falls back to the built-in coach when the local model is not running', async () => {
-    jest.spyOn(require('../src/ai/ollama'), 'json').mockRejectedValue(new Error('fetch failed'));
     jest.spyOn(require('../src/ai/ollama'), 'chat').mockRejectedValue(new Error('fetch failed'));
-    const data = (await client.agent.post(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data;
-    expect(data.summary).toMatch(/^Two Day is a 2-day/);
     const events = eventsOf(await client.agent.post('/api/ai/chat').send({ message: 'hi' }));
     expect(events.at(-1).type).toBe('done');
     expect(events.filter((e) => e.type === 'text').map((e) => e.text).join('')).toMatch(/built-in coach/);

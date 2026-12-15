@@ -23,11 +23,14 @@ const saved = (insight) => (insight ? { data: insight.data, generatedAt: insight
 // never shown as an AI model's, and the reverse). Older answers have no engine: Claude wrote them,
 // unless they were demo-mode samples.
 const sameEngine = () =>
-  env.ai.engine === 'claude' ? { engine: { $in: ['claude', null] }, demo: { $ne: true } } : { engine: env.ai.engine };
+  ai.cardEngine() === 'claude' ? { engine: { $in: ['claude', null] }, demo: { $ne: true } } : { engine: 'free' };
 
-/** Whether the AI features are on here, and which engine answers. The app hides them when off. */
+/**
+ * Whether the AI features are on here, and which engine answers the plan and progress cards
+ * (`engine`) and the AI Coach chat (`chatEngine`). The app hides the features when off.
+ */
 function status(_req, res) {
-  res.json({ enabled: env.ai.enabled, engine: env.ai.engine });
+  res.json({ enabled: env.ai.enabled, engine: ai.cardEngine(), chatEngine: env.ai.engine });
 }
 
 /** The gym's exercise library, for swaps and suggestions. */
@@ -65,7 +68,7 @@ async function explainPlan(req, res) {
   });
   const insight = await AiInsight.findOneAndUpdate(
     planKey(req, plan),
-    { gym: req.user.gym, version: plan.updatedAt.toISOString(), data, engine: env.ai.engine, demo: false },
+    { gym: req.user.gym, version: plan.updatedAt.toISOString(), data, engine: ai.cardEngine(), demo: false },
     { upsert: true, returnDocument: 'after' }
   );
   res.json({ explanation: saved(insight) });
@@ -101,7 +104,7 @@ async function analyseProgress(req, res) {
   });
   const insight = await AiInsight.findOneAndUpdate(
     { kind: 'progress', subject: member._id, viewer: null },
-    { gym: member.gym, version: '', data, engine: env.ai.engine, demo: false },
+    { gym: member.gym, version: '', data, engine: ai.cardEngine(), demo: false },
     { upsert: true, returnDocument: 'after' }
   );
   res.json({ insights: saved(insight) });

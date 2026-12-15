@@ -168,7 +168,7 @@ export default function AiCoach() {
 
       <section className="flex min-h-[calc(100svh-12rem)] flex-col" aria-label="Chat with the AI coach">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <AiBadge>AI fitness coach</AiBadge>
+          <AiBadge chat>AI fitness coach</AiBadge>
           <Button variant="ghost" size="sm" className="lg:hidden" onClick={() => setShowList((v) => !v)} aria-expanded={showList}>
             <MessagesSquare className="size-4" aria-hidden />
             Chats
