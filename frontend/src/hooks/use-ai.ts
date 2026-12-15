@@ -8,7 +8,7 @@ import type { AiConversation, AiConversationSummary, PlanExplanation, ProgressIn
 /** Whether the server has the AI coach switched on. Everything AI hides when it isn't. */
 const statusQuery = (enabled: boolean) => ({
   queryKey: ["ai", "status"],
-  queryFn: () => api<{ enabled: boolean; demo?: boolean }>("/ai/status"),
+  queryFn: () => api<{ enabled: boolean; engine?: AiEngine }>("/ai/status"),
   enabled,
   staleTime: 10 * 60_000,
 });
@@ -17,9 +17,14 @@ export function useAiStatus(enabled = true) {
   return useQuery({ ...statusQuery(enabled), select: (r) => r.enabled });
 }
 
-/** Demo mode (local only): the AI features show built-in sample answers instead of real AI. */
-export function useAiDemo() {
-  return useQuery({ ...statusQuery(true), select: (r) => r.demo === true }).data === true;
+/**
+ * Which engine answers: "free" (FitForge's built-in coach, from the person's own data), "ollama"
+ * (a free AI model running locally) or "claude" (optional, paid).
+ */
+export type AiEngine = "free" | "ollama" | "claude";
+
+export function useAiEngine(): AiEngine | undefined {
+  return useQuery({ ...statusQuery(true), select: (r) => r.engine }).data;
 }
 
 // ---- Plan explainer ----

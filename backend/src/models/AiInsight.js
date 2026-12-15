@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const { ObjectId } = mongoose.Schema.Types;
 
-// A saved AI answer, so opening the page again doesn't pay for the same answer twice.
+// A saved AI answer, so opening the page again doesn't regenerate (or pay for) the same answer.
 // kind "plan": a plan explanation, valid while the plan is unchanged (version = plan.updatedAt).
 // kind "progress": progress insights for one member, kept until they ask for a fresh one.
 const aiInsightSchema = new mongoose.Schema(
@@ -15,7 +15,9 @@ const aiInsightSchema = new mongoose.Schema(
     viewer: { type: ObjectId, default: null },
     version: { type: String, default: '' },
     data: { type: mongoose.Schema.Types.Mixed, required: true },
-    // Written by demo mode (a sample), not the real AI.
+    // Which engine wrote it: the built-in coach (free), a local model (ollama) or Claude.
+    engine: { type: String, enum: ['free', 'ollama', 'claude'], default: 'claude' },
+    // Older sample answers from the retired demo mode; never shown again.
     demo: { type: Boolean, default: false },
   },
   { timestamps: true }

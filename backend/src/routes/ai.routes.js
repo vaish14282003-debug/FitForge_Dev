@@ -11,15 +11,15 @@ const controller = require('../controllers/ai.controller');
 const router = Router();
 router.use(authenticate);
 
-// Every AI answer costs money, so each person gets a budget of new answers per hour. Reading saved
-// answers and conversations is free and not limited.
+// Paid AI answers cost money, so each person gets a budget of new answers per hour. The free
+// built-in coach is not limited, nor is reading saved answers and conversations.
 const aiLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: () => env.ai.rateLimit,
   keyGenerator: (req) => String(req.user._id),
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  skip: () => env.isTest,
+  skip: () => env.isTest || env.ai.engine === 'free',
   message: { message: "You've reached the hourly limit for the AI coach. Please try again later." },
 });
 

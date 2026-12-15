@@ -5,8 +5,9 @@ const AiConversation = require('../src/models/AiConversation');
 const { loadExerciseLibrary } = require('../src/data/loadExercises');
 const { startDb, clearDb, stopDb, registerOwner, registerMember, createAndLogin } = require('./helpers');
 
-// Claude is never called in tests: generateJson and streamChat are replaced, and each test checks
-// what FitForge would have sent and what it does with the answer.
+// No AI model is ever called in tests. For the Claude engine, generateJson and streamChat are
+// replaced, and each test checks what FitForge would have sent and what it does with the answer.
+// The free built-in coach runs for real.
 beforeAll(startDb);
 afterEach(async () => {
   jest.restoreAllMocks();
@@ -17,7 +18,7 @@ afterAll(stopDb);
 let owner, trainer, client, stranger, plan, bench, row;
 
 beforeEach(async () => {
-  jest.replaceProperty(env, 'ai', { enabled: true, model: 'claude-opus-5-5', rateLimit: 30 });
+  jest.replaceProperty(env, 'ai', { enabled: true, engine: 'claude', model: 'claude-opus-5-5', rateLimit: 30 });
   await loadExerciseLibrary();
   [bench, row] = await Promise.all([
     Exercise.findOne({ name: 'Barbell Bench Press' }),
@@ -60,9 +61,9 @@ const eventsOf = (res) =>
 
 describe('status', () => {
   it('says whether AI features are on', async () => {
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, demo: false });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'claude' });
     jest.replaceProperty(env, 'ai', { ...env.ai, enabled: false });
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: false, demo: false });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: false, engine: 'claude' });
   });
 
   it('refuses AI work when switched off, without calling Claude', async () => {
@@ -195,54 +196,135 @@ describe('fitness assistant', () => {
   });
 });
 
-describe('demo mode', () => {
-  beforeEach(() => jest.replaceProperty(env, 'ai', { enabled: true, demo: true, model: 'claude-opus-5-5', rateLimit: 30 }));
+describe('free built-in coach', () => {
+  beforeEach(() => jest.replaceProperty(env, 'ai', { enabled: true, engine: 'free', model: 'claude-opus-5-5', rateLimit: 30 }));
 
-  it('answers with labelled samples shaped like the real thing, without calling Claude', async () => {
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, demo: true });
+  const logSession = (dayIndex, entries, daysAgo) =>
+    client.agent.post('/api/sessions').send({
+      planId: plan.id,
+      dayIndex,
+      startedAt: new Date(Date.now() - daysAgo * 86_400_000 - 45 * 60 * 1000).toISOString(),
+      completedAt: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
+      entries,
+    });
 
-    const plan_ = (await client.agent.post(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data;
-    expect(plan_.summary).toMatch(/Demo mode/);
-    expect(plan_.weeklyStructure.map((d) => d.day)).toEqual(['Push', 'Pull']);
+  it('explains a plan from its real exercises, without calling any AI model', async () => {
+    const generate = jest.spyOn(require('../src/ai/ollama'), 'json');
+    await client.agent.patch('/api/users/me').send({ fitnessGoal: 'GET_STRONGER' });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'free' });
 
-    await logBench(40);
-    expect((await client.agent.post('/api/ai/progress')).body.insights.data.headline).toMatch(/Demo mode/);
+    const data = (await client.agent.post(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data;
+    expect(data.summary).toMatch(/^Two Day is a 2-day Push\/Pull\/Legs plan with 2 exercises and about 6 working sets a week/);
+    expect(data.weeklyStructure).toEqual([
+      expect.objectContaining({ day: 'Push', focus: 'Chest' }),
+      expect.objectContaining({ day: 'Pull', focus: 'Back' }),
+    ]);
+    expect(data.goalFit).toMatch(/get stronger|getting stronger/);
+    expect(data.alternatives.length).toBeGreaterThan(0);
+    expect(data.alternatives[0]).toMatchObject({ exercise: 'Barbell Bench Press' });
+    expect(generate).not.toHaveBeenCalled();
 
-    const events = eventsOf(await client.agent.post('/api/ai/chat').send({ message: 'Hi' }));
-    expect(events[0].type).toBe('start');
-    expect(events.at(-1).type).toBe('done');
-    expect(events.filter((e) => e.type === 'text').map((e) => e.text).join('')).toMatch(/Demo mode/);
-  });
-
-  it("never lets a demo sample stand in for a real answer", async () => {
-    await client.agent.post(`/api/ai/plans/${plan.id}/explanation`);
-    jest.replaceProperty(env, 'ai', { enabled: true, demo: false, model: 'claude-opus-5-5', rateLimit: 30 });
+    // Saved, and served again; a Claude answer never stands in for it (or the reverse).
+    expect((await client.agent.get(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data).toEqual(data);
+    jest.replaceProperty(env, 'ai', { ...env.ai, engine: 'claude' });
     expect((await client.agent.get(`/api/ai/plans/${plan.id}/explanation`)).body.explanation).toBeNull();
   });
 
-  it('is ignored on a live site', () => {
+  it('reads real progress: lift trends, records, balance and next steps', async () => {
+    const set = (weight, reps = 8) => ({ reps, weight, done: true });
+    await logSession(0, [{ exercise: bench.id, sets: [set(40), set(40)] }], 12);
+    await logSession(0, [{ exercise: bench.id, sets: [set(45), set(45)] }], 9);
+    await logSession(1, [{ exercise: row.id, sets: [set(30, 10)] }], 5);
+    await logSession(0, [{ exercise: bench.id, sets: [set(50), set(50)] }], 2);
+
+    const data = (await client.agent.post('/api/ai/progress')).body.insights.data;
+    expect(data.headline).toMatch(/Barbell Bench Press is up 12\.6 kg/);
+    expect(data.summary).toMatch(/4 workouts in the last 12 weeks/);
+    expect(data.consistency.rating).toBe('steady');
+    expect(data.wins[0]).toMatchObject({ title: 'Barbell Bench Press up 12.6 kg' });
+    expect(data.muscleBalance.map((g) => g.group)).toEqual(['Chest', 'Back']);
+    expect(data.nextSteps[0].detail).toMatch(/50 kg × 8/);
+    for (const key of ['wins', 'watchouts', 'muscleBalance', 'nextSteps']) expect(Array.isArray(data[key])).toBe(true);
+  });
+
+  it('chats from the member data: today, a lift, swaps, safety', async () => {
+    await logBench(50);
+    const ask = async (message) => {
+      const events = eventsOf(await client.agent.post('/api/ai/chat').send({ message }));
+      expect(events[0].type).toBe('start');
+      expect(events.at(-1).type).toBe('done');
+      return events.filter((e) => e.type === 'text').map((e) => e.text).join('');
+    };
+    // The last workout was the Push day, so Pull is next.
+    expect(await ask('What should I train today?')).toMatch(/\*\*Pull\*\*[\s\S]*Barbell Row\*\*: 3 × 10/);
+    expect(await ask('How is my bench going?')).toMatch(/Last time: \*\*50 kg × 8\*\*/);
+    const swaps = await ask('What can I do instead of bench press?');
+    expect(swaps).toMatch(/Swaps for \*\*Barbell Bench Press\*\*/);
+    expect(swaps).not.toMatch(/- \*\*Barbell Bench Press\*\*/);
+    expect(await ask('My shoulder hurts when I press')).toMatch(/stop the exercise/i);
+    expect(await ask('blorp')).toMatch(/You can ask me things like/);
+
+    const list = (await client.agent.get('/api/ai/conversations')).body.conversations;
+    expect(list).toHaveLength(5);
+  });
+});
+
+describe('local AI (Ollama)', () => {
+  beforeEach(() =>
+    jest.replaceProperty(env, 'ai', { enabled: true, engine: 'ollama', ollamaUrl: 'http://localhost:11434', ollamaModel: 'llama3.2', model: 'x', rateLimit: 30 })
+  );
+
+  it('uses the local model when it answers', async () => {
+    const json = jest.spyOn(require('../src/ai/ollama'), 'json').mockResolvedValue(EXPLANATION);
+    const data = (await client.agent.post(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data;
+    expect(data).toEqual(EXPLANATION);
+    expect(json.mock.calls[0][0].prompt).toContain('Barbell Bench Press');
+  });
+
+  it('falls back to the built-in coach when the local model is not running', async () => {
+    jest.spyOn(require('../src/ai/ollama'), 'json').mockRejectedValue(new Error('fetch failed'));
+    jest.spyOn(require('../src/ai/ollama'), 'chat').mockRejectedValue(new Error('fetch failed'));
+    const data = (await client.agent.post(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data;
+    expect(data.summary).toMatch(/^Two Day is a 2-day/);
+    const events = eventsOf(await client.agent.post('/api/ai/chat').send({ message: 'hi' }));
+    expect(events.at(-1).type).toBe('done');
+    expect(events.filter((e) => e.type === 'text').map((e) => e.text).join('')).toMatch(/built-in coach/);
+  });
+});
+
+describe('settings', () => {
+  const read = (extra) => {
     const { execFileSync } = require('child_process');
-    const read = (extra) =>
-      JSON.parse(
-        execFileSync(process.execPath, ['-e', "const c = require('./src/config/env'); console.log(JSON.stringify(c.ai))"], {
-          cwd: require('path').join(__dirname, '..'),
-          env: {
-            PATH: process.env.PATH,
-            MONGO_URI: 'mongodb://127.0.0.1:27017/x',
-            JWT_ACCESS_SECRET: 'Zq8xP2mVt7Lw4Rk9Bn3Hc6Fy1Gd5Js0Ue',
-            ANTHROPIC_API_KEY: '',
-            STRAVA_CLIENT_ID: '',
-            AI_DEMO: 'true',
-            ...extra,
-          },
-        }).toString()
-      );
-    expect(read({ NODE_ENV: 'development' })).toMatchObject({ demo: true, enabled: true });
-    // An empty setting means off (and must not stop the server from starting).
-    expect(read({ NODE_ENV: 'development', AI_DEMO: '', AI_ENABLED: '' })).toMatchObject({ demo: false, enabled: false });
+    return JSON.parse(
+      execFileSync(process.execPath, ['-e', "const c = require('./src/config/env'); console.log(JSON.stringify(c.ai))"], {
+        cwd: require('path').join(__dirname, '..'),
+        env: {
+          PATH: process.env.PATH,
+          MONGO_URI: 'mongodb://127.0.0.1:27017/x',
+          JWT_ACCESS_SECRET: 'Zq8xP2mVt7Lw4Rk9Bn3Hc6Fy1Gd5Js0Ue',
+          ANTHROPIC_API_KEY: '',
+          STRAVA_CLIENT_ID: '',
+          // Blank anything a local backend/.env could set.
+          AI_DEMO: '',
+          AI_ENGINE: '',
+          AI_ENABLED: '',
+          ...extra,
+        },
+      }).toString()
+    );
+  };
+
+  it('uses the free coach by default, everywhere, and Claude only with a key', () => {
+    expect(read({ NODE_ENV: 'development' })).toMatchObject({ engine: 'free', enabled: true });
     expect(read({ NODE_ENV: 'production', CLIENT_ORIGIN: 'https://fitforge.example', APP_URL: 'https://fitforge.example' })).toMatchObject({
-      demo: false,
-      enabled: false,
+      engine: 'free',
+      enabled: true,
     });
+    // Empty settings mean "not set" (and must not stop the server from starting).
+    expect(read({ AI_DEMO: '', AI_ENABLED: '', AI_ENGINE: '' })).toMatchObject({ engine: 'free', enabled: true });
+    expect(read({ AI_DEMO: 'true' })).toMatchObject({ engine: 'free' });
+    expect(read({ AI_ENABLED: 'false' })).toMatchObject({ enabled: false });
+    expect(read({ AI_ENGINE: 'ollama', OLLAMA_MODEL: 'qwen2.5' })).toMatchObject({ engine: 'ollama', ollamaModel: 'qwen2.5' });
+    expect(read({ ANTHROPIC_API_KEY: 'sk-ant-test' })).toMatchObject({ engine: 'claude' });
   });
 });

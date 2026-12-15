@@ -12,19 +12,27 @@ const { visibleTo } = require('./exercise.controller');
 const ai = require('../ai/client');
 const { profileText, planText, trainingText } = require('../ai/context');
 const prompts = require('../ai/prompts');
+const coach = require('../ai/coach');
 
-// Messages of a conversation sent back to Claude each turn (the newest ones).
+// Messages of a conversation sent back to an AI model each turn (the newest ones).
 const HISTORY_LIMIT = 30;
 
 const isMember = (user) => user.role === ROLES.MEMBER;
 const saved = (insight) => (insight ? { data: insight.data, generatedAt: insight.updatedAt } : null);
-// Demo-mode samples and real answers never stand in for each other.
-const sameMode = () => (env.ai.demo ? { demo: true } : { demo: { $ne: true } });
+// Saved answers are only reused by the engine that wrote them (the built-in coach's answers are
+// never shown as an AI model's, and the reverse). Older answers have no engine: Claude wrote them,
+// unless they were demo-mode samples.
+const sameEngine = () =>
+  env.ai.engine === 'claude' ? { engine: { $in: ['claude', null] }, demo: { $ne: true } } : { engine: env.ai.engine };
 
-/** Whether the AI features are switched on here; the app hides them when they aren't. */
+/** Whether the AI features are on here, and which engine answers. The app hides them when off. */
 function status(_req, res) {
-  res.json({ enabled: env.ai.enabled, demo: Boolean(env.ai.demo) });
+  res.json({ enabled: env.ai.enabled, engine: env.ai.engine });
 }
+
+/** The gym's exercise library, for swaps and suggestions. */
+const libraryFor = (user) =>
+  Exercise.find(visibleTo(user)).select('name muscleGroup equipment primaryMuscles').sort({ muscleGroup: 1, name: 1 }).lean();
 
 // ---- Plan explainer ----
 
@@ -39,7 +47,7 @@ const planKey = (req, plan) => ({ kind: 'plan', subject: plan._id, viewer: isMem
 /** The saved explanation, if there is one for the plan as it is now. */
 async function getPlanExplanation(req, res) {
   const plan = await findPlan(req);
-  const insight = await AiInsight.findOne({ ...planKey(req, plan), version: plan.updatedAt.toISOString(), ...sameMode() });
+  const insight = await AiInsight.findOne({ ...planKey(req, plan), version: plan.updatedAt.toISOString(), ...sameEngine() });
   res.json({ explanation: saved(insight) });
 }
 
@@ -53,10 +61,11 @@ async function explainPlan(req, res) {
     system: prompts.PLAN_SYSTEM,
     prompt: `${reader}\n\n${planText(plan)}`,
     schema: prompts.PLAN_SCHEMA,
+    local: async () => coach.explainPlan({ plan, user: isMember(req.user) ? req.user : null, library: await libraryFor(req.user) }),
   });
   const insight = await AiInsight.findOneAndUpdate(
     planKey(req, plan),
-    { gym: req.user.gym, version: plan.updatedAt.toISOString(), data, demo: Boolean(env.ai.demo) },
+    { gym: req.user.gym, version: plan.updatedAt.toISOString(), data, engine: env.ai.engine, demo: false },
     { upsert: true, returnDocument: 'after' }
   );
   res.json({ explanation: saved(insight) });
@@ -74,7 +83,7 @@ async function resolveMember(req) {
 
 async function getProgressInsights(req, res) {
   const member = await resolveMember(req);
-  const insight = await AiInsight.findOne({ kind: 'progress', subject: member._id, viewer: null, ...sameMode() });
+  const insight = await AiInsight.findOne({ kind: 'progress', subject: member._id, viewer: null, ...sameEngine() });
   res.json({ insights: saved(insight) });
 }
 
@@ -88,10 +97,11 @@ async function analyseProgress(req, res) {
     system: prompts.PROGRESS_SYSTEM,
     prompt: `${profileText(member)}\n\n${training.text}`,
     schema: prompts.PROGRESS_SCHEMA,
+    local: async () => coach.progressInsights({ stats: training.stats, user: member, library: await libraryFor(member) }),
   });
   const insight = await AiInsight.findOneAndUpdate(
     { kind: 'progress', subject: member._id, viewer: null },
-    { gym: member.gym, version: '', data, demo: Boolean(env.ai.demo) },
+    { gym: member.gym, version: '', data, engine: env.ai.engine, demo: false },
     { upsert: true, returnDocument: 'after' }
   );
   res.json({ insights: saved(insight) });
@@ -131,18 +141,19 @@ async function deleteConversation(req, res) {
   res.status(204).end();
 }
 
-/** What the assistant knows about this person and their gym, for its system prompt. */
+/** What the assistant knows about this person and their gym: text for an AI model, plus the numbers. */
 async function assistantContext(user) {
-  const [training, exercises] = await Promise.all([
-    trainingText(user, { weeks: 8 }),
-    Exercise.find(visibleTo(user)).select('name muscleGroup equipment').sort({ muscleGroup: 1, name: 1 }).lean(),
-  ]);
+  const [training, exercises] = await Promise.all([trainingText(user, { weeks: 12 }), libraryFor(user)]);
   const library = {};
   for (const e of exercises) (library[e.muscleGroup] ??= []).push(`${e.name} (${e.equipment.toLowerCase()})`);
   const libraryText = Object.entries(library)
     .map(([group, names]) => `${group}: ${names.join(', ')}`)
     .join('\n');
-  return `About ${user.name.split(' ')[0]}:\n${profileText(user)}\n\nTheir training:\n${training.text}\n\nExercises in their gym's library:\n${libraryText}`;
+  return {
+    text: `About ${user.name.split(' ')[0]}:\n${profileText(user)}\n\nTheir training:\n${training.text}\n\nExercises in their gym's library:\n${libraryText}`,
+    stats: training.stats,
+    library: exercises,
+  };
 }
 
 /**
@@ -180,11 +191,12 @@ async function chat(req, res) {
       // The instructions are identical for everyone and cached; the person's data follows.
       system: [
         { type: 'text', text: prompts.CHAT_SYSTEM, cache_control: { type: 'ephemeral' } },
-        { type: 'text', text: context },
+        { type: 'text', text: context.text },
       ],
       messages: history,
       onText: (text) => send({ type: 'text', text }),
       signal: abort.signal,
+      local: () => coach.reply({ message, user: req.user, stats: context.stats, library: context.library }),
     });
     conversation.messages.push({ role: 'assistant', content: reply || '…' });
     await conversation.save();

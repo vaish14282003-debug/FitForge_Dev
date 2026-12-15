@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
-import { useAiDemo } from "@/hooks/use-ai";
+import { useAiEngine, type AiEngine } from "@/hooks/use-ai";
 import { cn } from "@/lib/utils";
 
 /** The AI coach's orb. `thinking` quickens it while an answer is being written. */
@@ -10,21 +10,24 @@ export function AiOrb({ className, thinking = false }: { className?: string; thi
   return <span aria-hidden className={cn("ai-orb inline-block size-10 shrink-0", className)} data-thinking={thinking} />;
 }
 
+// Says who wrote an answer when it isn't a cloud AI model.
+const ENGINE_CHIP: Partial<Record<AiEngine, { label: string; title: string }>> = {
+  free: { label: "Built-in · free", title: "Worked out by FitForge's built-in coach from your own data. Free, no AI service involved." },
+  ollama: { label: "Local AI · free", title: "Written by a free AI model running on this server (Ollama)." },
+};
+
 /** Small "AI" label for anything the coach wrote, so it's never mistaken for the trainer's words. */
 export function AiBadge({ className, children = "AI coach" }: { className?: string; children?: React.ReactNode }) {
-  const demo = useAiDemo();
+  const engine = useAiEngine();
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-accent-text ring-1 ring-primary/25", className)}>
         <Sparkles className="size-3.5" aria-hidden />
         {children}
       </span>
-      {demo && (
-        <span
-          className="rounded-full bg-amber-300/15 px-2.5 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-300/30"
-          title="Demo mode: sample answers, not real AI. Set ANTHROPIC_API_KEY on the server for the real coach."
-        >
-          Demo · sample answers
+      {engine && ENGINE_CHIP[engine] && (
+        <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-xs font-bold text-muted-foreground ring-1 ring-ink/10" title={ENGINE_CHIP[engine].title}>
+          {ENGINE_CHIP[engine].label}
         </span>
       )}
     </span>

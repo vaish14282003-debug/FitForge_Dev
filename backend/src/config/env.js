@@ -35,16 +35,23 @@ const schema = Joi.object({
     .allow('')
     .custom((value, helpers) => (value === '' || keyBytes(value) ? value : helpers.error('any.invalid')))
     .messages({ 'any.invalid': 'TOKEN_ENCRYPTION_KEY must be 32 random bytes, as 64 hex characters or base64' }),
-  // AI features (plan explainer, progress insights, fitness assistant), powered by Claude. Off
-  // without a key. AI_ENABLED=true turns them on without a key for local development signed in
-  // with `ant auth login`.
-  ANTHROPIC_API_KEY: Joi.string().allow(''),
+  // AI features (plan explainer, progress insights, fitness assistant). Which engine answers:
+  // - free (the default): FitForge's built-in coach, worked out from each person's data. No key,
+  //   no cost, works everywhere including a live site.
+  // - ollama: a free, open AI model on your own machine (OLLAMA_MODEL, e.g. llama3.2). Falls back
+  //   to the built-in coach when it can't be reached.
+  // - claude: Claude through the Anthropic API. Optional and paid: needs ANTHROPIC_API_KEY (or an
+  //   `ant auth login` profile). Chosen automatically when a key is set.
+  // AI_ENABLED=false hides the AI features entirely.
+  AI_ENGINE: Joi.string().valid('free', 'ollama', 'claude').empty(''),
   AI_ENABLED: Joi.boolean().empty(''),
+  ANTHROPIC_API_KEY: Joi.string().allow(''),
   AI_MODEL: Joi.string().default('claude-opus-5-5'),
-  // AI requests each person may make per hour (they cost money per call).
+  OLLAMA_URL: Joi.string().uri().empty('').default('http://localhost:11434'),
+  OLLAMA_MODEL: Joi.string().empty('').default('llama3.2'),
+  // New AI answers each person may make per hour with a paid engine (the free coach is unlimited).
   AI_RATE_LIMIT: Joi.number().integer().min(1).default(30),
-  // Demo mode: the AI features answer with built-in sample answers instead of calling Claude, so
-  // the screens can be tried without an API key or credits. Never active on a live deployment.
+  // Older setting from demo mode; now the same as AI_ENGINE=free.
   AI_DEMO: Joi.boolean().empty('').default(false),
   // Login/sign-up/reset attempts allowed per IP per 15 minutes. Raise only for automated test runs.
   AUTH_RATE_LIMIT: Joi.number().integer().min(1).default(20),
@@ -107,8 +114,11 @@ const config = {
   // Normalised to hex for utils/secretBox.
   tokenEncryptionKey: value.TOKEN_ENCRYPTION_KEY ? keyBytes(value.TOKEN_ENCRYPTION_KEY).toString('hex') : '',
   ai: {
-    enabled: value.AI_ENABLED ?? Boolean(value.ANTHROPIC_API_KEY),
+    engine: value.AI_ENGINE ?? (value.ANTHROPIC_API_KEY && !value.AI_DEMO ? 'claude' : 'free'),
+    enabled: value.AI_ENABLED !== false,
     model: value.AI_MODEL,
+    ollamaUrl: value.OLLAMA_URL,
+    ollamaModel: value.OLLAMA_MODEL,
     rateLimit: value.AI_RATE_LIMIT,
   },
   authRateLimit: value.AUTH_RATE_LIMIT,
@@ -128,11 +138,6 @@ const config = {
 // A real deployment: production mode on a public address. Production mode on localhost (docker
 // compose, CI's browser tests) keeps development conveniences such as the demo accounts.
 config.isLive = config.isProd && !require('./production').isLocalUrl(config.clientOrigin);
-
-// AI demo mode is for trying the screens locally; a live site always uses the real AI (or none).
-config.ai.demo = value.AI_DEMO && !config.isLive;
-config.aiDemoRequested = value.AI_DEMO && config.isLive;
-if (config.ai.demo) config.ai.enabled = true;
 
 // A live deployment must not run with development shortcuts (see productionProblems).
 if (config.isProd) {

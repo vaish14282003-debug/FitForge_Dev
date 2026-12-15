@@ -36,7 +36,7 @@ services:
       - key: TOKEN_ENCRYPTION_KEY
         generateValue: true # encrypts stored Strava tokens; changing it disconnects everyone from Strava
       - key: ANTHROPIC_API_KEY
-        sync: false # optional: turns on the AI coach (plan explainer, progress insights, assistant)
+        sync: false # optional, paid: switches the AI coach to Claude. Leave empty for the free built-in coach
       - key: AI_RATE_LIMIT
         value: 30 # new AI answers per person per hour
       - key: STORAGE_DRIVER

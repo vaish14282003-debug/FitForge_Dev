@@ -1,10 +1,17 @@
-// The one place FitForge talks to Claude. Everything AI goes through generateJson (one structured
-// answer) or streamChat (a conversation, streamed word by word).
+// The one place FitForge's AI features get their answers. Everything goes through generateJson
+// (one structured answer) or streamChat (a conversation, streamed word by word), and each call
+// brings `local`: the built-in coach's answer, worked out from the person's data.
+//
+// Engines (AI_ENGINE, see config/env.js):
+// - free (default): the built-in coach only. No AI model, no key, no cost.
+// - ollama: a free, open AI model running on your own machine (https://ollama.com). If it can't be
+//   reached, the built-in coach answers instead.
+// - claude: Claude through the Anthropic API (needs a paid ANTHROPIC_API_KEY). Optional.
 const Anthropic = require('@anthropic-ai/sdk');
 const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
 const logger = require('../config/logger');
-const demo = require('./demo');
+const ollama = require('./ollama');
 
 let client;
 // Reads ANTHROPIC_API_KEY (or an `ant auth login` profile) from the environment.
@@ -47,13 +54,46 @@ function toApiError(error) {
 const declined = () =>
   new ApiError(422, "The AI coach can't help with that request. Try asking about your training instead.");
 
+const wait = (ms, signal) =>
+  new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+
+/** Streams a ready-made answer a few words at a time, so it reads like it's being written. */
+async function streamText(text, { onText, signal }) {
+  await wait(250, signal);
+  const pieces = text.match(/\S+\s*|\s+/g) || [];
+  for (let i = 0; i < pieces.length; i += 2) {
+    onText(pieces.slice(i, i + 2).join(''));
+    await wait(18, signal);
+  }
+  return text;
+}
+
 /**
- * One structured answer: Claude must reply with JSON matching `schema`, which is parsed and
- * returned. `system` is the stable instructions (cached); `prompt` the per-request data.
+ * One structured answer matching `schema`. `system` is the stable instructions (cached by
+ * Claude); `prompt` the per-request data; `local()` the built-in coach's answer.
  */
-async function generateJson({ system, prompt, schema, effort = 'medium' }) {
+async function generateJson({ system, prompt, schema, local, effort = 'medium' }) {
   assertEnabled();
-  if (env.ai.demo) return demo.demoJson({ prompt, schema });
+  if (env.ai.engine === 'free') return local();
+  if (env.ai.engine === 'ollama') {
+    try {
+      return await ollama.json({ system, prompt, schema });
+    } catch (error) {
+      logger.warn(`Local AI (Ollama) unavailable, using the built-in coach: ${error.message}`);
+      return local();
+    }
+  }
   try {
     const message = await anthropic().beta.messages.create({
       ...FALLBACK,
@@ -73,11 +113,31 @@ async function generateJson({ system, prompt, schema, effort = 'medium' }) {
 
 /**
  * A conversation turn, streamed: `onText` gets each piece of the reply as it arrives. Resolves to
- * the full reply text. `signal` stops the request when the person leaves.
+ * the full reply text. `signal` stops the request when the person leaves. `local()` returns the
+ * built-in coach's reply text.
  */
-async function streamChat({ system, messages, onText, signal, effort = 'low' }) {
+async function streamChat({ system, messages, onText, signal, local, effort = 'low' }) {
   assertEnabled();
-  if (env.ai.demo) return demo.demoChat({ onText, signal });
+  if (env.ai.engine === 'free') return streamText(await local(), { onText, signal });
+  if (env.ai.engine === 'ollama') {
+    let started = false;
+    try {
+      return await ollama.chat({
+        system,
+        messages,
+        signal,
+        onText: (text) => {
+          started = true;
+          onText(text);
+        },
+      });
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (started) throw new ApiError(502, 'The local AI stopped mid-answer. Please try again.');
+      logger.warn(`Local AI (Ollama) unavailable, using the built-in coach: ${error.message}`);
+      return streamText(await local(), { onText, signal });
+    }
+  }
   try {
     const stream = anthropic().beta.messages.stream(
       {

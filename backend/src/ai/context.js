@@ -46,10 +46,11 @@ function planText(plan) {
 }
 
 /**
- * The last `weeks` weeks of training: frequency, volume per muscle group, best lifts and how they
- * moved, personal records and body weight. Returns { text, sessionCount }.
+ * The last `weeks` weeks of training as numbers: frequency, sets and volume per muscle group, the
+ * main lifts and how they moved, personal records, body weight and the current plan. The built-in
+ * coach reads this directly; trainingText turns it into text for an AI model.
  */
-async function trainingText(member, { weeks = 12 } = {}) {
+async function trainingStats(member, { weeks = 12 } = {}) {
   const since = new Date(Date.now() - weeks * 7 * DAY_MS);
   const [sessions, metrics, plan] = await Promise.all([
     WorkoutSession.find({ member: member._id, completedAt: { $gte: since } })
@@ -63,21 +64,14 @@ async function trainingText(member, { weeks = 12 } = {}) {
       .lean(),
   ]);
 
-  const out = [`Period: last ${weeks} weeks (today is ${day(new Date())}).`, `Workouts logged: ${sessions.length}.`];
-
   // Workouts per week, oldest first, so gaps show.
   const perWeek = Array.from({ length: weeks }, () => 0);
   for (const s of sessions) {
     const index = weeks - 1 - Math.floor((Date.now() - new Date(s.completedAt)) / (7 * DAY_MS));
     if (index >= 0) perWeek[index] += 1;
   }
-  out.push(`Workouts per week (oldest to newest): ${perWeek.join(', ')}.`);
-  if (sessions.length) {
-    const minutes = Math.round(sessions.reduce((n, s) => n + s.durationSeconds, 0) / sessions.length / 60);
-    out.push(`Average workout length: ${minutes} min. Last workout: ${day(sessions.at(-1).completedAt)}.`);
-  }
 
-  // Completed sets and volume by muscle group: the balance of the training.
+  // Completed sets and volume by muscle group, and every weighted lift's progress.
   const groups = {};
   const lifts = {};
   for (const s of sessions) {
@@ -88,9 +82,9 @@ async function trainingText(member, { weeks = 12 } = {}) {
       g.volume += done.reduce((n, set) => n + (set.weight || 0) * set.reps, 0);
       for (const set of done) {
         if (!set.weight) continue;
-        const lift = (lifts[entry.exerciseName] ??= { first: null, best: null, sessions: new Set() });
+        const lift = (lifts[entry.exerciseName] ??= { muscleGroup: entry.muscleGroup, first: null, best: null, ids: new Set() });
         const estimate = e1rm(set.weight, set.reps);
-        lift.sessions.add(String(s._id));
+        lift.ids.add(String(s._id));
         // Sessions are oldest first, so the first set seen is the start of the period.
         lift.first ??= { date: day(s.completedAt), estimate };
         if (!lift.best || estimate > lift.best.estimate) lift.best = { estimate, weight: set.weight, reps: set.reps, date: day(s.completedAt) };
@@ -98,33 +92,64 @@ async function trainingText(member, { weeks = 12 } = {}) {
       }
     }
   }
-  const groupRows = Object.entries(groups)
+  for (const lift of Object.values(lifts)) {
+    lift.sessions = lift.ids.size;
+    delete lift.ids;
+  }
+
+  const last = sessions.at(-1);
+  return {
+    weeks,
+    today: day(new Date()),
+    sessionCount: sessions.length,
+    perWeek,
+    avgMinutes: sessions.length ? Math.round(sessions.reduce((n, s) => n + s.durationSeconds, 0) / sessions.length / 60) : 0,
+    lastWorkout: last ? { date: day(last.completedAt), planName: last.planName, dayName: last.dayName } : null,
+    groups,
+    lifts,
+    prs: sessions.flatMap((s) => (s.prs || []).map((p) => ({ exerciseName: p.exerciseName, weight: p.weight, reps: p.reps, date: day(s.completedAt) }))),
+    weights: metrics.filter((m) => m.weight).reverse().map((m) => ({ day: m.day, weight: m.weight })),
+    plan,
+  };
+}
+
+/** The training stats as compact text for an AI model. */
+function statsText(stats) {
+  const out = [`Period: last ${stats.weeks} weeks (today is ${stats.today}).`, `Workouts logged: ${stats.sessionCount}.`];
+  out.push(`Workouts per week (oldest to newest): ${stats.perWeek.join(', ')}.`);
+  if (stats.lastWorkout) out.push(`Average workout length: ${stats.avgMinutes} min. Last workout: ${stats.lastWorkout.date}.`);
+
+  const groupRows = Object.entries(stats.groups)
     .sort((a, b) => b[1].sets - a[1].sets)
     .map(([g, v]) => `${g}: ${v.sets} sets, ${Math.round(v.volume)} kg volume`);
   if (groupRows.length) out.push(`Completed sets by muscle group:\n  ${groupRows.join('\n  ')}`);
 
   // The most-trained lifts, with estimated one-rep max at the start of the period and now.
-  const liftRows = Object.entries(lifts)
-    .sort((a, b) => b[1].sessions.size - a[1].sessions.size)
+  const liftRows = Object.entries(stats.lifts)
+    .sort((a, b) => b[1].sessions - a[1].sessions)
     .slice(0, 10)
     .map(
       ([name, l]) =>
-        `${name}: trained in ${l.sessions.size} workouts; est. 1RM ${l.first.estimate} kg (${l.first.date}) -> latest ${l.latest.estimate} kg (${l.latest.weight} kg x ${l.latest.reps}, ${l.latest.date}); best ${l.best.weight} kg x ${l.best.reps} (${l.best.date})`
+        `${name}: trained in ${l.sessions} workouts; est. 1RM ${l.first.estimate} kg (${l.first.date}) -> latest ${l.latest.estimate} kg (${l.latest.weight} kg x ${l.latest.reps}, ${l.latest.date}); best ${l.best.weight} kg x ${l.best.reps} (${l.best.date})`
     );
   if (liftRows.length) out.push(`Main lifts:\n  ${liftRows.join('\n  ')}`);
 
-  const prs = sessions.flatMap((s) => (s.prs || []).map((p) => `${p.exerciseName} ${p.weight} kg x ${p.reps} (${day(s.completedAt)})`));
+  const prs = stats.prs.map((p) => `${p.exerciseName} ${p.weight} kg x ${p.reps} (${p.date})`);
   out.push(prs.length ? `Personal records set: ${prs.slice(-10).join('; ')}.` : 'No personal records in this period.');
 
-  const weights = metrics.filter((m) => m.weight).reverse();
-  if (weights.length) {
-    out.push(`Body weight entries (oldest to newest): ${weights.map((m) => `${m.day} ${m.weight} kg`).join(', ')}.`);
+  if (stats.weights.length) {
+    out.push(`Body weight entries (oldest to newest): ${stats.weights.map((m) => `${m.day} ${m.weight} kg`).join(', ')}.`);
   }
 
-  if (plan) out.push(`Current plan:\n${planText(plan)}`);
+  if (stats.plan) out.push(`Current plan:\n${planText(stats.plan)}`);
   else out.push('No workout plan assigned.');
-
-  return { text: out.join('\n'), sessionCount: sessions.length };
+  return out.join('\n');
 }
 
-module.exports = { profileText, planText, trainingText };
+/** Training history as text plus the numbers behind it. Returns { text, sessionCount, stats }. */
+async function trainingText(member, options) {
+  const stats = await trainingStats(member, options);
+  return { text: statsText(stats), sessionCount: stats.sessionCount, stats };
+}
+
+module.exports = { profileText, planText, trainingText, trainingStats, GOAL_LABEL, e1rm };
