@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { ExercisePicker } from "@/components/workouts/exercise-picker";
 import { MuscleIconTile, Tag } from "@/components/workouts/exercise-bits";
 import { useClients, useUsers } from "@/hooks/use-gym";
@@ -364,7 +365,7 @@ export function PlanEditor({ plan }: { plan?: WorkoutPlan }) {
           />
         </Card>
 
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Plan days">
+        <div className="isolate flex flex-wrap items-center gap-2" role="tablist" aria-label="Plan days">
           {draft.days.map((day, i) => {
             const active = day.key === activeDay.key;
             return (
@@ -374,15 +375,17 @@ export function PlanEditor({ plan }: { plan?: WorkoutPlan }) {
                 aria-selected={active}
                 onClick={() => setActiveKey(day.key)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition duration-200",
-                  active
-                    ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]"
-                    : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
+                  "relative inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-300",
+                  active ? "border-transparent text-primary-foreground" : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
                 )}
               >
+                {active && <SlidePill group="plan-days" className="-inset-px bg-primary shadow-[0_6px_20px_-8px_var(--primary)]" />}
                 {day.name || `Day ${i + 1}`}
-                <span className={cn("rounded-full px-1.5 text-xs", active ? "bg-ink/20" : "bg-ink/10")}>
-                  {day.exercises.length}
+                <span className={cn("overflow-hidden rounded-full px-1.5 text-xs", active ? "bg-ink/20" : "bg-ink/10")}>
+                  {/* The count rolls up when an exercise is added or removed. */}
+                  <span key={day.exercises.length} className="tick-up">
+                    {day.exercises.length}
+                  </span>
                 </span>
               </button>
             );
@@ -399,7 +402,7 @@ export function PlanEditor({ plan }: { plan?: WorkoutPlan }) {
           )}
         </div>
 
-        <Card>
+        <Card key={activeDay.key} className="cascade">
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <Input
               value={activeDay.name}

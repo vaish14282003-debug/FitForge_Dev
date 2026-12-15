@@ -34,7 +34,7 @@ export function ClassCard({ gymClass, userId, canJoin, canCancel }: { gymClass: 
   }
 
   return (
-    <div className={cn("rounded-3xl border border-ink/10 bg-ink/[0.03] p-5 backdrop-blur-xl", joined && "border-emerald-500/30", cancelled && "opacity-60")}>
+    <div className={cn("rounded-3xl border border-ink/10 bg-ink/[0.03] p-5 backdrop-blur-xl transition-[border-color,opacity] duration-500", joined && "border-emerald-500/30", cancelled && "opacity-60")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -49,7 +49,7 @@ export function ClassCard({ gymClass, userId, canJoin, canCancel }: { gymClass: 
             </p>
           ) : null}
         </div>
-        {joined && !cancelled && <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400">You&apos;re in</span>}
+        {joined && !cancelled && <span className="pop-in rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400">You&apos;re in</span>}
         {cancelled && <span className="rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Cancelled</span>}
       </div>
 
@@ -64,7 +64,10 @@ export function ClassCard({ gymClass, userId, canJoin, canCancel }: { gymClass: 
         <div className="mb-1.5 flex justify-between text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <Users className="size-3.5" aria-hidden />
-            {taken}/{gymClass.capacity} booked
+            <span key={taken} className="tick-up">
+              {taken}
+            </span>
+            /{gymClass.capacity} booked
           </span>
           <span className={cn(gymClass.spotsLeft === 0 ? "text-accent-text" : gymClass.spotsLeft <= 2 ? "text-amber-300" : "")}>
             {gymClass.spotsLeft === 0 ? "Full" : `${gymClass.spotsLeft} spot${gymClass.spotsLeft === 1 ? "" : "s"} left`}
