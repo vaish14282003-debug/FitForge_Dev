@@ -1413,3 +1413,24 @@ textarea[aria-invalid="true"],
     animation: none;
   }
 }
+
+/* ---- Coach send button ---- */
+
+/* Once there's something to send, the send button glows gently. */
+.ready-pulse {
+  animation: ready-pulse 1.8s ease-in-out infinite;
+}
+@keyframes ready-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ready-pulse {
+    animation: none;
+  }
+}

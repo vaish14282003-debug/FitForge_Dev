@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, MessageSquare, MessagesSquare, Plus, Sparkles, Square, Trash2 } from "lucide-react";
 import { AiBadge, AiOrb, generatedAgo } from "@/components/ai/ai-bits";
 import { Markdown } from "@/components/ai/markdown";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { useMotionPrefs } from "@/components/motion/use-motion-prefs";
 import { EmptyState } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
@@ -131,18 +132,27 @@ export default function AiCoach() {
           ) : conversations.data?.length === 0 ? (
             <p className="px-1 text-sm text-muted-foreground">Your conversations will be saved here.</p>
           ) : (
-            <ul className="max-h-[60vh] space-y-1 overflow-y-auto pr-1">
-              {conversations.data?.map((c) => (
-                <li key={c.id} className="group relative">
+            <ul className="isolate max-h-[60vh] space-y-1 overflow-y-auto pr-1">
+              <AnimatePresence initial={false}>
+                {conversations.data?.map((c, i) => (
+                  <motion.li
+                    key={c.id}
+                    layout={animate}
+                    initial={animate ? { opacity: 0, x: -14 } : false}
+                    animate={{ opacity: 1, x: 0, transition: { delay: Math.min(i, 8) * 0.04 } }}
+                    exit={animate ? { opacity: 0, x: -20, height: 0, marginTop: 0 } : undefined}
+                    className="group relative"
+                  >
                   <button
                     type="button"
                     onClick={() => openConversation(c.id)}
                     aria-current={c.id === activeId ? "true" : undefined}
                     className={cn(
-                      "w-full rounded-2xl px-3 py-2.5 pr-10 text-left transition",
-                      c.id === activeId ? "bg-primary/10 ring-1 ring-primary/30" : "hover:bg-ink/[0.05]",
+                      "relative w-full rounded-2xl px-3 py-2.5 pr-10 text-left transition",
+                      c.id !== activeId && "hover:bg-ink/[0.05]",
                     )}
                   >
+                    {c.id === activeId && <SlidePill group="coach-chat" className="rounded-2xl bg-primary/10 ring-1 ring-primary/30" />}
                     <span className="block truncate text-sm font-medium">{c.title}</span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {generatedAgo(c.updatedAt)} · {c.messageCount} messages
@@ -159,8 +169,9 @@ export default function AiCoach() {
                   >
                     <Trash2 className="size-4" aria-hidden />
                   </button>
-                </li>
-              ))}
+                  </motion.li>
+                ))}
+              </AnimatePresence>
             </ul>
           )}
         </div>
@@ -282,8 +293,8 @@ export default function AiCoach() {
                   <Square className="size-3.5 fill-current" aria-hidden />
                 </Button>
               ) : (
-                <Button type="submit" size="icon" aria-label="Send" disabled={!draft.trim()}>
-                  <ArrowUp className="size-5" aria-hidden />
+                <Button type="submit" size="icon" aria-label="Send" disabled={!draft.trim()} className={cn(draft.trim() && "ready-pulse")}>
+                  <ArrowUp className={cn("size-5 transition-transform", draft.trim() && "-translate-y-0.5")} aria-hidden />
                 </Button>
               )}
             </div>
