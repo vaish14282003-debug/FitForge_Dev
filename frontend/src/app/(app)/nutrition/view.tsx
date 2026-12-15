@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Droplet, Minus, Plus, Target, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Droplet, Minus, Plus, Sparkles, Target, Trash2 } from "lucide-react";
 import { FormError } from "@/components/auth/auth-card";
 import { CalorieWeekChart, MACROS, MacroBar } from "@/components/extras/nutrition-bits";
 import { ChartCard, DataTable } from "@/components/progress/chart-card";
@@ -16,6 +16,7 @@ import { Field, Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { todayKey, useAddFood, useDeleteFood, useNutrition, useSetNutritionGoals, useSetWater } from "@/hooks/use-extras";
+import { type Estimate, estimateMeal, suggestFoods } from "@/lib/food-estimate";
 import { dayLabel } from "@/lib/schedule";
 import type { Meal, NutritionGoals } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -46,10 +47,35 @@ function AddFoodDialog({ meal, day, onClose }: { meal: Meal | null; day: string;
 
 function FoodForm({ meal, day, onDone }: { meal: Meal; day: string; onDone: () => void }) {
   const [form, setForm] = useState({ name: "", calories: "", protein: "", carbs: "", fat: "" });
+  // Numbers follow the food description until the person types their own.
+  const [auto, setAuto] = useState(true);
   const add = useAddFood();
   const toast = useToast();
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((f) => ({ ...f, [k]: k === "name" ? e.target.value : e.target.value.replace(/[^\d.]/g, "") }));
+  const estimate = useMemo(() => estimateMeal(form.name), [form.name]);
+  const suggestions = useMemo(() => {
+    const lastPart = form.name.split(/,|\band\b|\bwith\b|\+/i).at(-1) ?? "";
+    return estimateMeal(lastPart).items.length ? [] : suggestFoods(form.name);
+  }, [form.name]);
+  const fromEstimate = (e: Estimate) =>
+    e.items.length
+      ? { calories: String(e.total.calories), protein: String(e.total.protein), carbs: String(e.total.carbs), fat: String(e.total.fat) }
+      : { calories: "", protein: "", carbs: "", fat: "" };
+
+  const setName = (name: string) => setForm((f) => ({ ...f, name, ...(auto ? fromEstimate(estimateMeal(name)) : {}) }));
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (k === "name") return setName(e.target.value);
+    setAuto(false);
+    setForm((f) => ({ ...f, [k]: e.target.value.replace(/[^\d.]/g, "") }));
+  };
+  const applyEstimate = () => {
+    setAuto(true);
+    setForm((f) => ({ ...f, ...fromEstimate(estimate) }));
+  };
+  const pickSuggestion = (name: string) => {
+    // Replace the word being typed with the food's name.
+    const next = form.name.replace(/[a-z][a-z ]*$/i, name.toLowerCase());
+    setName(next);
+  };
   const valid = form.name.trim() && form.calories.trim() !== "";
 
   return (
@@ -67,6 +93,54 @@ function FoodForm({ meal, day, onDone }: { meal: Meal; day: string; onDone: () =
       <Field label="Food" htmlFor="f-name">
         <Input id="f-name" value={form.name} onChange={set("name")} placeholder="e.g. Paneer bhurji with 2 rotis" autoFocus maxLength={80} />
       </Field>
+      {suggestions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" aria-label="Suggested foods">
+          <span className="text-xs text-muted-foreground">Did you mean</span>
+          {suggestions.map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => pickSuggestion(name)}
+              className="pop-in rounded-full border border-ink/10 bg-ink/[0.04] px-3 py-1 text-xs font-semibold transition hover:border-primary/40 hover:text-accent-text"
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      {estimate.items.length > 0 && (
+        <div className="rounded-2xl border border-primary/25 bg-primary/[0.06] p-4" aria-live="polite">
+          <p className="flex items-center gap-2 text-sm font-semibold text-accent-text">
+            <Sparkles className="size-4" aria-hidden />
+            Nutrition found automatically
+          </p>
+          <ul className="mt-2 space-y-1 text-sm">
+            {estimate.items.map((item, i) => (
+              <li key={`${item.food}-${i}`} className="slide-in flex items-baseline justify-between gap-3" style={{ animationDelay: `${i * 0.05}s` }}>
+                <span>
+                  <span className="font-semibold">{item.food}</span> <span className="text-muted-foreground">· {item.amount}</span>
+                </span>
+                <span className="tabular-nums text-muted-foreground">
+                  {item.calories} kcal · {item.protein} g protein
+                </span>
+              </li>
+            ))}
+          </ul>
+          {estimate.unmatched.length > 0 && (
+            <p className="mt-2 text-xs text-amber-200">
+              Not in the food list: {estimate.unmatched.map((u) => `"${u}"`).join(", ")}. Add its values to the numbers below yourself.
+            </p>
+          )}
+          <p className="mt-2 text-xs text-muted-foreground">
+            {auto ? "Typical values for these portions, filled in below. Change any number if yours differs." : "You've changed the numbers below."}
+            {!auto && (
+              <button type="button" onClick={applyEstimate} className="ml-2 font-semibold text-accent-text underline-offset-2 hover:underline">
+                Use the estimate again
+              </button>
+            )}
+          </p>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(
           [
