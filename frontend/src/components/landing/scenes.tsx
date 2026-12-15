@@ -113,7 +113,7 @@ function SetRow({ n, weight, reps, delay, pr }: { n: number; weight: string; rep
       <span className="flex-1 text-sm font-semibold tabular-nums">
         {weight} kg × {reps}
       </span>
-      {pr && <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[11px] font-bold text-amber-300">PR</span>}
+      {pr && <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[12px] font-bold text-amber-300">PR</span>}
       <motion.span
         initial={{ scale: 0 }}
         whileInView={{ scale: 1 }}

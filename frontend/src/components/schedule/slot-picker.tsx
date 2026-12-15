@@ -34,7 +34,7 @@ export function SlotPicker({ data, onPick }: { data: SlotDays; onPick: (slot: Sl
               {i === active && <SlidePill group="slot-day" className="-inset-px rounded-2xl bg-primary shadow-[0_6px_20px_-8px_var(--primary)]" />}
               <span className="text-xs font-medium opacity-80">{date.toLocaleDateString(undefined, { weekday: "short" })}</span>
               <span className="font-display text-xl font-semibold">{date.getDate()}</span>
-              <span className={cn("text-[12px]", i === active ? "text-primary-foreground/80" : "text-muted-foreground")}>{open ? `${open} open` : "full"}</span>
+              <span className={cn("text-[13px]", i === active ? "text-primary-foreground/80" : "text-muted-foreground")}>{open ? `${open} open` : "full"}</span>
             </button>
           );
         })}
