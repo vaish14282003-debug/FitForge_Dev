@@ -21,6 +21,7 @@ import { useSession } from "@/hooks/use-session";
 import { ROLE_LABEL } from "@/lib/access";
 import type { FitnessGoal, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SlidePill } from "@/components/motion/slide-pill";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -199,7 +200,7 @@ function DetailsCard({ user }: { user: User }) {
             </div>
             <div>
               <p className="mb-2 text-sm font-medium text-foreground/90">Main goal</p>
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Main goal">
+              <div className="isolate flex flex-wrap gap-2" role="radiogroup" aria-label="Main goal">
                 {GOALS.map((g) => (
                   <button
                     key={g.value}
@@ -208,10 +209,11 @@ function DetailsCard({ user }: { user: User }) {
                     aria-checked={goal === g.value}
                     onClick={() => setGoal(goal === g.value ? null : g.value)}
                     className={cn(
-                      "rounded-full border px-4 py-2 text-sm font-medium transition",
-                      goal === g.value ? "border-primary bg-primary text-primary-foreground" : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
+                      "relative rounded-full border px-4 py-2 text-sm font-medium transition",
+                      goal === g.value ? "border-primary text-primary-foreground" : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:text-foreground",
                     )}
                   >
+                    {goal === g.value && <SlidePill group="profile-goal" className="bg-primary" />}
                     {g.label}
                   </button>
                 ))}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist_Mono, Inter, Outfit } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -8,12 +8,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// One geometric sans for everything: legible at small sizes for body text and forms, and heavy,
-// tightly tracked for headlines and numbers (the sporty look of training apps).
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+// Body text, forms and labels: Inter, designed for screens, easy on the eyes at small sizes.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+});
+
+// Headlines and big numbers: Outfit, a clean, athletic geometric face, bold and wide like a
+// scoreboard.
+const outfit = Outfit({
+  variable: "--font-outfit",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
 // Phone browsers tint their address bar with this, matching the app's dark background.
@@ -30,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // The landing page marks <html> before React loads (intro already seen this visit).
       suppressHydrationWarning
       lang="en"
-      className={`dark ${geistMono.variable} ${jakarta.variable} h-full antialiased`}
+      className={`dark ${geistMono.variable} ${inter.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
         <Providers>{children}</Providers>

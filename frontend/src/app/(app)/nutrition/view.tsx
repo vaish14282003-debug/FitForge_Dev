@@ -219,6 +219,12 @@ function GoalsForm({ goals, onDone }: { goals: NutritionGoals; onDone: () => voi
 
 export default function NutritionPage() {
   const [day, setDay] = useState(todayKey);
+  // Which way the last day change went, so the date slides in from that side.
+  const [direction, setDirection] = useState<"from-left" | "from-right" | "">("");
+  const goTo = (next: string) => {
+    setDirection(next < day ? "from-left" : "from-right");
+    setDay(next);
+  };
   const [adding, setAdding] = useState<Meal | null>(null);
   const [editingGoals, setEditingGoals] = useState(false);
   const { data, isPending } = useNutrition(day);
@@ -249,15 +255,19 @@ export default function NutritionPage() {
       />
 
       <div className="mb-6 flex items-center gap-2">
-        <Button size="icon" variant="outline" aria-label="Previous day" onClick={() => setDay((d) => shiftDay(d, -1))}>
-          <ChevronLeft className="size-5" aria-hidden />
+        <Button size="icon" variant="outline" aria-label="Previous day" className="group" onClick={() => goTo(shiftDay(day, -1))}>
+          <ChevronLeft className="size-5 transition-transform group-hover:-translate-x-0.5" aria-hidden />
         </Button>
-        <p className="min-w-40 text-center font-semibold">{dayLabel(day)}</p>
-        <Button size="icon" variant="outline" aria-label="Next day" disabled={isToday} onClick={() => setDay((d) => shiftDay(d, 1))}>
-          <ChevronRight className="size-5" aria-hidden />
+        <p className="min-w-40 overflow-hidden text-center font-semibold">
+          <span key={day} className={cn("inline-block", direction)}>
+            {dayLabel(day)}
+          </span>
+        </p>
+        <Button size="icon" variant="outline" aria-label="Next day" className="group" disabled={isToday} onClick={() => goTo(shiftDay(day, 1))}>
+          <ChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Button>
         {!isToday && (
-          <Button size="sm" variant="ghost" onClick={() => setDay(todayKey())}>
+          <Button size="sm" variant="ghost" onClick={() => goTo(todayKey())}>
             Today
           </Button>
         )}

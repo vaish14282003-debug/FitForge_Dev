@@ -313,7 +313,7 @@ function ManualCheckIn({ checkedInIds }: { checkedInIds: Set<string> }) {
         />
       </label>
       {deferred && (
-        <ul className="mt-3 space-y-1">
+        <ul className="cascade mt-3 space-y-1">
           {matches.length === 0 && <li className="px-2 py-2 text-sm text-muted-foreground">No members match.</li>}
           {matches.map((m) => {
             const done = checkedInIds.has(m.id);
