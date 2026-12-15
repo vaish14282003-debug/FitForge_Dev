@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus, SkipForward, Timer } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type RestTimerProps = { endsAt: number | null; total: number; onAdd: (seconds: number) => void; onSkip: () => void };
 
@@ -39,7 +40,10 @@ export function RestTimer({ endsAt, total, onAdd, onSkip }: RestTimerProps) {
           transition={{ type: "spring", stiffness: 400, damping: 32 }}
           role="timer"
           aria-label={`Rest ${label}`}
-          className="fixed inset-x-0 bottom-24 z-50 mx-auto flex w-fit items-center gap-3 rounded-full border border-ink/10 bg-surface/95 py-2 pr-2 pl-3 shadow-2xl backdrop-blur-xl sm:bottom-8"
+          className={cn(
+            "fixed inset-x-0 bottom-24 z-50 mx-auto flex w-fit items-center gap-3 rounded-full border border-ink/10 bg-surface/95 py-2 pr-2 pl-3 shadow-2xl backdrop-blur-xl sm:bottom-8",
+            remaining > 0 && remaining <= 3 && "final-count border-primary/40",
+          )}
         >
           <span className="relative grid size-11 place-items-center">
             <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden>
@@ -57,11 +61,15 @@ export function RestTimer({ endsAt, total, onAdd, onSkip }: RestTimerProps) {
                 className="transition-[stroke-dashoffset] duration-300"
               />
             </svg>
-            <Timer className="size-4 text-accent-text" aria-hidden />
+            <Timer className={cn("size-4 text-accent-text", remaining === 0 && "icon-bounce")} aria-hidden />
           </span>
           <div className="pr-1">
             <p className="text-xs text-muted-foreground">{remaining === 0 ? "Rest over" : "Rest"}</p>
-            <p className="font-display text-2xl leading-none font-semibold tabular-nums">{remaining === 0 ? "Go!" : label}</p>
+            <p className="font-display overflow-hidden text-2xl leading-none font-semibold tabular-nums">
+              <span key={remaining === 0 ? "go" : label} className={remaining === 0 ? "pop-in inline-block text-accent-text" : "tick-up"}>
+                {remaining === 0 ? "Go!" : label}
+              </span>
+            </p>
           </div>
           <button
             type="button"

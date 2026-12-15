@@ -50,9 +50,9 @@ export function LatestAnnouncement() {
   const latest = data?.[0];
   if (!latest) return null;
   return (
-    <Link href="/announcements" className="group mt-6 flex items-start gap-4 rounded-3xl border border-primary/25 bg-primary/[0.07] p-4 transition hover:border-primary/45 sm:p-5">
+    <Link href="/announcements" className="banner-sweep group mt-6 flex items-start gap-4 overflow-hidden rounded-3xl border border-primary/25 bg-primary/[0.07] p-4 transition hover:border-primary/45 sm:p-5">
       <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/20 text-accent-text">
-        <Megaphone className="size-5" aria-hidden />
+        <Megaphone className="wiggle size-5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm text-muted-foreground">
@@ -170,7 +170,7 @@ function MessageForm({ clients, onDone }: { clients: UserRef[]; onDone: () => vo
               >
                 <Avatar name={c.name} src={c.avatarUrl} className="size-7 text-[11px]" />
                 {c.name}
-                {on && <Check className="size-3.5 text-accent-text" aria-hidden />}
+                {on && <Check className="pop-in size-3.5 text-accent-text" aria-hidden />}
               </button>
             );
           })}

@@ -1322,3 +1322,42 @@ textarea[aria-invalid="true"],
     transform: none;
   }
 }
+
+/* ---- Rest timer, announcements ---- */
+
+/* Each second of the rest countdown slides up into place. */
+.tick-up {
+  display: inline-block;
+  animation: tick-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes tick-up {
+  from {
+    opacity: 0.2;
+    transform: translateY(40%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The last seconds of rest: the timer throbs so you're ready to go. */
+.final-count {
+  animation: final-count 1s ease-in-out infinite;
+}
+@keyframes final-count {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick-up,
+  .final-count {
+    animation: none;
+  }
+}
