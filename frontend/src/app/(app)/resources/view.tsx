@@ -11,6 +11,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { useResources, useUploadResource } from "@/hooks/use-extras";
 import { useClients } from "@/hooks/use-gym";
 import { useSession } from "@/hooks/use-session";
@@ -71,7 +72,7 @@ function UploadForm({ onDone }: { onDone: () => void }) {
       >
         <Upload className={cn("size-6 text-accent-text transition-transform duration-300", dragging && "float-soft scale-125")} aria-hidden />
         {file ? (
-          <span className="text-foreground">
+          <span key={file.name} className="slide-in text-foreground">
             {file.name} · {fileSize(file.size)}
           </span>
         ) : (
@@ -87,7 +88,7 @@ function UploadForm({ onDone }: { onDone: () => void }) {
       </Field>
       <div>
         <p className="mb-2 text-sm font-medium">Share with</p>
-        <div className="mb-3 flex rounded-full border border-ink/10 bg-ink/5 p-1">
+        <div className="isolate mb-3 flex rounded-full border border-ink/10 bg-ink/5 p-1">
           {[
             [true, "All my clients"],
             [false, "Pick clients"],
@@ -96,17 +97,18 @@ function UploadForm({ onDone }: { onDone: () => void }) {
               key={String(value)}
               type="button"
               onClick={() => setEveryone(value as boolean)}
-              className={cn("flex-1 rounded-full py-2 text-sm font-medium transition", everyone === value ? "bg-ink text-paper" : "text-muted-foreground")}
+              className={cn("relative flex-1 rounded-full py-2 text-sm font-medium transition-colors duration-300", everyone === value ? "text-paper" : "text-muted-foreground hover:text-foreground")}
             >
+              {everyone === value && <SlidePill group="share-with" className="bg-ink" />}
               {label as string}
             </button>
           ))}
         </div>
         {!everyone && (
-          <ul className="max-h-48 space-y-1 overflow-y-auto">
+          <ul className="cascade max-h-48 space-y-1 overflow-y-auto">
             {clients.data?.map((c) => (
               <li key={c.id}>
-                <label className={cn("flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-2", picked.has(c.id) ? "bg-primary/10" : "hover:bg-primary-foreground/5")}>
+                <label className={cn("flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-2 transition-colors duration-200", picked.has(c.id) ? "bg-primary/10" : "hover:bg-primary-foreground/5")}>
                   <input
                     type="checkbox"
                     checked={picked.has(c.id)}

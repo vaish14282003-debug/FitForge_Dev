@@ -91,11 +91,11 @@ export function LogMetricDialog({ open, onClose, lastWeight }: { open: boolean; 
             aria-expanded={showMeasurements}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground"
           >
-            <ChevronDown className={cn("size-4 transition-transform", showMeasurements && "rotate-180")} aria-hidden />
+            <ChevronDown className={cn("size-4 transition-transform duration-300", showMeasurements && "rotate-180")} aria-hidden />
             Body measurements (cm)
           </button>
           {showMeasurements && (
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="cascade mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
               {MEASUREMENTS.map(({ key, label }) => (
                 <Field key={key} label={label} htmlFor={`m-${key}`}>
                   <Input

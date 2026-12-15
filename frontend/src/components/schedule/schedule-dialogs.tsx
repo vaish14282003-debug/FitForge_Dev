@@ -96,7 +96,11 @@ export function BookForClientDialog({ open, clients, onClose }: { open: boolean;
               ))}
             </Select>
           </Field>
-          {clientId && (slots.data ? <SlotPicker data={slots.data} onPick={setSlot} /> : <Skeleton className="h-40 w-full" />)}
+          {clientId && (
+            <div key={clientId} className="cascade">
+              {slots.data ? <SlotPicker data={slots.data} onPick={setSlot} /> : <Skeleton className="h-40 w-full" />}
+            </div>
+          )}
         </div>
       </Dialog>
       <ConfirmBooking

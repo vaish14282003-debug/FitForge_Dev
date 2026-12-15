@@ -9,6 +9,7 @@ import { Field, Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { useUpdateUser } from "@/hooks/use-gym";
 import type { User } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function EditPersonDialog({ person, onClose }: { person: User | null; onClose: () => void }) {
   return (
@@ -78,7 +79,7 @@ function EditForm({ person, onDone }: { person: User; onDone: () => void }) {
         </Button>
       </div>
 
-      <div className="rounded-2xl border border-ink/10 bg-ink/[0.03] p-4">
+      <div className={cn("rounded-2xl border p-4 transition-colors duration-300", confirming ? "shake border-destructive/40 bg-destructive/[0.06]" : "border-ink/10 bg-ink/[0.03]")}>
         <p className="font-semibold">{person.isActive ? "Deactivate account" : "Reactivate account"}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {person.isActive

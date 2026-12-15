@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SlidePill } from "@/components/motion/slide-pill";
 import { Tilt } from "@/components/motion/tilt";
 import Link from "next/link";
 import { Dumbbell, History, Play, Scan } from "lucide-react";
@@ -52,7 +53,7 @@ export default function MyWorkouts() {
       ) : (
         <>
           {plans && plans.length > 1 && (
-            <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Your plans">
+            <div className="isolate mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Your plans">
               {plans.map((p, i) => (
                 <button
                   key={p.id}
@@ -60,22 +61,25 @@ export default function MyWorkouts() {
                   aria-selected={p.id === plan.id}
                   onClick={() => setSelected(i)}
                   className={cn(
-                    "rounded-full px-4 py-2 text-sm font-medium transition",
-                    p.id === plan.id ? "bg-ink text-paper" : "bg-ink/[0.06] text-muted-foreground hover:text-foreground",
+                    "relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
+                    p.id === plan.id ? "text-paper" : "bg-ink/[0.06] text-muted-foreground hover:text-foreground",
                   )}
                 >
+                  {p.id === plan.id && <SlidePill group="workout-plans" className="bg-ink" />}
                   {p.name}
                 </button>
               ))}
             </div>
           )}
-          <Tilt className="mb-6" max={4}>
-            <Card className="bg-linear-to-br from-primary/20 via-ink/[0.03] to-transparent">
-              <p className="text-sm text-muted-foreground">Your plan · from {plan.createdBy.name}</p>
-              <h2 className="font-display mt-1 text-3xl font-semibold sm:text-4xl">{plan.name}</h2>
-              {plan.description ? <p className="mt-2 max-w-2xl text-muted-foreground">{plan.description}</p> : null}
-            </Card>
-          </Tilt>
+          <div key={plan.id} className="cascade">
+            <Tilt className="mb-6" max={4}>
+              <Card className="bg-linear-to-br from-primary/20 via-ink/[0.03] to-transparent">
+                <p className="text-sm text-muted-foreground">Your plan · from {plan.createdBy.name}</p>
+                <h2 className="font-display mt-1 text-3xl font-semibold sm:text-4xl">{plan.name}</h2>
+                {plan.description ? <p className="mt-2 max-w-2xl text-muted-foreground">{plan.description}</p> : null}
+              </Card>
+            </Tilt>
+          </div>
           <PlanExplainer key={`ai-${plan.id}`} planId={plan.id} />
           <PlanDayView
             key={plan.id}
