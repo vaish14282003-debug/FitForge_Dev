@@ -152,8 +152,10 @@ async function assistantContext(user) {
   const libraryText = Object.entries(library)
     .map(([group, names]) => `${group}: ${names.join(', ')}`)
     .join('\n');
+  const about = `About ${user.name.split(' ')[0]}:\n${profileText(user)}\n\nTheir training:\n${training.text}`;
   return {
-    text: `About ${user.name.split(' ')[0]}:\n${profileText(user)}\n\nTheir training:\n${training.text}\n\nExercises in their gym's library:\n${libraryText}`,
+    text: `${about}\n\nExercises in their gym's library:\n${libraryText}`,
+    shortText: about,
     stats: training.stats,
     library: exercises,
   };
@@ -182,7 +184,14 @@ async function chat(req, res) {
   const send = (event) => res.write(`data: ${JSON.stringify(event)}\n\n`);
 
   const abort = new AbortController();
-  res.on('close', () => abort.abort());
+  // A comment line every 10 s while the answer is being prepared: a local AI model can take a
+  // minute before its first word, and proxies (Next.js in development, Render, Vercel) drop
+  // connections that stay silent for 30 s. The app ignores these lines.
+  const heartbeat = setInterval(() => res.write(': keep-alive\n\n'), 10_000);
+  res.on('close', () => {
+    clearInterval(heartbeat);
+    abort.abort();
+  });
 
   conversation.messages.push({ role: 'user', content: message });
   send({ type: 'start', conversationId: conversation.id });
@@ -191,10 +200,11 @@ async function chat(req, res) {
     // A history cut can start on an assistant turn; Claude needs the first message to be the user's.
     while (history[0]?.role === 'assistant') history.shift();
     const reply = await ai.streamChat({
-      // The instructions are identical for everyone and cached; the person's data follows.
+      // The instructions are identical for everyone and cached; the person's data follows. A small
+      // local model gets the short version (no exercise library), so it starts answering sooner.
       system: [
         { type: 'text', text: prompts.CHAT_SYSTEM, cache_control: { type: 'ephemeral' } },
-        { type: 'text', text: context.text },
+        { type: 'text', text: env.ai.engine === 'ollama' ? context.shortText : context.text },
       ],
       messages: history,
       onText: (text) => send({ type: 'text', text }),
@@ -205,6 +215,7 @@ async function chat(req, res) {
     await conversation.save();
     send({ type: 'done', conversationId: conversation.id });
   } catch (error) {
+    clearInterval(heartbeat);
     if (abort.signal.aborted) {
       // They left mid-answer: keep their question so the conversation isn't lost.
       await conversation.save().catch(() => {});
@@ -214,6 +225,7 @@ async function chat(req, res) {
     await conversation.save().catch(() => {});
     send({ type: 'error', message: error instanceof ApiError ? error.message : 'Something went wrong. Please try again.' });
   }
+  clearInterval(heartbeat);
   res.end();
 }
 

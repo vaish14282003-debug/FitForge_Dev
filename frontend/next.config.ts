@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The AI coach streams its answers through the /api proxy below; a local AI model can take over
+  // a minute to finish, so don't cut proxied requests off after Next's default 30 s.
+  experimental: { proxyTimeout: 180_000 },
   // The browser only ever talks to this origin, so the API's httpOnly auth cookies are first-party.
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
