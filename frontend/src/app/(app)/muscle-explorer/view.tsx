@@ -153,7 +153,7 @@ export default function MuscleExplorer() {
                   )}
                 >
                   {m.label}
-                  {all.data && <span className={cn("rounded-full px-1 text-[10px]", group === m.value ? "bg-ink/20" : "bg-ink/10")}>{counts[m.value]}</span>}
+                  {all.data && <span className={cn("rounded-full px-1 text-[11px]", group === m.value ? "bg-ink/20" : "bg-ink/10")}>{counts[m.value]}</span>}
                 </button>
               ))}
             </div>

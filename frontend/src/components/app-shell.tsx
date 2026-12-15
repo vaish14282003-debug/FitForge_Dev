@@ -181,7 +181,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               data-tour={`nav:${href}`}
               className={cn(
                 "relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-2 py-2 text-[11px] font-medium transition",
-                active ? "text-primary-foreground" : "text-ink/55",
+                active ? "text-primary-foreground" : "text-ink/70",
               )}
             >
               {active && (

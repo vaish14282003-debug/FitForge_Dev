@@ -204,7 +204,7 @@ export function WelcomeTour({ session, navHrefs }: { session: Session; navHrefs:
                 <button
                   type="button"
                   onClick={close}
-                  className="-m-1 rounded-full p-1 text-ink/50 transition hover:bg-ink/10 hover:text-ink"
+                  className="-m-1 rounded-full p-1 text-ink/70 transition hover:bg-ink/10 hover:text-ink"
                   aria-label="Skip the tour"
                 >
                   <X className="size-4" aria-hidden />

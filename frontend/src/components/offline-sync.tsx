@@ -127,7 +127,7 @@ export function OfflineSync({ userId }: { userId: string }) {
           <button
             type="button"
             onClick={() => removeQueued(item.id)}
-            className="-m-1 rounded-full p-1 text-ink/60 hover:bg-ink/10 hover:text-ink"
+            className="-m-1 rounded-full p-1 text-ink/75 hover:bg-ink/10 hover:text-ink"
             aria-label={`Remove ${item.label} from this phone`}
           >
             <X className="size-4" aria-hidden />

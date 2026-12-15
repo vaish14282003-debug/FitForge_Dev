@@ -115,7 +115,7 @@ function NumberField({
         inputMode={inputMode}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-xl border border-ink/10 bg-ink/[0.04] px-3 text-sm font-medium transition placeholder:text-muted-foreground/60 hover:border-ink/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
+        className="h-10 w-full rounded-xl border border-ink/10 bg-ink/[0.04] px-3 text-sm font-medium transition placeholder:text-muted-foreground/70 hover:border-ink/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none"
       />
     </label>
   );
@@ -184,7 +184,7 @@ function ExerciseRow({
           onChange={(e) => onChange({ notes: e.target.value })}
           placeholder="Add a coaching note (optional)"
           maxLength={200}
-          className="h-9 w-full rounded-xl border border-transparent bg-transparent px-3 text-sm text-muted-foreground transition placeholder:text-muted-foreground/50 hover:border-ink/10 focus-visible:border-primary focus-visible:text-foreground focus-visible:outline-none"
+          className="h-9 w-full rounded-xl border border-transparent bg-transparent px-3 text-sm text-muted-foreground transition placeholder:text-muted-foreground/70 hover:border-ink/10 focus-visible:border-primary focus-visible:text-foreground focus-visible:outline-none"
         />
       </div>
     </Reorder.Item>

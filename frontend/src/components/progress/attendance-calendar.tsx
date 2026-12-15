@@ -36,7 +36,7 @@ export function AttendanceCalendar({ memberId }: { memberId?: string }) {
       ) : (
         <div>
           <div className="flex gap-1.5 overflow-x-auto pb-1 sm:gap-2" role="img" aria-label={`${data?.last30Days ?? 0} visits in the last 30 days`}>
-            <div className="grid shrink-0 grid-rows-7 gap-1.5 pr-1 text-[10px] text-muted-foreground sm:gap-2">
+            <div className="grid shrink-0 grid-rows-7 gap-1.5 pr-1 text-[11px] text-muted-foreground sm:gap-2">
               {ROW_LABELS.map((label, i) => (
                 <span key={i} className="flex h-4 items-center sm:h-5">
                   {label}

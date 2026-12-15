@@ -261,7 +261,7 @@ export function LandingHero() {
                   </span>
                   <p className="text-sm leading-tight font-bold">
                     {title}
-                    <span className="block font-semibold text-ink/60">{body}</span>
+                    <span className="block font-semibold text-ink/75">{body}</span>
                   </p>
                 </motion.li>
               ))}
@@ -334,14 +334,14 @@ export function LandingHero() {
                   y: { delay: 2 + i * 0.4, duration: 5 + i, repeat: Infinity, ease: "easeInOut" },
                 }}
               >
-                <p className="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] text-ink/60 uppercase sm:text-[11px]">
+                <p className="flex items-center justify-between text-[11px] font-bold tracking-[0.14em] text-ink/75 uppercase sm:text-[12px]">
                   {label}
                   <Icon className="size-3.5 text-primary" aria-hidden />
                 </p>
                 <p className="font-display mt-1 text-2xl text-primary sm:text-3xl">
                   <CountUp value={value} />
                 </p>
-                <p className="text-[11px] font-semibold text-ink/60 sm:text-xs">{note}</p>
+                <p className="text-[12px] font-semibold text-ink/75 sm:text-xs">{note}</p>
               </motion.div>
             ))}
           </div>
@@ -352,12 +352,12 @@ export function LandingHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.4, type: "spring", stiffness: 110, damping: 18 }}
           >
-            <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-ink/60 uppercase">
+            <p className="flex items-center gap-2 text-[12px] font-bold tracking-[0.14em] text-ink/75 uppercase">
               <HeartPulse className={cn("size-3.5 text-primary", camera.animate && "hero-beat")} aria-hidden />
               Heart rate
             </p>
             <p className="font-display mt-1 text-3xl">
-              <LiveBpm animate={camera.animate} /> <span className="text-sm font-bold text-ink/60">BPM</span>
+              <LiveBpm animate={camera.animate} /> <span className="text-sm font-bold text-ink/75">BPM</span>
             </p>
             <svg viewBox="0 0 96 34" className="mt-1 h-9 w-full" aria-hidden>
               <motion.path
@@ -390,21 +390,21 @@ export function LandingHero() {
                 />
               )}
             </svg>
-            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-ink/60">
+            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-ink/75">
               <span className="size-1.5 rounded-full bg-primary" aria-hidden />
               Optimal zone
             </p>
           </motion.div>
         </div>
         {/* Below the panel, clear of the photo even when scrolling zooms it. */}
-        <p className="relative z-10 mx-auto mt-10 max-w-[640px] text-right text-[10px] font-semibold tracking-wide text-ink/40 uppercase">App preview · example numbers</p>
+        <p className="relative z-10 mx-auto mt-10 max-w-[640px] text-right text-[11px] font-semibold tracking-wide text-ink/60 uppercase">App preview · example numbers</p>
         </div>
       </div>
 
       {/* Scroll cue: the worlds below are the rest of the story. */}
       <a
         href="#members"
-        className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-ink/50 uppercase transition hover:text-ink lg:flex"
+        className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-bold tracking-[0.3em] text-ink/70 uppercase transition hover:text-ink lg:flex"
       >
         <span className="flex h-9 w-5 justify-center rounded-full border-2 border-current pt-1.5">
           <span className="hero-scroll-dot size-1.5 rounded-full bg-primary" />

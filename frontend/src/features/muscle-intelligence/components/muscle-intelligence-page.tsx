@@ -90,7 +90,7 @@ function Legend() {
 
 function RoleTag({ role }: { role: Involvement }) {
   return (
-    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", role === "primary" ? "bg-primary/15 text-accent-text" : "bg-amber-400/15 text-amber-300")}>
+    <span className={cn("rounded-full px-2 py-0.5 text-[12px] font-semibold", role === "primary" ? "bg-primary/15 text-accent-text" : "bg-amber-400/15 text-amber-300")}>
       {role === "primary" ? "Primary" : "Secondary"}
     </span>
   );
