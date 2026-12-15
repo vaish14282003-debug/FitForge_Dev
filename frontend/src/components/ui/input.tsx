@@ -32,7 +32,7 @@ export function PasswordInput({ className, ...props }: Omit<React.ComponentProps
         aria-pressed={visible}
         className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
       >
-        <Icon className="size-[18px]" aria-hidden />
+        <Icon key={String(visible)} className="pop-in size-[18px]" aria-hidden />
       </button>
     </div>
   );

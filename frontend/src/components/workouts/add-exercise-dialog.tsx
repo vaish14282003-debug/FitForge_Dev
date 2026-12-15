@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -28,6 +28,9 @@ export function AddExerciseDialog({ open, onClose }: { open: boolean; onClose: (
   const uploadImage = useUploadExerciseImage();
   const toast = useToast();
   const [image, setImage] = useState<File | null>(null);
+  // A preview of the chosen photo; the temporary link is released when it changes or the form closes.
+  const preview = useMemo(() => (image ? URL.createObjectURL(image) : null), [image]);
+  useEffect(() => () => (preview ? URL.revokeObjectURL(preview) : undefined), [preview]);
   const {
     register,
     handleSubmit,
@@ -96,13 +99,19 @@ export function AddExerciseDialog({ open, onClose }: { open: boolean; onClose: (
           />
         </Field>
         <Field label="Photo" htmlFor="ex-image" hint="Optional. JPG, PNG or WebP up to 5 MB, e.g. the machine or the starting position.">
-          <input
-            id="ex-image"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => setImage(e.target.files?.[0] ?? null)}
-            className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-full file:border-0 file:bg-ink/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-ink/15"
-          />
+          <div>
+            <input
+              id="ex-image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+              className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-full file:border-0 file:bg-ink/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-ink/15"
+            />
+            {preview && (
+              // eslint-disable-next-line @next/next/no-img-element -- a local preview of the chosen file
+              <img key={preview} src={preview} alt="" className="pop-in mt-3 h-28 w-auto max-w-full rounded-2xl object-cover ring-1 ring-ink/10" />
+            )}
+          </div>
         </Field>
         <FormError message={createExercise.error?.message} />
         <div className="flex justify-end gap-2">

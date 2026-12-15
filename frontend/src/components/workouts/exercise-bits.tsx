@@ -1,9 +1,11 @@
 "use client";
 
+import { useId } from "react";
 import { Search } from "lucide-react";
 import type { Exercise, MuscleGroup } from "@/lib/types";
 import { MUSCLE_GROUPS, MUSCLE_ICONS, equipmentLabel, muscleLabel } from "@/lib/workout";
 import { cn } from "@/lib/utils";
+import { SlidePill } from "@/components/motion/slide-pill";
 
 export function MuscleIconTile({ group, className, imageUrl }: { group: MuscleGroup; className?: string; imageUrl?: string | null }) {
   const Icon = MUSCLE_ICONS[group];
@@ -66,8 +68,9 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
 
 export function MuscleChips({ value, onChange }: { value: MuscleGroup | null; onChange: (v: MuscleGroup | null) => void }) {
   const chips: { value: MuscleGroup | null; label: string }[] = [{ value: null, label: "All" }, ...MUSCLE_GROUPS];
+  const group = useId();
   return (
-    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter by muscle group">
+    <div className="isolate -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter by muscle group">
       {chips.map((chip) => {
         const active = chip.value === value;
         return (
@@ -77,12 +80,13 @@ export function MuscleChips({ value, onChange }: { value: MuscleGroup | null; on
             aria-pressed={active}
             onClick={() => onChange(chip.value)}
             className={cn(
-              "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition duration-200",
+              "relative shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-300",
               active
-                ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_20px_-8px_var(--primary)]"
+                ? "border-transparent text-primary-foreground"
                 : "border-ink/10 bg-ink/[0.04] text-muted-foreground hover:border-ink/20 hover:text-foreground",
             )}
           >
+            {active && <SlidePill group={`muscles-${group}`} className="-inset-px bg-primary shadow-[0_6px_20px_-8px_var(--primary)]" />}
             {chip.label}
           </button>
         );
