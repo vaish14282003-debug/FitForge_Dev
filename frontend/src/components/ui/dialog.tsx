@@ -51,7 +51,7 @@ export function Dialog({ open, onClose, title, description, className, children 
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          <div className="overflow-y-auto p-6">{children}</div>
+          <div className="dialog-body overflow-y-auto p-6">{children}</div>
         </div>
       )}
     </dialog>

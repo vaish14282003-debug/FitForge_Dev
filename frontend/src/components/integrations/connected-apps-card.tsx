@@ -36,6 +36,7 @@ function ProviderRow({ integration }: { integration: Integration }) {
       {connection ? (
         <>
           <p className="text-muted-foreground">
+            <span className="live-dot mr-2 inline-block size-2 rounded-full bg-emerald-400 align-middle" aria-hidden />
             <span className="font-semibold text-foreground">{name}</span> is connected
             {connection.displayName ? (
               <>

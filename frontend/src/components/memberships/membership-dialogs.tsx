@@ -80,7 +80,7 @@ export function HistoryDialog({ member, onClose }: { member: { id: string; name:
       ) : history.data?.length === 0 ? (
         <p className="text-sm text-muted-foreground">No memberships yet.</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="cascade space-y-2">
           {history.data?.map((m) => (
             <li key={m.id} className="rounded-2xl border border-ink/10 bg-ink/[0.03] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">

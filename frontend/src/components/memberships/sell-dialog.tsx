@@ -11,6 +11,7 @@ import { useMembershipPlans, useRenewMembership, useSellMembership } from "@/hoo
 import { addDay, durationLabel, formatDay, formatINR, previewEnd } from "@/lib/membership";
 import type { PaymentMethod, RosterEntry } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SlidePill } from "@/components/motion/slide-pill";
 
 const todayKey = () => new Date().toLocaleDateString("en-CA");
 
@@ -85,12 +86,12 @@ function SellForm({ entry, onDone }: { entry: RosterEntry; onDone: () => void })
                 onClick={() => setPlanId(p.id)}
                 aria-pressed={selected}
                 className={cn(
-                  "relative rounded-2xl border p-4 text-left transition",
-                  selected ? "border-primary bg-primary/10" : "border-ink/10 bg-ink/[0.03] hover:border-ink/25",
+                  "relative rounded-2xl border p-4 text-left transition duration-300",
+                  selected ? "picked-lift border-primary bg-primary/10" : "border-ink/10 bg-ink/[0.03] hover:border-ink/25",
                 )}
               >
                 {selected && (
-                  <span className="absolute top-3 right-3 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <span className="pop-in absolute top-3 right-3 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
                     <Check className="size-3" aria-hidden />
                   </span>
                 )}
@@ -115,7 +116,7 @@ function SellForm({ entry, onDone }: { entry: RosterEntry; onDone: () => void })
 
       <div>
         <p className="mb-3 text-sm font-medium">Payment</p>
-        <div className="mb-3 flex rounded-full border border-ink/10 bg-ink/5 p-1" role="radiogroup" aria-label="Payment status">
+        <div className="isolate mb-3 flex rounded-full border border-ink/10 bg-ink/5 p-1" role="radiogroup" aria-label="Payment status">
           {[
             [true, "Paid now"],
             [false, "Pay later"],
@@ -126,8 +127,9 @@ function SellForm({ entry, onDone }: { entry: RosterEntry; onDone: () => void })
               role="radio"
               aria-checked={paid === value}
               onClick={() => setPaid(value as boolean)}
-              className={cn("flex-1 rounded-full py-2 text-sm font-medium transition", paid === value ? "bg-ink text-paper" : "text-muted-foreground")}
+              className={cn("relative flex-1 rounded-full py-2 text-sm font-medium transition", paid === value ? "text-paper" : "text-muted-foreground")}
             >
+              {paid === value && <SlidePill group="sell-payment" className="bg-ink" />}
               {label as string}
             </button>
           ))}
