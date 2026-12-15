@@ -88,13 +88,14 @@ export function BodyMap({ side, selected, onSelect, counts }: BodyMapProps) {
   return (
     <svg viewBox="0 0 200 440" className="mx-auto h-auto w-full max-w-[260px]" role="group" aria-label={`${side === "front" ? "Front" : "Back"} of the body`}>
       <Silhouette />
-      {REGIONS[side].map((region) => {
+      {REGIONS[side].map((region, index) => {
         const active = selected === region.group;
         const count = counts?.[region.group];
         const name = `${region.label}${count !== undefined ? `, ${count} exercise${count === 1 ? "" : "s"}` : ""}`;
         return (
           <g
-            key={region.id}
+            key={`${side}-${region.id}`}
+            style={{ animationDelay: `${index * 45}ms` }}
             role="button"
             tabIndex={0}
             aria-pressed={active}
@@ -107,8 +108,8 @@ export function BodyMap({ side, selected, onSelect, counts }: BodyMapProps) {
               }
             }}
             className={cn(
-              "cursor-pointer outline-none transition-[fill,stroke] duration-200",
-              active ? "fill-primary stroke-ink/70" : "fill-ink/[0.14] stroke-ink/20 hover:fill-primary/50 focus-visible:fill-primary/50",
+"region-in cursor-pointer outline-none transition-[fill,stroke] duration-200",
+              active ? "muscle-glow fill-primary stroke-ink/70" : "fill-ink/[0.14] stroke-ink/20 hover:fill-primary/50 focus-visible:fill-primary/50",
             )}
             strokeWidth={active ? 1.5 : 1}
           >

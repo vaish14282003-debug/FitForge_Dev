@@ -54,7 +54,7 @@ export function AvailabilityEditor({ initial }: { initial: Availability }) {
               <div className="flex flex-1 flex-col gap-2">
                 {blocks.length === 0 && <span className="pt-2 text-sm text-muted-foreground">Off</span>}
                 {blocks.map((b) => (
-                  <div key={b.i} className="flex items-center gap-2">
+                  <div key={b.i} className="slide-in flex items-center gap-2">
                     <input type="time" value={b.start} onChange={(e) => update(b.i, { start: e.target.value })} aria-label={`${WEEKDAYS[day]} start`} className={timeClass} />
                     <span className="text-muted-foreground">–</span>
                     <input type="time" value={b.end} onChange={(e) => update(b.i, { end: e.target.value })} aria-label={`${WEEKDAYS[day]} end`} className={timeClass} />

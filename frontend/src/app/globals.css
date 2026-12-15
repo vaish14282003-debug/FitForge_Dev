@@ -1212,3 +1212,79 @@ textarea[aria-invalid="true"],
     animation: none;
   }
 }
+
+/* ---- Muscle map, workout detail, hours editor ---- */
+
+/* Muscle regions fade in one after another when the body side changes (delay set inline). */
+.region-in {
+  animation: region-in 0.5s ease-out both;
+}
+@keyframes region-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The selected muscle glows and breathes. */
+.muscle-glow {
+  animation: muscle-glow 2.2s ease-in-out infinite;
+}
+@keyframes muscle-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px color-mix(in oklab, var(--primary) 60%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px var(--primary));
+  }
+}
+
+/* A new row (an added hours block, a picked tick) slides in from the left. */
+.slide-in {
+  animation: slide-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A PR badge with a light glinting across it. */
+.pr-glint {
+  position: relative;
+  overflow: hidden;
+}
+.pr-glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: pr-glint 3s ease-in-out 0.8s infinite;
+}
+@keyframes pr-glint {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .region-in,
+  .muscle-glow,
+  .slide-in,
+  .pr-glint::after {
+    animation: none;
+  }
+}

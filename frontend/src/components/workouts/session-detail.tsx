@@ -37,14 +37,14 @@ export function SessionDetail({ session }: { session: WorkoutSession }) {
   return (
     <div className="space-y-5">
       <SessionStats session={session} />
-      <ol className="space-y-3">
+      <ol className="cascade space-y-3">
         {session.entries.map((entry, i) => (
           <li key={`${entry.exercise}-${i}`} className="rounded-2xl border border-ink/10 bg-ink/[0.03] p-4">
             <div className="flex items-center gap-3">
               <MuscleIconTile group={entry.muscleGroup} className="size-9" />
               <p className="min-w-0 flex-1 truncate font-semibold">{entry.exerciseName}</p>
               {prIds.has(entry.exercise) && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
+                <span className="pr-glint inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
                   <Trophy className="size-3" aria-hidden />
                   PR
                 </span>
@@ -54,7 +54,7 @@ export function SessionDetail({ session }: { session: WorkoutSession }) {
               {entry.sets
                 .filter((set) => set.done)
                 .map((set, si) => (
-                  <span key={si} className="rounded-xl bg-primary/10 px-3 py-1.5 text-sm tabular-nums">
+                  <span key={si} className="pop-in rounded-xl bg-primary/10 px-3 py-1.5 text-sm tabular-nums" style={{ animationDelay: `${0.25 + i * 0.07 + si * 0.06}s` }}>
                     {set.weight ? `${set.weight} kg × ${set.reps}` : `${set.reps} reps`}
                   </span>
                 ))}

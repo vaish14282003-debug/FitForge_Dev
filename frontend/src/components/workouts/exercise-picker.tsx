@@ -30,7 +30,7 @@ export function ExercisePicker({ open, onClose, onPick, pickedIds, dayName }: Ex
       <div className="space-y-4">
         <SearchBox value={q} onChange={setQ} placeholder="Search exercises" />
         <MuscleChips value={muscleGroup} onChange={setMuscleGroup} />
-        <ul className="-mx-2 max-h-[45vh] space-y-1 overflow-y-auto px-2">
+        <ul className="cascade -mx-2 max-h-[45vh] space-y-1 overflow-y-auto px-2">
           {(exercises ?? []).map((exercise) => {
             const picked = pickedIds.has(exercise.id);
             return (
@@ -55,7 +55,7 @@ export function ExercisePicker({ open, onClose, onPick, pickedIds, dayName }: Ex
                     )}
                     aria-hidden
                   >
-                    {picked ? <Check className="size-4" /> : <Plus className="size-4" />}
+                    {picked ? <Check key="picked" className="pop-in size-4" /> : <Plus key="add" className="size-4" />}
                   </span>
                 </button>
               </li>
