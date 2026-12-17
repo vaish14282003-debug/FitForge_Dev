@@ -13,6 +13,19 @@ export type EstimatedItem = {
   protein: number;
   carbs: number;
   fat: number;
+  /** How the amount was described, so the app can ask about whatever was left out. */
+  quantity: number;
+  quantityGiven: boolean;
+  unit: string | null;
+  /** 0.7 for "small", 1.4 for "large", else 1. */
+  size: number;
+  sizeGiven: boolean;
+  /** Grams in one unit, before any size word. */
+  gramsEach: number;
+  /** "without sugar" → ["sugar"]. */
+  without: string[];
+  /** How it follows the item before it: "dal with ghee", "egg omelette" (same phrase), or a new item. */
+  link: "with" | "same" | "new";
 };
 
 export type Estimate = {
@@ -52,6 +65,8 @@ const DEFAULT_GRAMS: Partial<Record<keyof Portions, number>> = { bowl: 150, cup:
 const FILLER = new Set(["of", "the", "some", "with", "and", "x", "small", "medium", "large", "big", "full", "my", "had", "ate", "for", "in", "on"]);
 const SIZE = { small: 0.7, large: 1.4, big: 1.4 } as Record<string, number>;
 
+const WITHOUT = /\b(?:without|no|zero)\s+(sugar|oil|ghee|butter|cream|milk|cheese|peanuts?)\b/g;
+
 const singular = (w: string) => w.replace(/(?<=[a-z]{3})(ies)$/, "y").replace(/(?<=[a-z]{3})(es|s)$/, "");
 const words = (text: string) => text.toLowerCase().match(/[a-z]+|\d+(?:[./]\d+)?/g) ?? [];
 
@@ -83,10 +98,38 @@ const unitOf = (token: string) => UNIT_WORDS.find(([re]) => re.test(token))?.[1]
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const pretty = (n: number) => (Number.isInteger(n) ? String(n) : n === 0.5 ? "½" : n === 0.25 ? "¼" : String(round1(n)));
 
+/** Whether a name is, in full, a food in the list ("dal tadka"), not just a phrase containing one. */
+export const isKnownFood = (name: string) => {
+  const plain = words(name).map(singular).join(" ");
+  return INDEX.some(({ alias }) => alias.join(" ") === plain);
+};
+
+/** The food a name refers to, if the list has one. */
+export const lookUpFood = (name: string): Food | null => findFood(words(name))?.food ?? null;
+
+/** Splits foods typed with nothing between them: "dal chawal 2 roti" → "dal", "chawal", "2 roti". */
+function splitFoods(tokens: string[]): string[][] {
+  const spans: [number, number][] = [];
+  const search = (from: number, to: number) => {
+    const match = findFood(tokens.slice(from, to));
+    if (!match) return;
+    const start = from + match.start;
+    search(from, start);
+    spans.push([start, start + match.length]);
+    search(start + match.length, to);
+  };
+  search(0, tokens.length);
+  if (spans.length < 2) return [tokens];
+  const trailing = tokens.slice(spans.at(-1)![1]);
+  // Amounts usually come first ("2 roti"), but some people write them after ("rice 200 g dal 1 bowl").
+  const after = spans[0][0] === 0 && trailing.some((t) => parseNumber(t) !== null);
+  return spans.map(([start, end], i) =>
+    after ? tokens.slice(start, spans[i + 1]?.[0]) : [...tokens.slice(spans[i - 1]?.[1] ?? 0, end), ...(i === spans.length - 1 ? trailing : [])],
+  );
+}
+
 /** One piece of a meal ("2 roti"). */
-function estimatePart(text: string): EstimatedItem | null {
-  // "200g" → "200 g", "2x" → "2 x".
-  const tokens = words(text.replace(/(\d)([a-z])/gi, "$1 $2"));
+function estimatePart(tokens: string[], without: string[]): EstimatedItem | null {
   const match = findFood(tokens);
   if (!match) return null;
   const { food } = match;
@@ -103,27 +146,35 @@ function estimatePart(text: string): EstimatedItem | null {
     if (u && !unit) unit = u;
     if (SIZE[token]) size = SIZE[token];
   }
+  const quantityGiven = quantity !== null;
   quantity ??= 1;
 
   let grams: number;
   let amount: string;
+  let gramsEach: number;
   if (unit === "g" || unit === "ml") {
+    gramsEach = 1;
+    size = 1;
     grams = quantity;
     amount = `${pretty(quantity)} ${unit}`;
   } else if (unit === "kg" || unit === "l") {
+    gramsEach = 1000;
+    size = 1;
     grams = quantity * 1000;
     amount = `${pretty(quantity)} ${unit}`;
   } else if (unit && unit !== "serving") {
-    grams = quantity * (food.portions[unit] ?? DEFAULT_GRAMS[unit] ?? food.portions.serving ?? 100) * size;
+    gramsEach = food.portions[unit] ?? DEFAULT_GRAMS[unit] ?? food.portions.serving ?? 100;
+    grams = quantity * gramsEach * size;
     amount = `${pretty(quantity)} ${unit}`;
   } else {
-    grams = quantity * (food.portions.serving ?? 100) * size;
+    gramsEach = food.portions.serving ?? 100;
+    grams = quantity * gramsEach * size;
     amount = `${pretty(quantity)} ${food.unit}`;
   }
 
   const [kcal, protein, carbs, fat] = food.per100.map((v) => (v * grams) / 100);
   return {
-    text: text.trim(),
+    text: tokens.join(" "),
     food: food.name,
     amount,
     grams: Math.round(grams),
@@ -131,6 +182,14 @@ function estimatePart(text: string): EstimatedItem | null {
     protein: round1(protein),
     carbs: round1(carbs),
     fat: round1(fat),
+    quantity,
+    quantityGiven,
+    unit,
+    size,
+    sizeGiven: tokens.some((t) => t in SIZE || t === "medium"),
+    gramsEach,
+    without,
+    link: "new",
   };
 }
 
@@ -138,14 +197,22 @@ function estimatePart(text: string): EstimatedItem | null {
 export function estimateMeal(text: string): Estimate {
   const parts = text
     .toLowerCase()
-    .split(/,|;|\+|\n|&|\band\b(?!\s+(?:a\s+)?half)|\bwith\b/)
-    .map((p) => p.trim())
-    .filter((p) => p && !words(p).every((w) => FILLER.has(w)));
+    .split(/,|;|\+|\n|&|\band\b(?!\s+(?:a\s+)?half)|(?=\bwith\b)/)
+    .map((p) => ({ linked: /^\s*with\b/.test(p), part: p.replace(/^\s*with\b/, "").trim() }))
+    .filter(({ part }) => part && !words(part).every((w) => FILLER.has(w)));
   const items: EstimatedItem[] = [];
   const unmatched: string[] = [];
-  for (const part of parts) {
-    const item = estimatePart(part);
-    if (item) items.push(item);
+  for (const { part, linked } of parts) {
+    const without = [...part.matchAll(WITHOUT)].map((m) => singular(m[1]));
+    // "200g" → "200 g", "2x" → "2 x".
+    const tokens = words(part.replace(WITHOUT, " ").replace(/(\d)([a-z])/gi, "$1 $2"));
+    if (without.length && !tokens.some((t) => !FILLER.has(t))) {
+      // "tea, no sugar": it belongs to the food before it.
+      items.at(-1)?.without.push(...without);
+      continue;
+    }
+    const found = splitFoods(tokens).map((t) => estimatePart(t, [...without]));
+    if (found[0]) items.push(...found.filter((i) => i !== null).map((i, n) => ({ ...i, link: n > 0 ? ("same" as const) : linked ? ("with" as const) : i.link })));
     else unmatched.push(part);
   }
   const sum = (key: "calories" | "protein" | "carbs" | "fat") => items.reduce((n, i) => n + i[key], 0);

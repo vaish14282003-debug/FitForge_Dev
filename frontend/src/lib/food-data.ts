@@ -1,9 +1,9 @@
 // FitForge's built-in food list: typical nutrition values for common foods, so logging a meal can
 // fill in calories and macros by itself. Free, offline, no outside service.
 //
-// Values are per 100 g (or 100 ml for drinks) for a typical home or restaurant preparation, rounded,
-// from standard food-composition tables (IFCT / USDA). Real dishes vary with recipe and portion,
-// so the app presents them as estimates the person can adjust.
+// Values are per 100 g (or 100 ml for drinks): rounded, typical figures for a home or restaurant
+// preparation. They are estimates, not looked up record by record. Dishes with a recipe in
+// meal-recipes.ts are worked out from their ingredients instead, which do cite USDA records.
 
 /** Grams (or ml) in one of each portion word, for this food. `serving` is "one" with no unit. */
 export type Portions = Partial<Record<"serving" | "piece" | "bowl" | "cup" | "plate" | "slice" | "glass" | "tbsp" | "tsp" | "scoop" | "handful" | "can" | "packet", number>>;

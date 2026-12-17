@@ -1860,6 +1860,21 @@ module.exports = {
         responses: { 204: { description: 'Deleted' }, 401: unauthorized, 403: forbidden, 404: errorResponse('Conversation not found') },
       },
     },
+    '/ai/meal': {
+      post: {
+        tags: ['AI coach'],
+        summary: 'Read a typed meal into foods and amounts',
+        description: 'Members only. Body `{ text }` (up to 200 characters). Says what was eaten and which amounts were given; it never returns calories or macros. `reading` is null with the free engines, and with `unavailable: true` when the AI model could not answer; the app then reads the meal itself.',
+        responses: {
+          200: { description: '`{ reading: { foods: [{ name, quantity, unit, size, without, ingredients }] } | null }`' },
+          400: badRequest,
+          401: unauthorized,
+          403: forbidden,
+          429: errorResponse('Hourly AI limit reached'),
+          503: errorResponse('AI features are not set up on this server'),
+        },
+      },
+    },
     '/ai/chat': {
       post: {
         tags: ['AI coach'],

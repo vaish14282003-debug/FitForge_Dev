@@ -6,3 +6,6 @@ node_modules/
 *.log
 coverage/
 backend/uploads/
+# Editor swap files can hold a copy of .env
+*.swp
+*.swo

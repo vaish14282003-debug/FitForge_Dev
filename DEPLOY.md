@@ -141,7 +141,7 @@ Three AI features, on by default and free:
 
 Nothing needs to be set on Render for the free coach. `AI_ENABLED=false` hides the features.
 
-With Claude, what is sent to Anthropic: the plan, the member's workouts, personal records, body
+With Claude, what is sent to Anthropic: meal descriptions typed into Nutrition, the plan, the member's workouts, personal records, body
 weight entries, goal, age and height, and the gym's exercise names. Never email addresses, phone
 numbers or other members' data. With the built-in coach and Ollama nothing leaves your servers.
 

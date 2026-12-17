@@ -41,6 +41,8 @@ const chatter = authorize(P.WORKOUT_LOG);
 router.get('/conversations', chatter, controller.listConversations);
 router.get('/conversations/:id', chatter, byId, controller.getConversation);
 router.delete('/conversations/:id', chatter, byId, controller.deleteConversation);
+// Reads a typed meal into foods and amounts (no nutrition numbers).
+router.post('/meal', chatter, aiLimiter, validate({ body: schemas.meal }), controller.readMeal);
 router.post('/chat', chatter, aiLimiter, validate({ body: schemas.chat }), controller.chat);
 
 module.exports = router;

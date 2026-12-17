@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError, fallbackMessage } from "@/lib/api";
 import { fetchWithWake } from "@/lib/wake";
+import type { MealReading } from "@/lib/meal-breakdown";
 import type { AiConversation, AiConversationSummary, PlanExplanation, ProgressInsights, Saved } from "@/lib/types";
 
 /** Whether the server has the AI coach switched on. Everything AI hides when it isn't. */
@@ -67,6 +68,26 @@ export function useAnalyseProgress(memberId?: string) {
     mutationFn: () =>
       api<{ insights: Saved<ProgressInsights> }>("/ai/progress", { method: "POST", body: memberId ? { member: memberId } : {} }),
     onSuccess: ({ insights }) => queryClient.setQueryData(progressKey(memberId), insights),
+  });
+}
+
+// ---- Meal reader ----
+
+const MEAL_WAIT_MS = 20_000;
+
+/**
+ * Asks the AI model (Claude only) what a typed meal contains. Fails if it can't answer, or takes
+ * too long: the app has its own reader, so nobody should be kept waiting.
+ */
+export function useReadMeal() {
+  return useMutation({
+    mutationFn: async (text: string) => {
+      const tooLong = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The AI reader took too long")), MEAL_WAIT_MS));
+      const answer = api<{ reading: MealReading | null }>("/ai/meal", { method: "POST", body: { text } });
+      const { reading } = await Promise.race([answer, tooLong]);
+      if (!reading) throw new Error("The AI reader isn't available");
+      return reading;
+    },
   });
 }
 

@@ -107,3 +107,31 @@ test("the installed app opens pages without signal @mobile", async ({ page, cont
   await expect(page.getByRole("link", { name: /^Start (this )?workout$/ }).first()).toBeVisible();
   await context.setOffline(false);
 });
+
+test("adding a meal asks for missing portions and shows the numbers before saving @mobile", async ({ page }) => {
+  // The save is answered here, so this test never writes to the diary.
+  let saved: Record<string, unknown> | undefined;
+  await page.route("**/api/nutrition/entries", async (route) => {
+    saved = route.request().postDataJSON();
+    await route.fulfill({ status: 201, json: {} });
+  });
+  await page.goto("/nutrition");
+  const addButton = page.getByRole("button", { name: "Add", exact: true }).first();
+  // Clear of the tab bar that floats over the bottom of the page on phones.
+  await addButton.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await addButton.click();
+  const dialog = page.locator("dialog[open]");
+  await dialog.getByLabel("What did you eat?").fill("Paneer bhurji with 2 rotis");
+  await dialog.getByRole("button", { name: "Continue" }).click();
+
+  await expect(dialog.getByRole("heading", { name: "Let's confirm your portions" })).toBeVisible();
+  await dialog.getByRole("button", { name: "50 g", exact: true }).click();
+  await dialog.getByRole("button", { name: "1 tsp", exact: true }).click();
+  await dialog.getByRole("button", { name: /^Medium/ }).click();
+  await dialog.getByRole("button", { name: "See nutrition" }).click();
+
+  await expect(dialog.getByText("Portions confirmed")).toBeVisible();
+  expect(saved).toBeUndefined();
+  await dialog.getByRole("button", { name: "Confirm and add" }).click();
+  await expect.poll(() => saved).toMatchObject({ meal: "BREAKFAST", name: "Paneer bhurji with 2 rotis", calories: 440 });
+});

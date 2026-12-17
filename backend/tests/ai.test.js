@@ -142,6 +142,44 @@ describe('progress intelligence', () => {
   });
 });
 
+describe('meal reader', () => {
+  const food = { name: 'Roti', quantity: 2, unit: null, size: null, without: [], ingredients: [] };
+
+  it('passes the meal to Claude as data and keeps its answer within sensible limits', async () => {
+    const generate = jest.spyOn(ai, 'generateJson').mockResolvedValue({
+      foods: [
+        food,
+        { ...food, name: 'Quinoa salad', quantity: -4, ingredients: [{ name: 'Quinoa', grams: 80 }, { name: 'Oil', grams: 99999 }] },
+        { ...food, name: '  ' },
+      ],
+    });
+    const res = await client.agent.post('/api/ai/meal').send({ text: 'two rotis and "quinoa" salad' });
+    expect(res.status).toBe(200);
+    expect(res.body.reading.foods).toEqual([
+      food,
+      { ...food, name: 'Quinoa salad', quantity: null, ingredients: [{ name: 'Quinoa', grams: 80 }] },
+    ]);
+    expect(generate.mock.calls[0][0].prompt).toBe('The meal: "two rotis and \\"quinoa\\" salad"');
+  });
+
+  it('lets the app carry on by itself when Claude cannot answer', async () => {
+    jest.spyOn(ai, 'generateJson').mockRejectedValue(new Error('busy'));
+    const res = await client.agent.post('/api/ai/meal').send({ text: 'dal' });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ reading: null, unavailable: true });
+  });
+
+  it('is for members, needs a meal, and leaves the reading to the app with the free engine', async () => {
+    expect((await trainer.agent.post('/api/ai/meal').send({ text: 'dal' })).status).toBe(403);
+    expect((await client.agent.post('/api/ai/meal').send({ text: ' ' })).status).toBe(400);
+    expect((await client.agent.post('/api/ai/meal').send({ text: 'x'.repeat(201) })).status).toBe(400);
+    for (const engine of ['free', 'ollama']) {
+      jest.replaceProperty(env, 'ai', { ...env.ai, engine });
+      expect((await client.agent.post('/api/ai/meal').send({ text: 'dal' })).body).toEqual({ reading: null });
+    }
+  });
+});
+
 describe('fitness assistant', () => {
   it('streams an answer grounded in the member data and saves the conversation', async () => {
     await logBench(50);

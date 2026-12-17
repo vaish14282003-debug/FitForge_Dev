@@ -110,6 +110,52 @@ async function analyseProgress(req, res) {
   res.json({ insights: saved(insight) });
 }
 
+// ---- Meal reader ----
+
+const clip = (text, max) => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const between = (n, min, max) => Number.isFinite(n) && n > min && n <= max;
+
+/** Keeps a model's reading within what a real meal could be, whatever it answered. */
+function tidyReading({ foods = [] }) {
+  return {
+    foods: foods
+      .map((f) => ({
+        ...f,
+        name: clip(f.name, 60),
+        quantity: between(f.quantity, 0, 5000) ? f.quantity : null,
+        ingredients: f.ingredients
+          .map((i) => ({ name: clip(i.name, 60), grams: i.grams }))
+          .filter((i) => i.name && between(i.grams, 0, 1000))
+          .slice(0, 8),
+      }))
+      .filter((f) => f.name)
+      .slice(0, 15),
+  };
+}
+
+/**
+ * What a typed meal contains, when Claude is the engine. `reading` is null with the free engines:
+ * the app then uses its own built-in reader, which needs no server. It does the same when Claude
+ * can't answer (`unavailable`), so a problem there never stops someone logging a meal.
+ */
+async function readMeal(req, res) {
+  ai.assertEnabled();
+  let reading;
+  try {
+    reading = await ai.generateJson({
+      system: prompts.MEAL_SYSTEM,
+      prompt: `The meal: ${JSON.stringify(req.valid.body.text)}`,
+      schema: prompts.MEAL_SCHEMA,
+      effort: 'low',
+      local: () => null,
+    });
+  } catch (error) {
+    logger.warn(`Meal reader unavailable: ${error.message}`);
+    return res.json({ reading: null, unavailable: true });
+  }
+  res.json({ reading: reading && tidyReading(reading) });
+}
+
 // ---- AI fitness assistant ----
 
 async function listConversations(req, res) {
@@ -235,6 +281,7 @@ module.exports = {
   explainPlan,
   getProgressInsights,
   analyseProgress,
+  readMeal,
   listConversations,
   getConversation,
   deleteConversation,
