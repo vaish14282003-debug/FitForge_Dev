@@ -163,7 +163,7 @@ function SellForm({ entry, onDone }: { entry: RosterEntry; onDone: () => void })
       )}
 
       <FormError message={mutation.error?.message} />
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>

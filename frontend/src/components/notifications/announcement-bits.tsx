@@ -105,7 +105,7 @@ function AnnouncementForm({ onDone }: { onDone: () => void }) {
         </label>
       </div>
       <FormError message={create.error?.message} />
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>
@@ -183,7 +183,7 @@ function MessageForm({ clients, onDone }: { clients: UserRef[]; onDone: () => vo
         <textarea id="msg-body" rows={4} value={body} onChange={(e) => setBody(e.target.value)} maxLength={1000} className={textareaClass} placeholder="Optional details" />
       </Field>
       <FormError message={send.error?.message} />
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>

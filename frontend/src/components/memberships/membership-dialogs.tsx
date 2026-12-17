@@ -24,6 +24,7 @@ export function MarkPaidDialog({ membership, memberName, onClose }: { membership
     <Dialog
       open={!!membership}
       onClose={onClose}
+      variant="compact"
       title="Record payment"
       description={membership ? `${memberName} · ${membership.planName} · ${formatINR(membership.price)}` : undefined}
     >
@@ -32,7 +33,7 @@ export function MarkPaidDialog({ membership, memberName, onClose }: { membership
           <MethodChips value={method} onChange={setMethod} />
           <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Reference (optional)" className={referenceInputClass} />
           <FormError message={markPaid.error?.message} />
-          <div className="flex justify-end gap-2">
+          <div className="sheet-actions flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>
@@ -164,7 +165,7 @@ function PlanForm({ plan, onDone }: { plan: MembershipPlan | null; onDone: () =>
         <Input id="plan-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} placeholder="Optional" />
       </Field>
       <FormError message={save.error?.message} />
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>

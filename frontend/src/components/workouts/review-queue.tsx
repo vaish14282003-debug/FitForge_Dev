@@ -50,7 +50,7 @@ function ReviewDialog({ session, onClose }: { session: WorkoutSession | null; on
             />
           </label>
           <FormError message={review.error?.message} />
-          <div className="flex justify-end gap-2">
+          <div className="sheet-actions flex justify-end gap-2">
             <Button variant="ghost" onClick={close}>
               Later
             </Button>

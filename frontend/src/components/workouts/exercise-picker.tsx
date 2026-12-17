@@ -30,7 +30,7 @@ export function ExercisePicker({ open, onClose, onPick, pickedIds, dayName }: Ex
       <div className="space-y-4">
         <SearchBox value={q} onChange={setQ} placeholder="Search exercises" />
         <MuscleChips value={muscleGroup} onChange={setMuscleGroup} />
-        <ul className="cascade -mx-2 max-h-[45vh] space-y-1 overflow-y-auto px-2">
+        <ul className="cascade -mx-2 space-y-1">
           {(exercises ?? []).map((exercise) => {
             const picked = pickedIds.has(exercise.id);
             return (
@@ -62,7 +62,7 @@ export function ExercisePicker({ open, onClose, onPick, pickedIds, dayName }: Ex
             );
           })}
         </ul>
-        <div className="flex justify-end border-t border-ink/10 pt-4">
+        <div className="sheet-actions flex justify-end">
           <Button onClick={onClose}>Done</Button>
         </div>
       </div>

@@ -120,7 +120,7 @@ export function MealBuilder({ meal, day, onDone }: { meal: Meal; day: string; on
         </Field>
         <NumberFields values={values} onChange={setNumbers} />
         <FormError message={add.error?.message} />
-        <div className="flex justify-between gap-2">
+        <div className="sheet-actions flex justify-between gap-2">
           <Button variant="ghost" onClick={() => (setNumbers(null), setStep("describe"))}>
             <ArrowLeft className="size-4" aria-hidden />
             Back
@@ -155,7 +155,7 @@ export function MealBuilder({ meal, day, onDone }: { meal: Meal; day: string; on
             <p className="mt-1 text-sm text-muted-foreground">Pick what&apos;s closest. Dashed choices are typical portions we&apos;ll use if you skip them.</p>
           </div>
           {notice && <p className="text-sm text-amber-200">{notice}</p>}
-          <ul className="space-y-3">
+          <ul className="divide-y divide-ink/10">
             {breakdown.dishes.map((dish) => (
               <DishPortions
                 key={dish.id}
@@ -166,11 +166,11 @@ export function MealBuilder({ meal, day, onDone }: { meal: Meal; day: string; on
             ))}
           </ul>
           <Unmatched names={breakdown.unmatched} />
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-4">
+          <div className="sheet-actions flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground" aria-live="polite">
               About <span className="text-base font-semibold text-foreground tabular-nums">{summary.calories} kcal</span> so far
             </p>
-            <div className="flex gap-2">
+            <div className="flex gap-2 max-sm:w-full max-sm:justify-between">
               <Button variant="ghost" onClick={() => setStep("describe")}>
                 <ArrowLeft className="size-4" aria-hidden />
                 Back
@@ -278,7 +278,7 @@ function DescribeStep({ text, onChange, loading, notice, onNext, onManual }: Des
           {notice}
         </p>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="sheet-actions flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
         <Button variant="ghost" size="sm" onClick={onManual}>
           <Pencil className="size-4" aria-hidden />
           Enter the numbers myself
@@ -296,7 +296,7 @@ function DishPortions({ dish, onAmount, onRemove }: { dish: MealDish; onAmount: 
   const asked = dish.ingredients.filter((i) => i.options.length > 0);
   const rest = dish.ingredients.filter((i) => i.options.length === 0);
   return (
-    <li className="slide-in rounded-2xl border border-ink/10 bg-ink/[0.03] p-4">
+    <li className="slide-in py-5 first:pt-1">
       <div className="flex items-start justify-between gap-3">
         <p className="font-semibold">
           {dish.name} <span className="text-sm font-normal text-muted-foreground">· {dish.amount}</span>
@@ -485,7 +485,7 @@ function ConfirmStep({ breakdown, summary, numbers, onNumbers, notice, saving, e
       <Unmatched names={breakdown.unmatched} />
       <p className="text-xs text-muted-foreground">An estimate, not a lab measurement. Real values depend on ingredients and how the food was cooked.</p>
       <FormError message={error} />
-      <div className="flex items-center justify-between gap-2 border-t border-ink/10 pt-4">
+      <div className="sheet-actions flex items-center justify-between gap-2">
         <Button variant="ghost" onClick={onBack}>
           <ArrowLeft className="size-4" aria-hidden />
           Back

@@ -73,7 +73,7 @@ function GoalsForm({ goals, onDone }: { goals: NutritionGoals; onDone: () => voi
       </div>
       <p className="text-xs text-muted-foreground">Leave a box empty for no goal. Not sure? Ask your trainer.</p>
       <FormError message={save.error?.message} />
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>
@@ -211,7 +211,7 @@ export default function NutritionPage() {
               const entries = data.log.entries.filter((e) => e.meal === meal.value);
               const kcal = entries.reduce((n, e) => n + e.calories, 0);
               return (
-                <StaggerItem key={meal.value}>
+                <StaggerItem key={meal.value} className="min-w-0">
                 <Card className="h-full">
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-semibold">

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CalendarCheck, Clock } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarCheck, ChevronRight, Clock } from "lucide-react";
 import { FormError } from "@/components/auth/auth-card";
 import { SlotPicker } from "@/components/schedule/slot-picker";
 import { Avatar } from "@/components/ui/avatar";
@@ -15,103 +15,125 @@ import { useBook, useCreateClass, useSlots, type ClassInput } from "@/hooks/use-
 import { dayLabel, formatTime } from "@/lib/schedule";
 import type { Slot, UserRef } from "@/lib/types";
 
-/** Confirms one slot. Trainers booking for a client pass `client`. */
-export function ConfirmBooking({ slot, trainer, client, onClose }: { slot: Slot | null; trainer?: UserRef; client?: UserRef; onClose: () => void }) {
-  const [notes, setNotes] = useState("");
-  const book = useBook();
-  const toast = useToast();
-
-  function close() {
-    setNotes("");
-    book.reset();
-    onClose();
-  }
-
+/** Confirms one slot a member picked on the page. */
+export function ConfirmBooking({ slot, trainer, onClose }: { slot: Slot | null; trainer?: UserRef; onClose: () => void }) {
   return (
-    <Dialog open={!!slot} onClose={close} title="Book this session?" description={client ? `For ${client.name}` : trainer ? `With ${trainer.name}` : undefined}>
-      {slot && (
-        <div className="space-y-5">
-          <div className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-ink/[0.04] p-4">
-            <span className="grid size-12 place-items-center rounded-2xl bg-primary/15 text-accent-text">
-              <CalendarCheck className="size-5" aria-hidden />
-            </span>
-            <div>
-              <p className="font-semibold">{dayLabel(slot.startsAt)}</p>
-              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Clock className="size-3.5" aria-hidden />
-                {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
-              </p>
-            </div>
-            {trainer && <Avatar name={trainer.name} src={trainer.avatarUrl} className="ml-auto" />}
-          </div>
-          <Field label="Anything to focus on?" htmlFor="book-notes" hint="Optional. Your trainer sees this.">
-            <Input id="book-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} placeholder="e.g. Deadlift form check" />
-          </Field>
-          <FormError message={book.error?.message} />
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={close}>
-              Cancel
-            </Button>
-            <Button
-              loading={book.isPending}
-              onClick={() =>
-                book.mutate(
-                  { startsAt: slot.startsAt, memberId: client?.id, notes },
-                  {
-                    onSuccess: () => {
-                      toast({ title: "Session booked", description: `${dayLabel(slot.startsAt)} at ${formatTime(slot.startsAt)}` });
-                      close();
-                    },
-                  },
-                )
-              }
-            >
-              Confirm booking
-            </Button>
-          </div>
-        </div>
-      )}
+    <Dialog variant="compact" open={!!slot} onClose={onClose} title="Book this session?" description={trainer ? `With ${trainer.name}` : undefined}>
+      {slot && <BookingDetails slot={slot} trainer={trainer} backLabel="Cancel" onBack={onClose} onDone={onClose} />}
     </Dialog>
   );
 }
 
-/** Trainers book a session for one of their clients: pick the client, then a slot. */
-export function BookForClientDialog({ open, clients, onClose }: { open: boolean; clients: UserRef[]; onClose: () => void }) {
-  const [clientId, setClientId] = useState("");
-  const [slot, setSlot] = useState<Slot | null>(null);
-  const slots = useSlots(14, open);
-  const client = clients.find((c) => c.id === clientId);
+type BookingDetailsProps = { slot: Slot; trainer?: UserRef; client?: UserRef; backLabel: string; onBack: () => void; onDone: () => void };
+
+/** The chosen time, an optional note, and the button that books it. Trainers booking for a client pass `client`. */
+function BookingDetails({ slot, trainer, client, backLabel, onBack, onDone }: BookingDetailsProps) {
+  const [notes, setNotes] = useState("");
+  const book = useBook();
+  const toast = useToast();
+  const person = client ?? trainer;
 
   return (
-    <>
-      <Dialog open={open && !slot} onClose={onClose} title="Book a client" description="Pick who, then when." className="max-w-2xl">
-        <div className="space-y-5">
-          <Field label="Client" htmlFor="book-client">
-            <Select id="book-client" value={clientId} onChange={(e) => setClientId(e.target.value)}>
-              <option value="">Choose a client</option>
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {clientId && (
-            <div key={clientId} className="cascade">
-              {slots.data ? <SlotPicker data={slots.data} onPick={setSlot} /> : <Skeleton className="h-40 w-full" />}
-            </div>
-          )}
+    <div className="space-y-5">
+      <div className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-ink/[0.04] p-4">
+        <span className="grid size-12 place-items-center rounded-2xl bg-primary/15 text-accent-text">
+          <CalendarCheck className="size-5" aria-hidden />
+        </span>
+        <div>
+          <p className="font-semibold">{dayLabel(slot.startsAt)}</p>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Clock className="size-3.5" aria-hidden />
+            {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
+          </p>
         </div>
-      </Dialog>
-      <ConfirmBooking
-        slot={slot}
-        client={client}
-        onClose={() => {
-          setSlot(null);
-          onClose();
-        }}
-      />
-    </>
+        {person && <Avatar name={person.name} src={person.avatarUrl} className="ml-auto" />}
+      </div>
+      <Field label="Anything to focus on?" htmlFor="book-notes" hint={client ? "Optional." : "Optional. Your trainer sees this."}>
+        <Input id="book-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} placeholder="e.g. Deadlift form check" />
+      </Field>
+      <FormError message={book.error?.message} />
+      <div className="sheet-actions flex justify-end gap-2">
+        <Button variant="ghost" onClick={onBack}>
+          {backLabel}
+        </Button>
+        <Button
+          loading={book.isPending}
+          onClick={() =>
+            book.mutate(
+              { startsAt: slot.startsAt, memberId: client?.id, notes },
+              {
+                onSuccess: () => {
+                  toast({ title: "Session booked", description: `${dayLabel(slot.startsAt)} at ${formatTime(slot.startsAt)}` });
+                  onDone();
+                },
+              },
+            )
+          }
+        >
+          Confirm booking
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Trainers book a session for one of their clients. One panel, three steps: who, when, confirm. */
+export function BookForClientDialog({ open, clients, onClose }: { open: boolean; clients: UserRef[]; onClose: () => void }) {
+  const [client, setClient] = useState<UserRef | null>(null);
+  const [slot, setSlot] = useState<Slot | null>(null);
+  const slots = useSlots(14, open);
+
+  function close() {
+    setClient(null);
+    setSlot(null);
+    onClose();
+  }
+
+  const step = !client ? "who" : !slot ? "when" : "confirm";
+  // Keyboard focus follows along, as the button that was pressed goes away with its step.
+  const panel = useRef<HTMLDivElement>(null);
+  const shown = useRef(step);
+  useEffect(() => {
+    if (shown.current !== step) panel.current?.focus({ preventScroll: true });
+    shown.current = step;
+  }, [step]);
+  const description = { who: "Who is it for?", when: `When suits ${client?.name.split(" ")[0]}?`, confirm: `Check the details for ${client?.name.split(" ")[0]}.` }[step];
+
+  return (
+    <Dialog open={open} onClose={close} title="Book a client" description={description} className="max-w-xl">
+      {/* Keyed, so each step slides in and starts fresh. */}
+      <div key={step} ref={panel} tabIndex={-1} className="slide-in outline-none">
+        {step === "who" &&
+          (clients.length === 0 ? (
+            <p className="text-sm text-muted-foreground">You don&apos;t have any clients yet. The gym owner can assign members to you.</p>
+          ) : (
+            <ul className="cascade -mx-3 space-y-1">
+              {clients.map((c) => (
+                <li key={c.id}>
+                  <button type="button" onClick={() => setClient(c)} className="group flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition hover:bg-ink/[0.06]">
+                    <Avatar name={c.name} src={c.avatarUrl} />
+                    <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
+                    <ChevronRight className="size-5 text-muted-foreground transition group-hover:translate-x-0.5" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
+        {step === "when" && client && (
+          <div className="space-y-5">
+            <div className="flex items-center gap-3">
+              <Avatar name={client.name} src={client.avatarUrl} />
+              <span className="min-w-0 flex-1 truncate font-medium">{client.name}</span>
+              <Button size="sm" variant="ghost" onClick={() => setClient(null)}>
+                Change
+              </Button>
+            </div>
+            {slots.data ? <SlotPicker data={slots.data} onPick={setSlot} /> : <Skeleton className="h-40 w-full" />}
+          </div>
+        )}
+        {step === "confirm" && client && slot && <BookingDetails slot={slot} client={client} backLabel="Back" onBack={() => setSlot(null)} onDone={close} />}
+      </div>
+    </Dialog>
   );
 }
 
@@ -213,7 +235,7 @@ function ClassForm({ isOwner, onDone }: { isOwner: boolean; onDone: () => void }
         <Input id="c-desc" value={form.description} onChange={set("description")} maxLength={300} placeholder="Optional" />
       </Field>
       <FormError message={create.error?.message} />
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>

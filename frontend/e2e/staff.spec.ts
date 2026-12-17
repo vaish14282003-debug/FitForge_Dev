@@ -21,3 +21,21 @@ test("owner reaches memberships, front desk and reports", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Trainer performance" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Download CSV" }).first()).toHaveAttribute("href", /\/api\/reports\/members\.csv/);
 });
+
+test("booking a client moves through its steps in one panel @mobile", async ({ page }) => {
+  // Reaches the last step without booking, so nothing is left behind.
+  await logIn(page, DEMO.trainer);
+  await page.goto("/schedule");
+  await page.getByRole("button", { name: "Book a client" }).click();
+
+  const panel = page.locator("dialog[open]");
+  await expect(panel).toContainText("Who is it for?");
+  await panel.getByRole("listitem").getByRole("button").first().click();
+  await expect(panel).toContainText(/When suits/);
+  await expect(panel).toHaveCount(1);
+
+  await panel.getByRole("button", { name: "Change" }).click();
+  await expect(panel).toContainText("Who is it for?");
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toHaveCount(0);
+});

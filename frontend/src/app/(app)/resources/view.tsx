@@ -131,7 +131,7 @@ function UploadForm({ onDone }: { onDone: () => void }) {
         )}
       </div>
       <FormError message={error ?? upload.error?.message} />
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>

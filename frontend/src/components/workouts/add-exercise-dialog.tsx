@@ -114,7 +114,7 @@ export function AddExerciseDialog({ open, onClose }: { open: boolean; onClose: (
           </div>
         </Field>
         <FormError message={createExercise.error?.message} />
-        <div className="flex justify-end gap-2">
+        <div className="sheet-actions flex justify-end gap-2">
           <Button variant="ghost" onClick={close}>
             Cancel
           </Button>

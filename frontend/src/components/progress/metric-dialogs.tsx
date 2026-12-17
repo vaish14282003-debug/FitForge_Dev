@@ -111,7 +111,7 @@ export function LogMetricDialog({ open, onClose, lastWeight }: { open: boolean; 
         </div>
 
         <FormError message={error ?? upsert.error?.message} />
-        <div className="flex justify-end gap-2">
+        <div className="sheet-actions flex justify-end gap-2">
           <Button variant="ghost" onClick={close}>
             Cancel
           </Button>
@@ -147,13 +147,13 @@ export function GoalDialog({ open, onClose, current }: { open: boolean; onClose:
   const valid = value.trim() !== "" && parsed >= 20 && parsed <= 400;
 
   return (
-    <Dialog open={open} onClose={close} title="Weight goal" description="Your progress towards it shows on the Progress page.">
+    <Dialog open={open} onClose={close} variant="compact" title="Weight goal" description="Your progress towards it shows on the Progress page.">
       <div className="space-y-5">
         <Field label="Target weight (kg)" htmlFor="goal-weight" hint="Between 20 and 400 kg.">
           <Input id="goal-weight" inputMode="decimal" autoFocus value={value} onChange={(e) => setValue(e.target.value)} placeholder="60" />
         </Field>
         <FormError message={setGoal.error?.message} />
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="sheet-actions flex flex-wrap justify-end gap-2">
           {current != null && (
             <Button variant="ghost" className="mr-auto text-muted-foreground" onClick={() => save(null)}>
               Clear goal

@@ -406,6 +406,7 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
       <Dialog
         open={finishing}
         onClose={() => setFinishing(false)}
+        variant="compact"
         title="Finish workout?"
         description={
           totals.done < totals.total
@@ -426,7 +427,7 @@ export function WorkoutLogger({ plan, dayIndex }: { plan: WorkoutPlan; dayIndex:
             />
           </label>
           <FormError message={logSession.error?.message} />
-          <div className="flex justify-end gap-2">
+          <div className="sheet-actions flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setFinishing(false)}>
               Keep going
             </Button>
