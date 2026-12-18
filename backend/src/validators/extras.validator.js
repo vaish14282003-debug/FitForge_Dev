@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const { MEALS } = require('../models/NutritionLog');
+const { MEALS, SOURCES } = require('../models/NutritionLog');
 
 const objectId = Joi.string().hex().length(24);
 const day = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/);
@@ -40,9 +40,14 @@ const entry = Joi.object({
   protein: Joi.number().min(0).max(500).default(0),
   carbs: Joi.number().min(0).max(1000).default(0),
   fat: Joi.number().min(0).max(500).default(0),
+  source: Joi.string().valid(...SOURCES),
+  portionsAsked: Joi.number().integer().min(0).max(50),
+  portionsConfirmed: Joi.number().integer().min(0).max(50).max(Joi.ref('portionsAsked')),
+  photoGuessKept: Joi.boolean(),
 });
+const attempt = Joi.object({ day: day.required() });
 const water = Joi.object({ day: day.required(), waterMl: Joi.number().integer().min(0).max(10000).required() });
 
 const reportQuery = Joi.object({ from: day, to: day, tz });
 
-module.exports = { idParam, noteParams, note, resource, nutritionQuery, goals, entry, water, reportQuery };
+module.exports = { idParam, noteParams, note, resource, nutritionQuery, goals, entry, attempt, water, reportQuery };

@@ -71,6 +71,16 @@ async function deleteEntry(req, res) {
   res.json({ log, totals: totalsOf(log) });
 }
 
+/** A meal was started; counted so the report can show how many starts end up logged. */
+async function addAttempt(req, res) {
+  await NutritionLog.updateOne(
+    { member: req.user._id, day: req.valid.body.day },
+    { $inc: { attempts: 1 }, $setOnInsert: { gym: req.user.gym, member: req.user._id, day: req.valid.body.day } },
+    { upsert: true }
+  );
+  res.status(204).end();
+}
+
 async function setWater(req, res) {
   const { day, waterMl } = req.valid.body;
   await upsertDay(req.user, day);
@@ -78,4 +88,4 @@ async function setWater(req, res) {
   res.json({ log });
 }
 
-module.exports = { getDay, setGoals, addEntry, deleteEntry, setWater };
+module.exports = { getDay, setGoals, addEntry, addAttempt, deleteEntry, setWater };

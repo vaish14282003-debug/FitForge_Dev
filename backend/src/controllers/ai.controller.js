@@ -30,7 +30,7 @@ const sameEngine = () =>
  * (`engine`) and the AI Coach chat (`chatEngine`). The app hides the features when off.
  */
 function status(_req, res) {
-  res.json({ enabled: env.ai.enabled, engine: ai.cardEngine(), chatEngine: env.ai.engine });
+  res.json({ enabled: env.ai.enabled, engine: ai.cardEngine(), chatEngine: env.ai.engine, photoEngine: ai.photoEngine() });
 }
 
 /** The gym's exercise library, for swaps and suggestions. */
@@ -151,6 +151,29 @@ async function readMeal(req, res) {
     });
   } catch (error) {
     logger.warn(`Meal reader unavailable: ${error.message}`);
+    return res.json({ reading: null, unavailable: true });
+  }
+  res.json({ reading: reading && tidyReading(reading) });
+}
+
+/**
+ * Reads a meal photo into foods (names and counts only, never nutrition). Only with an engine that
+ * can see images (photoEngine); otherwise, and on any failure, `reading` is null and the app reads
+ * the photo itself in the browser. The photo is not stored.
+ */
+async function readMealPhoto(req, res) {
+  ai.assertEnabled();
+  if (!ai.photoEngine()) return res.json({ reading: null, unavailable: true });
+  let reading;
+  try {
+    reading = await ai.readImageJson({
+      system: prompts.MEAL_PHOTO_SYSTEM,
+      prompt: 'The meal photo is attached. List the foods you can see.',
+      image: req.valid.body.image,
+      schema: prompts.MEAL_SCHEMA,
+    });
+  } catch (error) {
+    logger.warn(`Meal photo reader unavailable: ${error.message}`);
     return res.json({ reading: null, unavailable: true });
   }
   res.json({ reading: reading && tidyReading(reading) });
@@ -282,6 +305,7 @@ module.exports = {
   getProgressInsights,
   analyseProgress,
   readMeal,
+  readMealPhoto,
   listConversations,
   getConversation,
   deleteConversation,

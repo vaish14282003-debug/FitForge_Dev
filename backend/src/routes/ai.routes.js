@@ -43,6 +43,8 @@ router.get('/conversations/:id', chatter, byId, controller.getConversation);
 router.delete('/conversations/:id', chatter, byId, controller.deleteConversation);
 // Reads a typed meal into foods and amounts (no nutrition numbers).
 router.post('/meal', chatter, aiLimiter, validate({ body: schemas.meal }), controller.readMeal);
+// Reads a meal photo into foods (no nutrition numbers), when the server has an engine that can see.
+router.post('/meal-photo', chatter, aiLimiter, validate({ body: schemas.mealPhoto }), controller.readMealPhoto);
 router.post('/chat', chatter, aiLimiter, validate({ body: schemas.chat }), controller.chat);
 
 module.exports = router;

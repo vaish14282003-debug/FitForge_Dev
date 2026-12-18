@@ -31,6 +31,7 @@ const RULES: Rule[] = [
   { prefix: "/workouts", allow: (s) => s.user.role === "MEMBER" },
   { prefix: "/history", allow: (s) => s.user.role === "MEMBER" },
   { prefix: "/progress", allow: (s) => s.user.role === "MEMBER" },
+  { prefix: "/recovery", allow: (s) => s.user.role === "MEMBER" },
   { prefix: "/clients", allow: (s) => can(s, "clients:read:assigned") },
   { prefix: "/check-in", allow: (s) => s.user.role === "MEMBER" },
   { prefix: "/front-desk", allow: (s) => can(s, "members:manage") },

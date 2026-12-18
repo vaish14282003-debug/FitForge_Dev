@@ -31,6 +31,7 @@ nutritionRoutes.use(authenticate);
 nutritionRoutes.get('/', authorizeAny(P.WORKOUT_LOG, P.CLIENTS_READ_ASSIGNED), validate({ query: schemas.nutritionQuery }), nutrition.getDay);
 nutritionRoutes.put('/goals', authorize(P.WORKOUT_LOG), validate({ body: schemas.goals }), nutrition.setGoals);
 nutritionRoutes.post('/entries', authorize(P.WORKOUT_LOG), validate({ body: schemas.entry }), nutrition.addEntry);
+nutritionRoutes.post('/attempts', authorize(P.WORKOUT_LOG), validate({ body: schemas.attempt }), nutrition.addAttempt);
 nutritionRoutes.delete('/entries/:id', authorize(P.WORKOUT_LOG), validate({ params: schemas.idParam }), nutrition.deleteEntry);
 nutritionRoutes.put('/water', authorize(P.WORKOUT_LOG), validate({ body: schemas.water }), nutrition.setWater);
 
@@ -42,5 +43,6 @@ reportRoutes.get('/members.csv', q, reports.membersCsv);
 reportRoutes.get('/payments.csv', q, reports.paymentsCsv);
 reportRoutes.get('/attendance.csv', q, reports.attendanceCsv);
 reportRoutes.get('/trainers', q, reports.trainerPerformance);
+reportRoutes.get('/nutrition', q, reports.nutritionLogging);
 
 module.exports = { clientRoutes, resourceRoutes, nutritionRoutes, reportRoutes };

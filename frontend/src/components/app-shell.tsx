@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { BrandLoader } from "@/components/motion/brand-loader";
 import { SlidePill } from "@/components/motion/slide-pill";
-import { CalendarDays, ChartLine, ClipboardList, CreditCard, Dumbbell, FolderOpen, History, LayoutDashboard, Library, LogOut, Salad, ScanLine, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChartLine, ClipboardList, CreditCard, Dumbbell, FolderOpen, HeartPulse, History, LayoutDashboard, Library, LogOut, Salad, ScanLine, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { WelcomeTour } from "@/features/tour/welcome-tour";
@@ -22,17 +22,19 @@ import { cn } from "@/lib/utils";
 
 // `hide` trims the nav for roles with many pages; the page itself stays reachable.
 // `ai` items appear only when the server has the AI coach switched on.
-type NavItem = { href: string; label: string; icon: LucideIcon; hide?: (session: Session) => boolean; ai?: boolean };
+// `short` is the label in the phone tab bar, where seven items share the width.
+type NavItem = { href: string; label: string; short?: string; icon: LucideIcon; hide?: (session: Session) => boolean; ai?: boolean };
 
 const NAV: NavItem[] = [
-  { href: "/member", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/member", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/trainer", label: "Dashboard", icon: LayoutDashboard },
   { href: "/owner", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/workouts", label: "Workouts", icon: Dumbbell },
-  { href: "/schedule", label: "Schedule", icon: CalendarDays },
+  { href: "/workouts", label: "Workouts", short: "Train", icon: Dumbbell },
+  { href: "/schedule", label: "Schedule", short: "Classes", icon: CalendarDays },
   { href: "/progress", label: "Progress", icon: ChartLine },
+  { href: "/recovery", label: "Recovery", short: "Recover", icon: HeartPulse },
   { href: "/nutrition", label: "Nutrition", icon: Salad },
-  { href: "/coach", label: "AI Coach", icon: Sparkles, ai: true },
+  { href: "/coach", label: "AI Coach", short: "Coach", icon: Sparkles, ai: true },
   // Members reach history from Workouts, keeping their nav to five items.
   { href: "/history", label: "History", icon: History, hide: (s) => s.user.role === "MEMBER" },
   // Owners reach training plans from their dashboard, keeping their nav to five items.
@@ -171,16 +173,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full border border-ink/10 bg-paper/70 p-1.5 shadow-[0_-10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl lg:hidden"
       >
-        {nav.map(({ href, label, icon: Icon }) => {
+        {nav.map(({ href, label, short, icon: Icon }) => {
           const active = isActive(href);
           return (
             <Link
               key={href}
               href={href}
+              aria-label={short ? label : undefined}
               aria-current={active ? "page" : undefined}
               data-tour={`nav:${href}`}
               className={cn(
-                "relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-2 py-2 text-[11px] font-medium transition",
+                "relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-2 font-medium transition",
+                nav.length > 6 ? "px-0.5 text-[10px] tracking-tight" : "px-2 text-[11px]",
                 active ? "text-primary-foreground" : "text-ink/70",
               )}
             >
@@ -192,7 +196,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 />
               )}
               <Icon className="relative size-5" aria-hidden />
-              <span className="relative truncate">{label}</span>
+              <span className="relative max-w-full truncate">{short ?? label}</span>
             </Link>
           );
         })}

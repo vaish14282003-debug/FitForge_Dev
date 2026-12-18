@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { ClientNote, FoodEntry, Meal, NutritionDay, NutritionGoals, Resource, TrainerPerformance } from "@/lib/types";
+import type { CheckIn, ClientNote, FoodEntry, Intelligence, Meal, NutritionDay, NutritionGoals, NutritionLoggingReport, Resource, TrainerPerformance } from "@/lib/types";
 
 const tz = () => new Date().getTimezoneOffset();
 export const todayKey = () => new Date().toLocaleDateString("en-CA");
@@ -72,7 +72,7 @@ export function useNutrition(day: string, memberId?: string) {
 
 function useRefreshNutrition() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ["nutrition"] });
+  return () => Promise.all([queryClient.invalidateQueries({ queryKey: ["nutrition"] }), queryClient.invalidateQueries({ queryKey: ["intelligence"] })]);
 }
 
 export function useSetNutritionGoals() {
@@ -96,6 +96,11 @@ export function useDeleteFood() {
   return useMutation({ mutationFn: (id: string) => api(`/nutrition/entries/${id}`, { method: "DELETE" }), onSuccess: refresh });
 }
 
+/** A meal was started (photo taken or meal described); counted for the logging report. Fire and forget. */
+export function useMealAttempt() {
+  return useMutation({ mutationFn: (day: string) => api<void>("/nutrition/attempts", { method: "POST", body: { day } }) });
+}
+
 export function useSetWater() {
   const refresh = useRefreshNutrition();
   return useMutation({
@@ -110,5 +115,29 @@ export function useTrainerPerformance(from: string, to: string) {
   return useQuery({
     queryKey: ["reports", "trainers", from, to],
     queryFn: () => api<{ from: string; to: string; trainers: TrainerPerformance[] }>(`/reports/trainers?from=${from}&to=${to}&tz=${tz()}`),
+  });
+}
+
+export function useNutritionReport(from: string, to: string) {
+  return useQuery({
+    queryKey: ["reports", "nutrition", from, to],
+    queryFn: () => api<NutritionLoggingReport>(`/reports/nutrition?from=${from}&to=${to}&tz=${tz()}`),
+  });
+}
+
+// ---- intelligence
+
+/** Recovery, progress and nutrition intelligence with today's suggestions. Trainers/owners pass a client. */
+export function useIntelligence(memberId?: string) {
+  const params = new URLSearchParams({ tz: String(tz()) });
+  if (memberId) params.set("member", memberId);
+  return useQuery({ queryKey: ["intelligence", memberId ?? "me"], queryFn: () => api<Intelligence>(`/intelligence?${params}`) });
+}
+
+export function useSaveCheckIn() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Omit<CheckIn, "id">) => api<{ checkIn: CheckIn }>("/intelligence/check-in", { method: "PUT", body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["intelligence"] }),
   });
 }

@@ -9,7 +9,7 @@ import type { AiConversation, AiConversationSummary, PlanExplanation, ProgressIn
 /** Whether the server has the AI coach switched on. Everything AI hides when it isn't. */
 const statusQuery = (enabled: boolean) => ({
   queryKey: ["ai", "status"],
-  queryFn: () => api<{ enabled: boolean; engine?: AiEngine; chatEngine?: AiEngine }>("/ai/status"),
+  queryFn: () => api<{ enabled: boolean; engine?: AiEngine; chatEngine?: AiEngine; photoEngine?: "claude" | "ollama" | null }>("/ai/status"),
   enabled,
   staleTime: 10 * 60_000,
 });
@@ -27,6 +27,11 @@ export type AiEngine = "free" | "ollama" | "claude";
 
 export function useAiEngine(feature: "cards" | "chat" = "cards"): AiEngine | undefined {
   return useQuery({ ...statusQuery(true), select: (r) => (feature === "chat" ? (r.chatEngine ?? r.engine) : r.engine) }).data;
+}
+
+/** The server engine that reads meal photos, or null when the app reads them itself in the browser. */
+export function usePhotoEngine() {
+  return useQuery({ ...statusQuery(true), select: (r) => (r.enabled ? (r.photoEngine ?? null) : null) });
 }
 
 // ---- Plan explainer ----
@@ -84,6 +89,19 @@ export function useReadMeal() {
     mutationFn: async (text: string) => {
       const tooLong = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The AI reader took too long")), MEAL_WAIT_MS));
       const answer = api<{ reading: MealReading | null }>("/ai/meal", { method: "POST", body: { text } });
+      const { reading } = await Promise.race([answer, tooLong]);
+      if (!reading) throw new Error("The AI reader isn't available");
+      return reading;
+    },
+  });
+}
+
+/** Asks the server's photo engine what a meal photo shows (names and counts only). Same rules as above. */
+export function useReadMealPhoto() {
+  return useMutation({
+    mutationFn: async (image: string) => {
+      const tooLong = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The AI reader took too long")), 30_000));
+      const answer = api<{ reading: MealReading | null }>("/ai/meal-photo", { method: "POST", body: { image } });
       const { reading } = await Promise.race([answer, tooLong]);
       if (!reading) throw new Error("The AI reader isn't available");
       return reading;

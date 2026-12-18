@@ -380,7 +380,16 @@ export type Resource = {
 export type Meal = "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
 export type Macros = { calories: number; protein: number; carbs: number; fat: number };
 export type NutritionGoals = { calories: number | null; protein: number | null; carbs: number | null; fat: number | null; waterMl: number | null };
-export type FoodEntry = Macros & { id: string; meal: Meal; name: string };
+export type FoodSource = "photo" | "describe" | "manual" | "list";
+export type FoodEntry = Macros & {
+  id: string;
+  meal: Meal;
+  name: string;
+  source?: FoodSource;
+  portionsAsked?: number;
+  portionsConfirmed?: number;
+  photoGuessKept?: boolean;
+};
 export type NutritionDay = {
   member: { id: string; name: string };
   day: string;
@@ -433,3 +442,82 @@ export type AiMessage = { role: "user" | "assistant"; content: string; at: strin
 export type AiConversation = { id: string; title: string; messages: AiMessage[]; createdAt: string; updatedAt: string };
 
 export type AiConversationSummary = { id: string; title: string; messageCount: number; preview: string; updatedAt: string };
+
+// ---- Intelligence (recovery, progress, nutrition and today's suggestions)
+
+export type SoreGroup = "CHEST" | "BACK" | "SHOULDERS" | "BICEPS" | "TRICEPS" | "LEGS" | "GLUTES" | "CORE";
+export type CheckIn = { id: string; day: string; energy: number | null; sleepHours: number | null; soreness: { group: SoreGroup; level: 1 | 2 | 3 }[] };
+export type RecoveryStatus = "ready" | "recovering" | "rest";
+export type GroupRecovery = {
+  group: SoreGroup;
+  status: RecoveryStatus;
+  recovered: number;
+  hoursSince: number | null;
+  lastSets: number;
+  sets7: number;
+  soreness: number;
+  reasons: string[];
+};
+export type Recovery = {
+  score: number;
+  level: "good" | "moderate" | "low";
+  label: string;
+  confidence: "low" | "medium" | "high";
+  factors: { effect: "up" | "down" | "neutral"; label: string; detail: string }[];
+  groups: GroupRecovery[];
+  load: { acuteSets: number; usualSets: number; ratio: number | null; trainingDays7: number; daysInARow: number };
+  checkIn: CheckIn | null;
+  basedOn: { workouts: number; checkIn: boolean };
+};
+export type TrendStatus = "up" | "steady" | "down" | "no_data";
+export type ScoreSection = { status: TrendStatus; headline: string; detail: string };
+export type ProgressScorecard = {
+  strength: ScoreSection & { lifts: { name: string; from: number; to: number; pct: number }[] };
+  consistency: ScoreSection & { perWeek: number; target: number; streak: number };
+  body: ScoreSection & { changes: { key: string; label: string; from: number; to: number; change: number; since: string }[]; weight: { from: number; to: number; change: number; since: string } | null };
+  goal: ScoreSection & { percent: number | null };
+  nutrition: ScoreSection;
+};
+export type NutritionTrends = {
+  days: (Macros & { day: string; logged: boolean; entries: number; waterMl: number })[];
+  loggedDays: number;
+  loggedDaysLastWeek: number;
+  consistentWeeks: number;
+  averages: Macros | null;
+  lastWeekAverages: { calories: number; protein: number } | null;
+  adherence: { calories?: number; protein?: number };
+  goals: NutritionGoals;
+  today: Macros & { waterMl: number; entries: number };
+  remaining: { calories: number | null; protein: number | null };
+  insights: { kind: "good" | "watch" | "habit"; title: string; detail: string }[];
+};
+export type TodayPick = {
+  id: string;
+  kind: "train" | "recover" | "nutrition" | "habit";
+  title: string;
+  detail: string;
+  reasons: string[];
+  sources: ("recovery" | "progress" | "nutrition")[];
+};
+export type Intelligence = {
+  member: { id: string; name: string };
+  day: string;
+  today: TodayPick[];
+  recovery: Recovery;
+  progress: ProgressScorecard;
+  nutrition: NutritionTrends;
+  disclaimer: string;
+};
+export type NutritionLoggingReport = {
+  from: string;
+  to: string;
+  members: number;
+  loggers: number;
+  entries: number;
+  bySource: Record<FoodSource | "other", number>;
+  completion: number | null;
+  portionsConfirmed: number | null;
+  photoGuessKept: number | null;
+  consistency: number | null;
+  avgDaysPerWeek: number | null;
+};

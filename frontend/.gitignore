@@ -43,3 +43,6 @@ next-env.d.ts
 # tests
 /playwright-report/
 /test-results/
+
+# ONNX runtime files for the food photo reader, copied from node_modules by scripts/copy-ort.mjs
+/public/ort/

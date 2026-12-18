@@ -50,6 +50,9 @@ const schema = Joi.object({
   AI_MODEL: Joi.string().default('claude-opus-5-5'),
   OLLAMA_URL: Joi.string().uri().empty('').default('http://localhost:11434'),
   OLLAMA_MODEL: Joi.string().empty('').default('llama3.2'),
+  // Optional: an Ollama model that can see images (e.g. qwen2.5vl:3b or llama3.2-vision) reads
+  // meal photos when AI_ENGINE=ollama. Without one, the app reads photos itself in the browser.
+  OLLAMA_VISION_MODEL: Joi.string().empty('').default(''),
   // New AI answers each person may make per hour with a paid engine (the free coach is unlimited).
   AI_RATE_LIMIT: Joi.number().integer().min(1).default(30),
   // Older setting from demo mode; now the same as AI_ENGINE=free.
@@ -120,6 +123,7 @@ const config = {
     model: value.AI_MODEL,
     ollamaUrl: value.OLLAMA_URL,
     ollamaModel: value.OLLAMA_MODEL,
+    ollamaVisionModel: value.OLLAMA_VISION_MODEL,
     rateLimit: value.AI_RATE_LIMIT,
   },
   authRateLimit: value.AUTH_RATE_LIMIT,

@@ -45,7 +45,7 @@ export function useLogSession() {
     mutationFn: (body: SessionInput) => api<{ session: WorkoutSession }>("/sessions", { method: "POST", body }).then((r) => r.session),
     // Fail straight away without signal (rather than pausing) so the logger can keep it offline.
     networkMode: "always",
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ["sessions"] }), queryClient.invalidateQueries({ queryKey: ["intelligence"] })]),
   });
 }
 
@@ -54,6 +54,6 @@ export function useReviewSession() {
   return useMutation({
     mutationFn: ({ id, comment }: { id: string; comment: string }) =>
       api<{ session: WorkoutSession }>(`/sessions/${id}/review`, { method: "PATCH", body: { comment } }).then((r) => r.session),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ["sessions"] }), queryClient.invalidateQueries({ queryKey: ["intelligence"] })]),
   });
 }

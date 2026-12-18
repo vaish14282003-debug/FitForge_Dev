@@ -81,17 +81,24 @@ type BodyMapProps = {
   onSelect: (group: MuscleGroup) => void;
   /** Exercises per group, shown in each region's tooltip. */
   counts?: Partial<Record<MuscleGroup, number>>;
+  /** Fill classes per group (e.g. recovery status), used instead of the plain fill. */
+  tones?: Partial<Record<MuscleGroup, string>>;
+  /** Extra words for each region's name, read out and shown on hover (e.g. "ready"). */
+  notes?: Partial<Record<MuscleGroup, string>>;
+  className?: string;
 };
 
 /** Front or back figure with selectable muscle regions. Each region is a keyboard-reachable button. */
-export function BodyMap({ side, selected, onSelect, counts }: BodyMapProps) {
+export function BodyMap({ side, selected, onSelect, counts, tones, notes, className }: BodyMapProps) {
   return (
-    <svg viewBox="0 0 200 440" className="mx-auto h-auto w-full max-w-[260px]" role="group" aria-label={`${side === "front" ? "Front" : "Back"} of the body`}>
+    <svg viewBox="0 0 200 440" className={cn("mx-auto h-auto w-full max-w-[260px]", className)} role="group" aria-label={`${side === "front" ? "Front" : "Back"} of the body`}>
       <Silhouette />
       {REGIONS[side].map((region, index) => {
         const active = selected === region.group;
         const count = counts?.[region.group];
-        const name = `${region.label}${count !== undefined ? `, ${count} exercise${count === 1 ? "" : "s"}` : ""}`;
+        const note = notes?.[region.group];
+        const tone = tones?.[region.group];
+        const name = `${region.label}${count !== undefined ? `, ${count} exercise${count === 1 ? "" : "s"}` : ""}${note ? `: ${note}` : ""}`;
         return (
           <g
             key={`${side}-${region.id}`}
@@ -109,7 +116,11 @@ export function BodyMap({ side, selected, onSelect, counts }: BodyMapProps) {
             }}
             className={cn(
 "region-in cursor-pointer outline-none transition-[fill,stroke] duration-200",
-              active ? "muscle-glow fill-primary stroke-ink/70" : "fill-ink/[0.14] stroke-ink/20 hover:fill-primary/50 focus-visible:fill-primary/50",
+              active
+                ? "muscle-glow fill-primary stroke-ink/70"
+                : tone
+                  ? cn(tone, "stroke-ink/25 hover:brightness-125 focus-visible:brightness-125")
+                  : "fill-ink/[0.14] stroke-ink/20 hover:fill-primary/50 focus-visible:fill-primary/50",
             )}
             strokeWidth={active ? 1.5 : 1}
           >

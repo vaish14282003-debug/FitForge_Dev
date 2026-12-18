@@ -14,7 +14,10 @@ const app = express();
 app.set('trust proxy', env.trustProxy);
 app.use(helmet());
 app.use(cors({ origin: env.clientOrigin, credentials: true }));
-app.use(express.json({ limit: '100kb' }));
+// Meal photos (already shrunk by the app to about 100 KB) get a larger allowance; everything else 100 KB.
+const smallJson = express.json({ limit: '100kb' });
+const photoJson = express.json({ limit: '1mb' });
+app.use((req, res, next) => (req.path === '/api/ai/meal-photo' ? photoJson : smallJson)(req, res, next));
 app.use(cookieParser());
 
 app.use((req, res, next) => {

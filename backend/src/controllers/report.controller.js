@@ -5,6 +5,7 @@ const Membership = require('../models/Membership');
 const User = require('../models/User');
 const WorkoutSession = require('../models/WorkoutSession');
 const WorkoutPlan = require('../models/WorkoutPlan');
+const NutritionLog = require('../models/NutritionLog');
 const { ROLES } = require('../config/roles');
 const { dayKey, addDays } = require('../utils/dates');
 
@@ -126,4 +127,65 @@ async function trainerPerformance(req, res) {
   res.json({ from, to, trainers: rows });
 }
 
-module.exports = { membersCsv, paymentsCsv, attendanceCsv, trainerPerformance, cell };
+/**
+ * How well food logging works across the gym: the success measures for meal logging.
+ * - completion: meals started (photo or description) that ended up saved.
+ * - portionsConfirmed: of the portions FitForge asked about, how many members answered rather than
+ *   leaving the typical portion. Confirmed entries are the accurate ones.
+ * - photoGuessKept: photo entries where the first guess was right.
+ * - consistency: of the members who logged, how many logged on 4+ days a week on average.
+ */
+async function nutritionLogging(req, res) {
+  const { from, to } = range(req.valid.query);
+  const logs = await NutritionLog.find({ gym: req.user.gym, day: { $gte: from, $lte: to } }).select('member day attempts entries').lean();
+  const weeks = Math.max(1, (new Date(`${to}T00:00:00Z`) - new Date(`${from}T00:00:00Z`)) / (7 * 86400000) + 1 / 7);
+
+  let attempts = 0;
+  let started = 0;
+  let asked = 0;
+  let confirmed = 0;
+  let photos = 0;
+  let kept = 0;
+  let entries = 0;
+  const bySource = { photo: 0, describe: 0, manual: 0, list: 0, other: 0 };
+  const daysByMember = new Map();
+  for (const log of logs) {
+    attempts += log.attempts || 0;
+    for (const e of log.entries) {
+      entries += 1;
+      bySource[e.source ?? 'other'] += 1;
+      if (e.source === 'photo' || e.source === 'describe') started += 1;
+      if (e.portionsAsked) {
+        asked += e.portionsAsked;
+        confirmed += e.portionsConfirmed || 0;
+      }
+      if (e.source === 'photo' && e.photoGuessKept !== null && e.photoGuessKept !== undefined) {
+        photos += 1;
+        if (e.photoGuessKept) kept += 1;
+      }
+    }
+    if (log.entries.length) {
+      const key = String(log.member);
+      daysByMember.set(key, (daysByMember.get(key) || 0) + 1);
+    }
+  }
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
+  const loggers = daysByMember.size;
+  const consistent = [...daysByMember.values()].filter((d) => d / weeks >= 4).length;
+
+  res.json({
+    from,
+    to,
+    members: await User.countDocuments({ gym: req.user.gym, role: ROLES.MEMBER, isActive: true }),
+    loggers,
+    entries,
+    bySource,
+    completion: pct(Math.min(started, attempts), attempts),
+    portionsConfirmed: pct(confirmed, asked),
+    photoGuessKept: pct(kept, photos),
+    consistency: pct(consistent, loggers),
+    avgDaysPerWeek: loggers ? Math.round(([...daysByMember.values()].reduce((a, b) => a + b, 0) / loggers / weeks) * 10) / 10 : null,
+  });
+}
+
+module.exports = { membersCsv, paymentsCsv, attendanceCsv, trainerPerformance, nutritionLogging, cell };

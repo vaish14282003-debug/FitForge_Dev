@@ -49,7 +49,8 @@ describe("breakDownMeal", () => {
   });
 
   it("asks how many when no count was given", () => {
-    expect(part("maggi", "Instant noodles")!.options.map((o) => o.label)).toEqual(["½ packet", "1 packet", "2 packet"]);
+    expect(part("maggi", "Instant noodles")!.options.map((o) => o.label)).toEqual(["½ packet", "1 packet", "2 packets"]);
+    expect(part("momos", "Veg momos")!.options.map((o) => o.label)).toEqual(["1 momo", "2 momos", "3 momos", "4 momos"]);
     expect(part("eggs", "Egg")).toMatchObject({ source: "typical" });
     expect(part("eggs", "Egg")!.options.map((o) => o.grams)).toEqual([50, 100, 150, 200]);
   });

@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, CircleHelp, Pencil, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, CircleHelp, Pencil, ShieldCheck, Sparkles, X } from "lucide-react";
 import { FormError } from "@/components/auth/auth-card";
 import { CountUp } from "@/components/motion/count-up";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { useAiEngine, useReadMeal } from "@/hooks/use-ai";
-import { useAddFood } from "@/hooks/use-extras";
+import { useAddFood, useMealAttempt } from "@/hooks/use-extras";
 import { estimateMeal, suggestFoods } from "@/lib/food-estimate";
 import {
   type Confidence,
@@ -23,10 +23,11 @@ import {
   setAmount,
   summariseMeal,
 } from "@/lib/meal-breakdown";
-import type { Macros, Meal } from "@/lib/types";
+import type { FoodSource, Macros, Meal } from "@/lib/types";
+import { MealPhotoStep, type PhotoResult } from "./meal-photo-step";
 import { cn } from "@/lib/utils";
 
-type Step = "describe" | "portions" | "confirm" | "manual";
+type Step = "describe" | "photo" | "portions" | "confirm" | "manual";
 type Numbers = Record<keyof Macros, string>;
 
 const STEPS: { value: Step; label: string }[] = [
@@ -59,6 +60,13 @@ export function MealBuilder({ meal, day, onDone }: { meal: Meal; day: string; on
   // The person's own numbers, when they change the estimate (or skip it).
   const [numbers, setNumbers] = useState<Numbers | null>(null);
   const [notice, setNotice] = useState<string>();
+  const [photo, setPhoto] = useState<File | null>(null);
+  // For the logging report: how the meal was made, the portions asked about, the photo's first guess.
+  const [source, setSource] = useState<FoodSource>("describe");
+  const [asked, setAsked] = useState(0);
+  const [keptTopGuess, setKeptTopGuess] = useState<boolean | null>(null);
+  const attempt = useMealAttempt();
+  const counted = useRef(false);
   const add = useAddFood();
   const toast = useToast();
   const aiReads = useAiEngine() === "claude";
@@ -81,8 +89,44 @@ export function MealBuilder({ meal, day, onDone }: { meal: Meal; day: string; on
     }
   }, [step]);
 
+  /** Counts one started meal (once per meal), for the logging report. */
+  function started() {
+    if (counted.current) return;
+    counted.current = true;
+    attempt.mutate(day);
+  }
+
+  function takePhoto(file: File) {
+    started();
+    setNotice(undefined);
+    setPhoto(file);
+    setStep("photo");
+  }
+
+  function acceptPhoto(result: PhotoResult) {
+    setText(result.text);
+    setSource("photo");
+    setKeptTopGuess(result.keptTopGuess);
+    const next = result.reading ? breakDownReading(result.reading) : breakDownMeal(result.text);
+    if (next.dishes.length === 0) {
+      setNotice("Those foods aren't in the food list yet. Try a simpler name, or enter the numbers yourself.");
+      setStep("describe");
+      return;
+    }
+    begin(next);
+  }
+
+  function begin(next: MealBreakdown) {
+    change(next);
+    setAsked(openQuestions(next).length);
+    setStep(openQuestions(next).length ? "portions" : "confirm");
+  }
+
   async function review() {
     setNotice(undefined);
+    started();
+    setSource("describe");
+    setKeptTopGuess(null);
     let next = breakDownMeal(text);
     if (aiReads) {
       try {
@@ -96,13 +140,21 @@ export function MealBuilder({ meal, day, onDone }: { meal: Meal; day: string; on
       setNotice("That isn't in the food list yet. Try a simpler name, or enter the numbers yourself.");
       return;
     }
-    change(next);
-    setStep(openQuestions(next).length ? "portions" : "confirm");
+    begin(next);
   }
 
-  function save(values: Macros) {
+  function save(values: Macros, how: FoodSource = source) {
     const name = text.trim();
-    add.mutate({ day, meal, name, ...values }, { onSuccess: () => (toast({ title: `${name} logged`, description: `${Math.round(values.calories)} kcal` }), onDone()) });
+    const quality =
+      how === "manual"
+        ? { source: how }
+        : {
+            source: how,
+            portionsAsked: asked,
+            portionsConfirmed: Math.max(0, asked - (breakdown ? openQuestions(breakdown).length : 0)),
+            ...(how === "photo" && keptTopGuess !== null ? { photoGuessKept: keptTopGuess } : {}),
+          };
+    add.mutate({ day, meal, name, ...values, ...quality }, { onSuccess: () => (toast({ title: `${name} logged`, description: `${Math.round(values.calories)} kcal` }), onDone()) });
   }
 
   if (step === "manual") {
@@ -112,7 +164,7 @@ export function MealBuilder({ meal, day, onDone }: { meal: Meal; day: string; on
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          save({ calories: num(values.calories), protein: num(values.protein), carbs: num(values.carbs), fat: num(values.fat) });
+          save({ calories: num(values.calories), protein: num(values.protein), carbs: num(values.carbs), fat: num(values.fat) }, "manual");
         }}
       >
         <Field label="Food" htmlFor="f-name">
@@ -144,9 +196,12 @@ export function MealBuilder({ meal, day, onDone }: { meal: Meal; day: string; on
           loading={read.isPending}
           notice={notice}
           onNext={review}
+          onPhoto={takePhoto}
           onManual={() => (setNumbers(null), setStep("manual"))}
         />
       )}
+
+      {step === "photo" && photo && <MealPhotoStep key={photo.name + photo.lastModified} photo={photo} onBack={() => setStep("describe")} onDone={acceptPhoto} />}
 
       {step === "portions" && breakdown && summary && (
         <div className="space-y-4">
@@ -208,7 +263,7 @@ export function MealBuilder({ meal, day, onDone }: { meal: Meal; day: string; on
 }
 
 function StepBar({ step }: { step: Step }) {
-  const at = STEPS.findIndex((s) => s.value === step);
+  const at = STEPS.findIndex((s) => s.value === (step === "photo" ? "describe" : step));
   return (
     <ol className="flex gap-2">
       {STEPS.map((s, i) => (
@@ -223,9 +278,10 @@ function StepBar({ step }: { step: Step }) {
   );
 }
 
-type DescribeProps = { text: string; onChange: (v: string) => void; loading: boolean; notice?: string; onNext: () => void; onManual: () => void };
+type DescribeProps = { text: string; onChange: (v: string) => void; loading: boolean; notice?: string; onNext: () => void; onPhoto: (photo: File) => void; onManual: () => void };
 
-function DescribeStep({ text, onChange, loading, notice, onNext, onManual }: DescribeProps) {
+function DescribeStep({ text, onChange, loading, notice, onNext, onPhoto, onManual }: DescribeProps) {
+  const camera = useRef<HTMLInputElement>(null);
   const found = useMemo(() => estimateMeal(text), [text]);
   const suggestions = useMemo(() => {
     const lastPart = text.split(/,|\band\b|\bwith\b|\+/i).at(-1) ?? "";
@@ -240,6 +296,38 @@ function DescribeStep({ text, onChange, loading, notice, onNext, onManual }: Des
         if (text.trim() && !loading) onNext();
       }}
     >
+      <button
+        type="button"
+        onClick={() => camera.current?.click()}
+        className="group flex w-full items-center gap-4 rounded-2xl border border-dashed border-primary/40 bg-primary/[0.06] p-4 text-left transition hover:border-primary hover:bg-primary/10"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground transition group-hover:scale-105 group-hover:-rotate-6">
+          <Camera className="size-6" aria-hidden />
+        </span>
+        <span>
+          <span className="block font-semibold">Snap your plate</span>
+          <span className="block text-sm text-muted-foreground">Take or pick a photo and FitForge suggests the foods. You confirm before anything is saved.</span>
+        </span>
+      </button>
+      <input
+        ref={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Meal photo"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) onPhoto(file);
+        }}
+      />
+      <p className="flex items-center gap-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <span className="h-px flex-1 bg-ink/10" aria-hidden />
+        or type it
+        <span className="h-px flex-1 bg-ink/10" aria-hidden />
+      </p>
       <Field label="What did you eat?" htmlFor="f-name" hint="Type it the way you'd say it. Amounts help, but we'll ask about anything you leave out.">
         <Input id="f-name" value={text} onChange={(e) => onChange(e.target.value)} placeholder="e.g. Paneer bhurji with 2 rotis" autoFocus maxLength={80} autoComplete="off" />
       </Field>

@@ -1,5 +1,6 @@
 "use client";
 
+import { NutritionIntelligence } from "@/components/intelligence/food-ideas-card";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Droplet, Minus, Plus, Target, Trash2 } from "lucide-react";
@@ -271,6 +272,8 @@ export default function NutritionPage() {
           >
             <CalorieWeekChart week={data.week} goal={data.goals.calories} />
           </ChartCard>
+
+          {isToday && <NutritionIntelligence eaten={data.log.entries.map((e) => e.name)} />}
         </div>
       )}
 

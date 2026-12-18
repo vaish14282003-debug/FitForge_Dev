@@ -115,6 +115,7 @@ test("adding a meal asks for missing portions and shows the numbers before savin
     saved = route.request().postDataJSON();
     await route.fulfill({ status: 201, json: {} });
   });
+  await page.route("**/api/nutrition/attempts", (route) => route.fulfill({ status: 204 }));
   await page.goto("/nutrition");
   const addButton = page.getByRole("button", { name: "Add", exact: true }).first();
   // Clear of the tab bar that floats over the bottom of the page on phones.
@@ -133,5 +134,51 @@ test("adding a meal asks for missing portions and shows the numbers before savin
   await expect(dialog.getByText("Portions confirmed")).toBeVisible();
   expect(saved).toBeUndefined();
   await dialog.getByRole("button", { name: "Confirm and add" }).click();
-  await expect.poll(() => saved).toMatchObject({ meal: "BREAKFAST", name: "Paneer bhurji with 2 rotis", calories: 440 });
+  await expect.poll(() => saved).toMatchObject({ meal: "BREAKFAST", name: "Paneer bhurji with 2 rotis", calories: 440, source: "describe", portionsAsked: 3, portionsConfirmed: 3 });
+});
+
+test("a meal photo that can't be read leads back to describing it, and nothing is saved @mobile", async ({ page }) => {
+  // The photo reader's download is refused, as on a bad connection; no saves reach the diary.
+  await page.route("https://huggingface.co/**", (route) => route.abort());
+  await page.route("**/api/nutrition/attempts", (route) => route.fulfill({ status: 204 }));
+  let saves = 0;
+  await page.route("**/api/nutrition/entries", (route) => (saves++, route.fulfill({ status: 201, json: {} })));
+  await page.goto("/nutrition");
+  const addButton = page.getByRole("button", { name: "Add", exact: true }).first();
+  await addButton.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await addButton.click();
+  const dialog = page.locator("dialog[open]");
+  await expect(dialog.getByRole("button", { name: /Snap your plate/ })).toBeVisible();
+  // A tiny real PNG (1 × 1 pixel).
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "base64");
+  await dialog.getByLabel("Meal photo").setInputFiles({ name: "plate.png", mimeType: "image/png", buffer: png });
+  await expect(dialog.getByRole("img", { name: "Your meal photo" })).toBeVisible();
+  await expect(dialog.getByText(/read on this device and never uploaded/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Describe it instead" }).click({ timeout: 30_000 });
+  await expect(dialog.getByLabel("What did you eat?")).toBeVisible();
+  expect(saves).toBe(0);
+});
+
+test("recovery: readiness, muscle recovery and a check-in that marks sore muscles @mobile", async ({ page }) => {
+  // The check-in is answered here, so this test never writes one.
+  let sent: Record<string, unknown> | undefined;
+  await page.route("**/api/intelligence/check-in", async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ json: { checkIn: { id: "x", ...sent } } });
+  });
+  await page.goto("/recovery");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("ready");
+  await expect(page.getByRole("img", { name: /Readiness \d+ out of 100/ }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Muscle recovery" })).toBeVisible();
+  await expect(page.getByText(/not a medical assessment/i).first()).toBeVisible();
+
+  const checkIn = page.locator("#check-in");
+  await checkIn.getByRole("button", { name: /Good/ }).click();
+  const quads = checkIn.locator("g[role=button][aria-label^='Legs (quads)']");
+  // Each tap steps not sore → a little → sore → very sore → not sore, whatever was saved before.
+  const soreChip = checkIn.getByRole("button", { name: /^Legs: Sore\./ });
+  for (let i = 0; i < 4 && !(await soreChip.isVisible()); i++) await quads.click();
+  await expect(soreChip).toBeVisible();
+  await checkIn.getByRole("button", { name: /check-in$/ }).click();
+  await expect.poll(() => sent).toMatchObject({ energy: 4, soreness: [{ group: "LEGS", level: 2 }] });
 });

@@ -48,6 +48,7 @@ module.exports = {
     { name: 'Clients', description: "Trainers' private notes about clients" },
     { name: 'Resources', description: 'Files trainers share with clients (PDFs, images)' },
     { name: 'Nutrition', description: 'Nutrition goals and a daily food and water log' },
+    { name: 'Intelligence', description: "Recovery, progress and nutrition estimates, and today's suggestions. Estimates and trends from logged data, not medical assessments" },
     { name: 'Reports', description: 'Owner CSV exports and trainer performance' },
     { name: 'AI coach', description: 'Plan explainer, progress insights and the fitness assistant, powered by Claude. Off unless the server has an Anthropic key; each person gets AI_RATE_LIMIT new answers per hour' },
     { name: 'Integrations', description: 'Connected fitness services (Strava, more to come): members link them; finished workouts are posted there' },
@@ -1642,7 +1643,7 @@ module.exports = {
           content: json({
             type: 'object',
             required: ['day', 'meal', 'name', 'calories'],
-            properties: { day: { type: 'string', example: '2026-10-27' }, meal: { type: 'string', enum: ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'] }, name: { type: 'string', example: 'Paneer bhurji, 2 rotis' }, calories: { type: 'number', example: 520 }, protein: { type: 'number', example: 28 }, carbs: { type: 'number' }, fat: { type: 'number' } },
+            properties: { day: { type: 'string', example: '2026-10-27' }, meal: { type: 'string', enum: ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'] }, name: { type: 'string', example: 'Paneer bhurji, 2 rotis' }, calories: { type: 'number', example: 520 }, protein: { type: 'number', example: 28 }, carbs: { type: 'number' }, fat: { type: 'number' }, source: { type: 'string', enum: ['photo', 'describe', 'manual', 'list'], description: 'How the entry was made (for the logging report)' }, portionsAsked: { type: 'integer', example: 3 }, portionsConfirmed: { type: 'integer', example: 2, description: 'Of the portions asked about, how many the member answered' }, photoGuessKept: { type: 'boolean', description: "Photo entries: whether the photo's first guess was kept" } },
           }),
         },
         responses: { 201: { description: 'Logged' }, 400: badRequest, 401: unauthorized, 403: forbidden },
@@ -1654,6 +1655,46 @@ module.exports = {
         summary: 'Remove a logged food',
         parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         responses: { 200: { description: 'Removed' }, 401: unauthorized, 403: forbidden, 404: errorResponse('Entry not found') },
+      },
+    },
+    '/nutrition/attempts': {
+      post: {
+        tags: ['Nutrition'],
+        summary: 'Count a started meal (members)',
+        description: 'Sent when a member takes a meal photo or describes a meal, so the logging report can show how many started meals get saved.',
+        requestBody: { required: true, content: json({ type: 'object', required: ['day'], properties: { day: { type: 'string', example: '2026-10-27' } } }) },
+        responses: { 204: { description: 'Counted' }, 400: badRequest, 401: unauthorized, 403: forbidden },
+      },
+    },
+    '/intelligence': {
+      get: {
+        tags: ['Intelligence'],
+        summary: "Today's recovery, progress and nutrition intelligence, and what to focus on",
+        description:
+          'Members get their own; trainers pass `member` (their clients); owners anyone in the gym. Each part is worked out by its own module: `recovery` (readiness score with the factors behind it, and a status per muscle group from logged sets and the daily check-in), `progress` (strength, consistency, body measurements, goal and nutrition adherence), `nutrition` (logging consistency, averages against goals, what is left today). `today` is the decision engine\'s up to three suggestions, each with the modules it came from. Everything is an estimate from logged data; `disclaimer` says so for display.',
+        parameters: [{ name: 'member', in: 'query', schema: { type: 'string' }, description: 'Trainers/owners: which client' }, { name: 'tz', in: 'query', schema: { type: 'integer', example: -330 } }],
+        responses: { 200: { description: '`{ day, today, recovery, progress, nutrition, disclaimer }`' }, 400: badRequest, 401: unauthorized, 403: forbidden, 404: errorResponse('Member not found') },
+      },
+    },
+    '/intelligence/check-in': {
+      put: {
+        tags: ['Intelligence'],
+        summary: "Save today's recovery check-in (members)",
+        description: 'One per day; sending again replaces it. Energy 1 to 5, optional sleep hours, and soreness (1 a little, 2 sore, 3 very sore) for the muscle groups that feel sore.',
+        requestBody: {
+          required: true,
+          content: json({
+            type: 'object',
+            required: ['day'],
+            properties: {
+              day: { type: 'string', example: '2026-12-18' },
+              energy: { type: 'integer', minimum: 1, maximum: 5, example: 4 },
+              sleepHours: { type: 'number', example: 7.5 },
+              soreness: { type: 'array', items: { type: 'object', properties: { group: { type: 'string', enum: ['CHEST', 'BACK', 'SHOULDERS', 'BICEPS', 'TRICEPS', 'LEGS', 'GLUTES', 'CORE'] }, level: { type: 'integer', minimum: 1, maximum: 3 } } } },
+            },
+          }),
+        },
+        responses: { 200: { description: '`{ checkIn }`' }, 400: badRequest, 401: unauthorized, 403: forbidden },
       },
     },
     '/nutrition/water': {
@@ -1680,6 +1721,16 @@ module.exports = {
         description: 'Per trainer: clients, active plans, sessions (completed, no-show, cancelled, upcoming), classes taught and fill rate, reviews given, client workouts, and client gym visits per week.',
         parameters: [{ name: 'from', in: 'query', schema: { type: 'string', example: '2026-10-01' } }, { name: 'to', in: 'query', schema: { type: 'string', example: '2026-10-27' } }, { name: 'tz', in: 'query', schema: { type: 'integer', example: -330 } }],
         responses: { 200: { description: 'Trainer rows' }, 401: unauthorized, 403: forbidden },
+      },
+    },
+    '/reports/nutrition': {
+      get: {
+        tags: ['Reports'],
+        summary: 'How well food logging works across the gym',
+        description:
+          'Success measures for meal logging over a date range (default last 30 days): `completion` (% of started meals that were saved), `portionsConfirmed` (% of asked portions the member answered instead of leaving the typical one), `photoGuessKept` (% of photo entries whose first guess was right), `consistency` (% of members who log on 4+ days a week), plus entries by source.',
+        parameters: [{ name: 'from', in: 'query', schema: { type: 'string', example: '2026-10-01' } }, { name: 'to', in: 'query', schema: { type: 'string', example: '2026-10-27' } }, { name: 'tz', in: 'query', schema: { type: 'integer', example: -330 } }],
+        responses: { 200: { description: 'Logging measures' }, 401: unauthorized, 403: forbidden },
       },
     },
     '/integrations': {
@@ -1858,6 +1909,19 @@ module.exports = {
         summary: 'Delete a conversation',
         parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         responses: { 204: { description: 'Deleted' }, 401: unauthorized, 403: forbidden, 404: errorResponse('Conversation not found') },
+      },
+    },
+    '/ai/meal-photo': {
+      post: {
+        tags: ['AI coach'],
+        summary: 'Read a meal photo into foods and counts',
+        description: 'Members only. Body `{ image }`: a JPEG as base64 (the app shrinks it to about 100 KB; up to 1 MB accepted). Works when `/ai/status` reports a `photoEngine` (Claude, or an Ollama vision model set with OLLAMA_VISION_MODEL); otherwise `reading` is null and the app reads the photo in the browser. Never returns calories or macros. The photo is not stored.',
+        responses: {
+          200: { description: '`{ reading: { foods: [{ name, quantity, unit, size, without, ingredients }] } | null, unavailable? }`' },
+          400: badRequest,
+          401: unauthorized,
+          403: forbidden,
+        },
       },
     },
     '/ai/meal': {

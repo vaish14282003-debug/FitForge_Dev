@@ -31,5 +31,6 @@ router.use('/nutrition', extras.nutritionRoutes);
 router.use('/reports', extras.reportRoutes);
 router.use('/integrations', require('./integration.routes'));
 router.use('/ai', require('./ai.routes'));
+router.use('/intelligence', require('./intelligence.routes'));
 
 module.exports = router;

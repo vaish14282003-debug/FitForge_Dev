@@ -61,6 +61,8 @@ const PART_OF: Record<string, IngredientName> = {
   Peanuts: "Peanuts",
 };
 // Usually had one at a time, so "maggi" means about one packet.
+/** "2 rotis", "3 glasses"; units with numbers or brackets ("100 g", "bowl (dry)") stay as they are. */
+const plural = (unit: string) => (/^[a-z]+$/.test(unit) && !unit.endsWith("s") ? (/(ch|sh|x)$/.test(unit) ? `${unit}es` : `${unit}s`) : unit);
 const SINGLE_UNIT = /^(packet|can|bottle|scoop|bar|tbsp|tsp)/;
 
 const roundTo = (g: number) => (g < 20 ? Math.max(1, Math.round(g)) : Math.round(g / 5) * 5);
@@ -98,7 +100,7 @@ function simpleDish(item: EstimatedItem, id: string): MealDish {
   if (!item.quantityGiven && (fixed || food.portions.piece)) {
     const each = item.gramsEach * item.size;
     const counts = SINGLE_UNIT.test(unit) ? [0.5, 1, 2] : [1, 2, 3, 4];
-    return dish("portion", { options: counts.map((n) => ({ label: `${n === 0.5 ? "½" : n} ${unit}`, grams: n * each })), grams: each, servings: 1, source: "typical" });
+    return dish("portion", { options: counts.map((n) => ({ label: `${n === 0.5 ? "½" : n} ${n > 1 ? plural(unit) : unit}`, grams: n * each })), grams: each, servings: 1, source: "typical" });
   }
   if (fixed) return dish(unit, { options: [], grams: item.gramsEach * item.size, servings: item.quantity, source: "stated" });
   const options = sizes(item.gramsEach);

@@ -1,5 +1,6 @@
 "use client";
 
+import { ProgressScorecardSection } from "@/components/intelligence/intelligence-cards";
 import { useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Dumbbell, Minus, Plus, Scale, Target, Trash2, Trophy } from "lucide-react";
 import { AttendanceCalendar } from "@/components/progress/attendance-calendar";
@@ -186,6 +187,8 @@ export function ProgressView({ memberId }: { memberId?: string }) {
       </div>
 
       <ProgressInsights memberId={memberId} />
+
+      <ProgressScorecardSection memberId={memberId} />
 
       {goalPct != null && (
         <div className="rounded-3xl border border-ink/10 bg-ink/[0.03] p-5">

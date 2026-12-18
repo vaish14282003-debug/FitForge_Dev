@@ -41,4 +41,23 @@ async function chat({ system, messages, onText, signal }) {
   return reply;
 }
 
-module.exports = { chat };
+/** One structured answer about an image, from OLLAMA_VISION_MODEL. `image` is base64 JPEG. */
+async function readImage({ system, prompt, image, schema, signal }) {
+  const res = await post(
+    {
+      model: env.ai.ollamaVisionModel,
+      stream: false,
+      format: schema,
+      options: { temperature: 0 },
+      messages: [
+        { role: 'system', content: systemText(system) },
+        { role: 'user', content: prompt, images: [image] },
+      ],
+    },
+    signal ?? AbortSignal.timeout(90_000)
+  );
+  const body = await res.json();
+  return JSON.parse(body.message?.content || '{}');
+}
+
+module.exports = { chat, readImage };

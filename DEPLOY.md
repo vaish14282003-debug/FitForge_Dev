@@ -141,7 +141,7 @@ Three AI features, on by default and free:
 
 Nothing needs to be set on Render for the free coach. `AI_ENABLED=false` hides the features.
 
-With Claude, what is sent to Anthropic: meal descriptions typed into Nutrition, the plan, the member's workouts, personal records, body
+With Claude, what is sent to Anthropic: meal descriptions typed into Nutrition, meal photos (shrunk, not stored), the plan, the member's workouts, personal records, body
 weight entries, goal, age and height, and the gym's exercise names. Never email addresses, phone
 numbers or other members' data. With the built-in coach and Ollama nothing leaves your servers.
 
@@ -189,6 +189,7 @@ here.
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | for Strava | From strava.com/settings/api. |
 | `AI_ENGINE` | | `free` (default, built-in coach), `ollama` (free local AI) or `claude` (paid). |
 | `OLLAMA_MODEL`, `OLLAMA_URL` | for Ollama | Model name (default `llama3.2`) and address (default `http://localhost:11434`). |
+| `OLLAMA_VISION_MODEL` | no | An Ollama model that can see images (e.g. `qwen2.5vl:3b`) to read meal photos on the server with `AI_ENGINE=ollama`. Without it, photos are read in the member's browser by an open image model (OpenAI CLIP, MIT licence; about 88 MB, downloaded once from Hugging Face on first use) and never uploaded. |
 | `ANTHROPIC_API_KEY` | for Claude | Optional, paid. Switches the AI coach to Claude. |
 | `AI_RATE_LIMIT` | | New paid AI answers per person per hour (default 30). |
 | `AI_ENABLED` | | `false` hides the AI features. |

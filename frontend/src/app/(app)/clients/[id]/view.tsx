@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ChevronRight, MessageSquareQuote, UserX } from "lucide-react";
 import { ClientNotes } from "@/components/extras/client-notes";
 import { ClientNutrition } from "@/components/extras/client-nutrition";
+import { ClientRecoverySection } from "@/components/intelligence/intelligence-cards";
 import { ProgressView } from "@/components/progress/progress-view";
 import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Card } from "@/components/ui/card";
@@ -56,6 +57,8 @@ export default function ClientDetail() {
             <ClientNotes memberId={id} />
             <ClientNutrition memberId={id} />
           </div>
+
+          <ClientRecoverySection memberId={id} />
 
           <ProgressView memberId={id} />
 

@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { CalendarCheck, CalendarDays, ChevronRight, CircleAlert, CreditCard, Dumbbell, Flame, MapPin } from "lucide-react";
+import { TodayFocusSection } from "@/components/intelligence/intelligence-cards";
 import { LatestAnnouncement } from "@/components/notifications/announcement-bits";
 import { EmptyState, PageHeader, StatCard } from "@/components/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -141,6 +142,10 @@ export default function MemberDashboard() {
           </p>
         </motion.div>
       )}
+
+      <div className="mt-6">
+        <TodayFocusSection compact />
+      </div>
 
       <div className="mt-6">
         {plansPending || summaryPending ? (

@@ -61,9 +61,9 @@ const eventsOf = (res) =>
 
 describe('status', () => {
   it('says whether AI features are on', async () => {
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'claude', chatEngine: 'claude' });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'claude', chatEngine: 'claude', photoEngine: 'claude' });
     jest.replaceProperty(env, 'ai', { ...env.ai, enabled: false });
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: false, engine: 'claude', chatEngine: 'claude' });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: false, engine: 'claude', chatEngine: 'claude', photoEngine: 'claude' });
   });
 
   it('refuses AI work when switched off, without calling Claude', async () => {
@@ -180,6 +180,47 @@ describe('meal reader', () => {
   });
 });
 
+describe('meal photo reader', () => {
+  // A real-sized photo: ~300 KB of base64, more than the usual 100 KB body limit.
+  const image = Buffer.alloc(220_000, 7).toString('base64');
+
+  it('sends the photo to an engine that can see, as data, and keeps only food names and counts', async () => {
+    jest.replaceProperty(env, 'ai', { ...env.ai, engine: 'claude' });
+    const read = jest.spyOn(ai, 'readImageJson').mockResolvedValue({ foods: [{ name: 'Idli', quantity: 3, unit: 'piece', size: null, without: [], ingredients: [] }] });
+    const res = await client.agent.post('/api/ai/meal-photo').send({ image });
+    expect(res.status).toBe(200);
+    expect(res.body.reading.foods[0]).toMatchObject({ name: 'Idli', quantity: 3 });
+    expect(read.mock.calls[0][0].image).toBe(image);
+    expect(JSON.stringify(read.mock.calls[0][0].schema)).not.toMatch(/calories|protein/);
+    expect((await client.agent.get('/api/ai/status')).body.photoEngine).toBe('claude');
+  });
+
+  it('uses an Ollama vision model only when one is set, and otherwise leaves the photo to the app', async () => {
+    jest.replaceProperty(env, 'ai', { ...env.ai, engine: 'ollama', ollamaVisionModel: '' });
+    expect((await client.agent.post('/api/ai/meal-photo').send({ image })).body).toEqual({ reading: null, unavailable: true });
+    expect((await client.agent.get('/api/ai/status')).body.photoEngine).toBeNull();
+
+    jest.replaceProperty(env, 'ai', { ...env.ai, engine: 'ollama', ollamaUrl: 'http://localhost:11434', ollamaVisionModel: 'qwen2.5vl:3b' });
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify({ message: { content: '{"foods":[{"name":"Dal","quantity":null,"unit":null,"size":null,"without":[],"ingredients":[]}]}' } })));
+    const warn = jest.spyOn(require('../src/config/logger'), 'warn');
+    const res = await client.agent.post('/api/ai/meal-photo').send({ image });
+    expect(warn).not.toHaveBeenCalled();
+    expect(res.body.reading.foods[0].name).toBe('Dal');
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(sent).toMatchObject({ model: 'qwen2.5vl:3b', stream: false });
+    expect(sent.messages[1].images).toEqual([image]);
+  });
+
+  it('carries on without the server when the engine fails; members only; needs a real image', async () => {
+    jest.replaceProperty(env, 'ai', { ...env.ai, engine: 'claude' });
+    jest.spyOn(ai, 'readImageJson').mockRejectedValue(new Error('busy'));
+    expect((await client.agent.post('/api/ai/meal-photo').send({ image })).body).toEqual({ reading: null, unavailable: true });
+    expect((await trainer.agent.post('/api/ai/meal-photo').send({ image })).status).toBe(403);
+    expect((await client.agent.post('/api/ai/meal-photo').send({ image: 'not base64!' })).status).toBe(400);
+    expect((await client.agent.post('/api/ai/meal-photo').send({ image: 'A'.repeat(900_000) })).status).toBe(400);
+  });
+});
+
 describe('fitness assistant', () => {
   it('streams an answer grounded in the member data and saves the conversation', async () => {
     await logBench(50);
@@ -249,7 +290,7 @@ describe('free built-in coach', () => {
   it('explains a plan from its real exercises, without calling any AI model', async () => {
     const chat = jest.spyOn(require('../src/ai/ollama'), 'chat');
     await client.agent.patch('/api/users/me').send({ fitnessGoal: 'GET_STRONGER' });
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'free', chatEngine: 'free' });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'free', chatEngine: 'free', photoEngine: null });
 
     const data = (await client.agent.post(`/api/ai/plans/${plan.id}/explanation`)).body.explanation.data;
     expect(data.summary).toMatch(/^Two Day is a 2-day Push\/Pull\/Legs plan with 2 exercises and about 6 working sets a week/);
@@ -313,7 +354,7 @@ describe('local AI (Ollama)', () => {
   );
 
   it('answers the chat with the local model, and keeps the cards with the built-in coach', async () => {
-    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'free', chatEngine: 'ollama' });
+    expect((await client.agent.get('/api/ai/status')).body).toEqual({ enabled: true, engine: 'free', chatEngine: 'ollama', photoEngine: null });
     const chat = jest.spyOn(require('../src/ai/ollama'), 'chat').mockImplementation(async ({ onText }) => {
       onText('Brace ');
       onText('your core.');

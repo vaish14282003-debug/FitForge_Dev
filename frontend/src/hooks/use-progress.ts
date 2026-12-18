@@ -42,7 +42,7 @@ export function useUpsertMetric() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: MetricInput) => api<{ metric: BodyMetric }>("/progress/metrics", { method: "PUT", body }).then((r) => r.metric),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["progress", "metrics"] }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ["progress", "metrics"] }), queryClient.invalidateQueries({ queryKey: ["intelligence"] })]),
   });
 }
 
@@ -50,7 +50,7 @@ export function useDeleteMetric() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api<void>(`/progress/metrics/${id}`, { method: "DELETE" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["progress", "metrics"] }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ["progress", "metrics"] }), queryClient.invalidateQueries({ queryKey: ["intelligence"] })]),
   });
 }
 
@@ -59,6 +59,6 @@ export function useSetGoal() {
   return useMutation({
     mutationFn: (targetWeight: number | null) =>
       api<{ goal: { targetWeight: number | null } }>("/progress/goal", { method: "PUT", body: { targetWeight } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["progress", "metrics"] }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ["progress", "metrics"] }), queryClient.invalidateQueries({ queryKey: ["intelligence"] })]),
   });
 }

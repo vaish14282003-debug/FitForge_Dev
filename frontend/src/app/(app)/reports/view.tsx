@@ -9,7 +9,8 @@ import { EmptyState, PageHeader } from "@/components/stat-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { todayKey, useTrainerPerformance } from "@/hooks/use-extras";
+import { todayKey, useNutritionReport, useTrainerPerformance } from "@/hooks/use-extras";
+import type { NutritionLoggingReport } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const shift = (day: string, days: number) => {
@@ -37,6 +38,7 @@ export default function ReportsPage() {
   const to = todayKey();
   const from = shift(to, -(days - 1));
   const perf = useTrainerPerformance(from, to);
+  const food = useNutritionReport(from, to);
   const query = `from=${from}&to=${to}&tz=${new Date().getTimezoneOffset()}`;
 
   return (
@@ -155,6 +157,44 @@ export default function ReportsPage() {
           Counts cover the selected period. Client visits per week averages gym check-ins across a trainer&apos;s current clients. No-shows above 20% are highlighted.
         </p>
       </section>
+
+      <section className="mt-12">
+        <h2 className="font-display mb-1 text-3xl font-semibold">Food logging</h2>
+        <p className="mb-4 text-sm text-muted-foreground">How well meal logging works for your members: the measures that show whether logged nutrition can be trusted.</p>
+        {food.isPending || !food.data ? <Skeleton className="h-40 w-full rounded-3xl" /> : <FoodLogging report={food.data} />}
+      </section>
+    </>
+  );
+}
+
+const SOURCE_LABEL: Record<string, string> = { photo: "Photo", describe: "Described", manual: "Own numbers", list: "Food list", other: "Before tracking" };
+
+function FoodLogging({ report }: { report: NutritionLoggingReport }) {
+  const pct = (v: number | null) => (v == null ? "–" : `${v}%`);
+  const tiles = [
+    { label: "Logging completion", value: pct(report.completion), hint: "of started meals were saved" },
+    { label: "Confirmed portions", value: pct(report.portionsConfirmed), hint: "of portions asked about were answered, not left typical" },
+    { label: "Photo guesses kept", value: pct(report.photoGuessKept), hint: "of photo meals where the first guess was right" },
+    { label: "Weekly consistency", value: pct(report.consistency), hint: `of members who log did so 4+ days a week${report.avgDaysPerWeek != null ? ` (average ${report.avgDaysPerWeek} days)` : ""}` },
+  ];
+  const sources = Object.entries(report.bySource).filter(([, n]) => n > 0);
+  return (
+    <>
+      <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {tiles.map((t) => (
+          <StaggerItem key={t.label} className="min-w-0">
+            <Card className="h-full">
+              <p className="text-sm text-muted-foreground">{t.label}</p>
+              <p className="font-display mt-2 text-4xl font-semibold tabular-nums">{t.value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t.hint}</p>
+            </Card>
+          </StaggerItem>
+        ))}
+      </Stagger>
+      <p className="mt-3 text-sm text-muted-foreground">
+        {report.loggers} of {report.members} members logged food in this period ({report.entries} entries
+        {sources.length ? `: ${sources.map(([k, n]) => `${SOURCE_LABEL[k] ?? k} ${n}`).join(", ")}` : ""}).
+      </p>
     </>
   );
 }

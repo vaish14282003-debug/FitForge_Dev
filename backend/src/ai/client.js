@@ -56,6 +56,34 @@ function toApiError(error) {
 const declined = () =>
   new ApiError(422, "The AI coach can't help with that request. Try asking about your training instead.");
 
+/**
+ * Which engine reads meal photos on the server: Claude, or an Ollama vision model when one is set.
+ * null means the app reads photos itself, in the browser (the free default).
+ */
+const photoEngine = () => (env.ai.engine === 'claude' ? 'claude' : env.ai.engine === 'ollama' && env.ai.ollamaVisionModel ? 'ollama' : null);
+
+/** One structured answer about a photo (base64 JPEG). Only called when photoEngine() is set. */
+async function readImageJson({ system, prompt, image, schema }) {
+  assertEnabled();
+  const engine = photoEngine();
+  if (!engine) return null;
+  if (engine === 'ollama') return ollama.readImage({ system, prompt, image, schema });
+  try {
+    const message = await anthropic().beta.messages.create({
+      ...FALLBACK,
+      model: env.ai.model,
+      max_tokens: 4000,
+      system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
+      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }, { type: 'text', text: prompt }] }],
+      output_config: { effort: 'low', format: { type: 'json_schema', schema } },
+    });
+    if (message.stop_reason === 'refusal') throw declined();
+    return JSON.parse(textOf(message));
+  } catch (error) {
+    throw toApiError(error);
+  }
+}
+
 /** Which engine writes the plan and progress cards: Claude when configured, else the built-in coach. */
 const cardEngine = () => (env.ai.engine === 'claude' ? 'claude' : 'free');
 
@@ -156,4 +184,4 @@ async function streamChat({ system, messages, onText, signal, local, effort = 'l
   }
 }
 
-module.exports = { generateJson, streamChat, assertEnabled, cardEngine };
+module.exports = { generateJson, readImageJson, streamChat, assertEnabled, cardEngine, photoEngine };
