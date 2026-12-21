@@ -198,7 +198,8 @@ test("festive theme shows around a festival and can be turned off @mobile", asyn
   await page.goto("/recovery");
   await page.locator("#check-in").getByRole("button", { name: /Good/ }).click();
   await page.locator("#check-in").getByRole("button", { name: /check-in$/ }).click();
-  await expect(page.locator("canvas[data-festive-burst=snow]")).toBeAttached();
+  // One burst from the tapped button, one from the "Checked in" message.
+  await expect(page.locator("canvas[data-festive-burst=snow]").first()).toBeAttached();
   await page.goto("/member");
 
   await page.getByRole("button", { name: "Turn off snowfall" }).click();

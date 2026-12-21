@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { festiveBurst } from "./burst";
+import { FestiveBadge } from "./festive-badge";
 import { useFestival } from "./festive-store";
 import { cn } from "@/lib/utils";
 
@@ -105,4 +108,56 @@ export function CardTopper() {
       })}
     </svg>
   );
+}
+
+/** A little cap of snow on the active tab in the phone tab bar (Christmas). */
+export function TabCap() {
+  const fest = useFestival();
+  if (!fest?.on || fest.festival.id !== "christmas") return null;
+  return (
+    <svg viewBox="0 0 60 10" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-2 -top-1 h-2.5" aria-hidden>
+      <path d="M2 8 C 2 2, 10 1, 18 2 C 24 0, 34 0, 42 2 C 50 1, 58 2, 58 8 C 52 6, 48 10, 42 8 C 36 7, 32 10, 26 8 C 20 7, 14 10, 8 8 C 6 8, 4 9, 2 8Z" fill="#f8fafc" />
+    </svg>
+  );
+}
+
+/** The festival's mascot, peeking in beside an empty state's icon. */
+export function EmptyStatePeek() {
+  const fest = useFestival();
+  if (!fest?.on) return null;
+  return (
+    <span className="festive-pop pointer-events-none absolute -top-4 -right-6" aria-hidden>
+      <FestiveBadge id={fest.festival.id} className="size-9" />
+    </span>
+  );
+}
+
+/** A success toast's icon: the festival's mascot during a festival, otherwise the usual tick. */
+export function FestiveToastIcon({ fallback }: { fallback: React.ReactNode }) {
+  const fest = useFestival();
+  if (!fest?.on) return <>{fallback}</>;
+  return <FestiveBadge id={fest.festival.id} className="mt-0.5 size-6" />;
+}
+
+/** Bells jingle at Christmas and New Year. */
+export function useJingle() {
+  const fest = useFestival();
+  return !!fest?.on && (fest.festival.id === "christmas" || fest.festival.id === "newyear");
+}
+
+/** A tiny burst of the festival's snow, confetti or sparks when a main (lime) button is tapped. */
+export function FestiveTaps() {
+  const fest = useFestival();
+  const on = !!fest?.on;
+  useEffect(() => {
+    if (!on) return;
+    const onDown = (e: PointerEvent) => {
+      const target = e.target instanceof Element ? e.target.closest(".btn-primary, .hero-cta") : null;
+      if (!target || (target as HTMLButtonElement).disabled) return;
+      festiveBurst({ at: { x: e.clientX, y: e.clientY }, count: 14, spread: 0.45 });
+    };
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    return () => window.removeEventListener("pointerdown", onDown);
+  }, [on]);
+  return null;
 }

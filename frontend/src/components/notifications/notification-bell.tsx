@@ -21,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMarkAllRead, useMarkRead, useNotifications, useUnreadCount } from "@/hooks/use-notifications";
 import { formatTime, dayLabel } from "@/lib/schedule";
 import type { AppNotification, NotificationType } from "@/lib/types";
+import { useJingle } from "@/components/festive/festive-touches";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
@@ -51,6 +52,8 @@ export function timeAgo(iso: string) {
 }
 
 export function NotificationBell() {
+  // At Christmas and New Year the bell gives a little jingle now and then.
+  const jingle = useJingle();
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const unread = useUnreadCount();
@@ -91,7 +94,7 @@ export function NotificationBell() {
         className="relative grid size-10 place-items-center rounded-full text-ink/80 transition hover:bg-ink/10 hover:text-ink"
       >
         {/* Re-mounted when the count changes, so the bell swings again for news. */}
-        <Bell key={count} className={cn("size-5", count > 0 && "bell-ring")} aria-hidden />
+        <Bell key={count} className={cn("size-5", count > 0 ? "bell-ring" : jingle && "festive-jingle")} aria-hidden />
         <AnimatePresence>
           {count > 0 && (
             <motion.span

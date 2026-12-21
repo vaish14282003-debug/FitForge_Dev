@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { CardTopper } from "@/components/festive/festive-touches";
 import { cn } from "@/lib/utils";
 
 type DialogProps = {
@@ -83,6 +84,7 @@ export function Dialog({ open, onClose, title, description, variant = "panel", c
             }}
             onPointerCancel={settle}
           >
+            <CardTopper />
             <span aria-hidden className="absolute top-2.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-ink/20 sm:hidden" />
             <div className="min-w-0">
               <h2 className="font-display text-2xl font-semibold">{title}</h2>

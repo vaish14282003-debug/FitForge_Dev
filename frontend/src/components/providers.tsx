@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "@/components/ui/toast";
 import { ServerWakingNotice } from "@/components/server-waking-notice";
 import { ServiceWorker } from "@/components/service-worker";
+import { FestiveTaps } from "@/components/festive/festive-touches";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -23,6 +24,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         {children}
         <ServerWakingNotice />
         <ServiceWorker />
+        <FestiveTaps />
       </ToastProvider>
     </QueryClientProvider>
   );

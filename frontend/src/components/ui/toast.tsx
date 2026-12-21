@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import { AnimatePresence, motion } from "framer-motion";
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { festiveBurst } from "@/components/festive/burst";
+import { FestiveToastIcon } from "@/components/festive/festive-touches";
 import { cn } from "@/lib/utils";
 
 type Tone = "success" | "error";
@@ -55,10 +56,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 role="status"
                 className="pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-2xl border border-ink/10 bg-surface/95 p-4 shadow-2xl backdrop-blur-xl"
               >
-                <Icon
-                  className={cn("mt-0.5 size-5 shrink-0", toast.tone === "error" ? "text-destructive" : "text-emerald-400")}
-                  aria-hidden
-                />
+                {toast.tone === "error" ? (
+                  <Icon className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
+                ) : (
+                  <FestiveToastIcon fallback={<Icon className="mt-0.5 size-5 shrink-0 text-emerald-400" aria-hidden />} />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{toast.title}</p>
                   {toast.description ? <p className="mt-0.5 text-sm text-muted-foreground">{toast.description}</p> : null}

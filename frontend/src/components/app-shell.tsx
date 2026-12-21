@@ -13,6 +13,7 @@ import { NotificationBell } from "@/components/notifications/notification-bell";
 import { WelcomeTour } from "@/features/tour/welcome-tour";
 import { OfflineSync } from "@/components/offline-sync";
 import { FestiveGreeting, FestiveLayer, FestiveLights, FestiveToggle, LogoTopper } from "@/components/festive/festive";
+import { TabCap } from "@/components/festive/festive-touches";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useAiStatus } from "@/hooks/use-ai";
@@ -151,7 +152,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Your profile"
               className="flex items-center gap-3 rounded-full py-1 pr-1 pl-1 transition hover:bg-ink/5 sm:pr-3 lg:pr-1 min-[1600px]:pr-3"
             >
-              <Avatar name={user.name} src={user.avatarUrl} />
+              <span className="relative">
+                <Avatar name={user.name} src={user.avatarUrl} />
+                <LogoTopper />
+              </span>
               <div className="hidden leading-tight sm:block lg:hidden min-[1600px]:block">
                 <p className="max-w-36 truncate text-sm font-semibold">{user.name}</p>
                 <p className="text-xs text-muted-foreground">{ROLE_LABEL[user.role]}</p>
@@ -181,7 +185,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Phone and tablet navigation: a thumb-reachable tab bar instead of the header links. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full border border-ink/10 bg-paper/70 p-1.5 shadow-[0_-10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full overflow-visible border border-ink/10 bg-paper/70 p-1.5 shadow-[0_-10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl lg:hidden"
       >
         {nav.map(({ href, label, short, icon: Icon }) => {
           const active = isActive(href);
@@ -203,13 +207,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   layoutId="tab-pill"
                   className="absolute inset-0 rounded-full bg-primary shadow-[0_6px_20px_-8px_var(--primary)]"
                   transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                />
+                >
+                  <TabCap />
+                </motion.span>
               )}
               <Icon className="relative size-5" aria-hidden />
               <span className="relative max-w-full truncate">{short ?? label}</span>
             </Link>
           );
         })}
+        <FestiveLights className="pointer-events-none absolute inset-x-8 -top-3 h-5 w-[calc(100%-4rem)]" />
       </nav>
 
       <WelcomeTour session={session} navHrefs={navHrefs} />

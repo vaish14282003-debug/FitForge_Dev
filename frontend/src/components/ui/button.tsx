@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 const variants = {
   primary:
-    "btn-shine bg-primary text-primary-foreground shadow-[0_10px_24px_-12px_var(--primary)] hover:bg-primary-deep",
+    "btn-primary btn-shine bg-primary text-primary-foreground shadow-[0_10px_24px_-12px_var(--primary)] hover:bg-primary-deep",
   outline: "border border-ink/30 bg-transparent hover:border-ink/50 hover:bg-ink/5",
   ghost: "hover:bg-ink/[0.06]",
 };

@@ -4,10 +4,14 @@ import { currentFestival } from "./festive-store";
 // Fired from success toasts; does nothing on ordinary days, when festive themes are off, or for
 // people who ask for reduced motion.
 
-let running = false;
+let running = 0;
 
-export function festiveBurst() {
-  if (running || typeof window === "undefined") return;
+/**
+ * Without options it bursts above the toast. `at` bursts from a point (a tapped button) with
+ * `count` pieces; a few can run at once.
+ */
+export function festiveBurst({ at, count = 46, spread = 1 }: { at?: { x: number; y: number }; count?: number; spread?: number } = {}) {
+  if (running >= 3 || typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const festival = currentFestival();
   if (!festival) return;
@@ -25,16 +29,16 @@ export function festiveBurst() {
   if (!ctx) return;
   ctx.scale(dpr, dpr);
   document.body.appendChild(canvas);
-  running = true;
+  running++;
 
   // Toasts sit bottom-centre on phones and bottom-right on larger screens; burst from just above them.
-  const ox = w < 640 ? w / 2 : w - 190;
-  const oy = w < 640 ? h - 150 : h - 110;
+  const ox = at?.x ?? (w < 640 ? w / 2 : w - 190);
+  const oy = at?.y ?? (w < 640 ? h - 150 : h - 110);
   const effect = festival.effect;
   const colours = effect === "snow" ? ["#ffffff", "#e0f2fe", "#fecaca"] : festival.lights;
-  const parts = Array.from({ length: 46 }, (_, i) => {
+  const parts = Array.from({ length: count }, (_, i) => {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
-    const speed = 4 + Math.random() * 6;
+    const speed = (4 + Math.random() * 6) * spread;
     return {
       x: ox,
       y: oy,
@@ -47,7 +51,7 @@ export function festiveBurst() {
   });
   const gravity = effect === "snow" || effect === "embers" ? 0.07 : 0.16;
   const drag = effect === "snow" ? 0.95 : 0.975;
-  const duration = 1700;
+  const duration = at ? 900 : 1700;
   const start = performance.now();
   let last = start;
 
@@ -95,7 +99,7 @@ export function festiveBurst() {
     if (life < 1) requestAnimationFrame(frame);
     else {
       canvas.remove();
-      running = false;
+      running--;
     }
   };
   requestAnimationFrame(frame);

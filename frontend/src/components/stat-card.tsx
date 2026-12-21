@@ -6,7 +6,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tilt } from "@/components/motion/tilt";
 import { CountUp } from "@/components/motion/count-up";
-import { CardTopper, TitleOrnament } from "@/components/festive/festive-touches";
+import { CardTopper, EmptyStatePeek, TitleOrnament } from "@/components/festive/festive-touches";
 import { cn } from "@/lib/utils";
 
 type StatCardProps = {
@@ -83,6 +83,7 @@ export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; 
     <Card className="flex flex-col items-center gap-3 py-14 text-center">
       <span className="ring-breathe float-soft relative grid size-14 place-items-center rounded-2xl bg-primary/10 text-accent-text ring-1 ring-primary/20">
         <Icon className="size-6" aria-hidden />
+        <EmptyStatePeek />
       </span>
       <p className="font-display text-2xl font-semibold">{title}</p>
       <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{children}</p>
