@@ -6,6 +6,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tilt } from "@/components/motion/tilt";
 import { CountUp } from "@/components/motion/count-up";
+import { CardTopper, TitleOrnament } from "@/components/festive/festive-touches";
 import { cn } from "@/lib/utils";
 
 type StatCardProps = {
@@ -39,6 +40,7 @@ export function StatCard({ label, value, icon: Icon, index = 0, highlight = fals
               : "hover:border-ink/20",
           )}
         >
+          <CardTopper />
           <div className="flex items-start justify-between gap-3">
             <CardTitle className={highlight ? "text-primary-foreground/85" : undefined}>{label}</CardTitle>
             <span
@@ -100,7 +102,10 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: PageHeaderProp
             {eyebrow}
           </p>
         ) : null}
-        <PageTitle>{title}</PageTitle>
+        <PageTitle>
+          {title}
+          <TitleOrnament />
+        </PageTitle>
         {subtitle ? <p className="mt-3 max-w-xl text-base text-muted-foreground">{subtitle}</p> : null}
       </div>
       {actions}

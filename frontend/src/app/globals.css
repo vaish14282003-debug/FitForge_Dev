@@ -1526,3 +1526,29 @@ html[data-scrolls]:has(dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   .festive-bulb, .festive-wiggle, .festive-flame, .festive-pop, .festive-spin { animation: none; }
 }
+
+/* Festive touches on titles (components/festive/festive-touches). */
+@keyframes festive-swing {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
+}
+@keyframes festive-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes festive-wave {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-4deg) scaleX(0.96); }
+}
+@keyframes festive-pulse {
+  0%, 100% { transform: scale(0.92) rotate(0deg); }
+  50% { transform: scale(1.06) rotate(12deg); }
+}
+.festive-swing { animation: festive-swing 2.6s ease-in-out infinite; transform-origin: 50% 0; transform-box: fill-box; }
+.festive-bob { animation: festive-bob 3s ease-in-out infinite; }
+.festive-wave { animation: festive-wave 1.6s ease-in-out infinite; transform-origin: 0 50%; transform-box: fill-box; }
+.festive-pulse { animation: festive-pulse 2.8s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.festive-twinkle { animation: festive-twinkle 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .festive-swing, .festive-bob, .festive-wave, .festive-pulse, .festive-twinkle { animation: none; }
+}

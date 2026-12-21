@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CircleAlert, CircleCheck, X } from "lucide-react";
+import { festiveBurst } from "@/components/festive/burst";
 import { cn } from "@/lib/utils";
 
 type Tone = "success" | "error";
@@ -25,6 +26,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       const id = ++nextId;
       setToasts((all) => [...all.slice(-2), { id, title, description, tone }]);
       setTimeout(() => dismiss(id), DURATION_MS);
+      // During a festival, good news gets a little burst of snow, confetti or sparks.
+      if (tone === "success") festiveBurst();
     },
     [dismiss],
   );

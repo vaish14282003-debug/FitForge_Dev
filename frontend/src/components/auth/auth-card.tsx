@@ -7,6 +7,7 @@ import { Crown } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useSession } from "@/hooks/use-session";
 import { CameraPhoto } from "@/components/motion/camera-photo";
+import { FestiveLayer, FestiveToggle, LogoTopper } from "@/components/festive/festive";
 import { ROLE_HOME, canVisit, safeNext } from "@/lib/access";
 
 type AuthCardProps = { title: string; subtitle: string; footer: React.ReactNode; children: React.ReactNode };
@@ -25,11 +26,15 @@ export function AuthCard({ title, subtitle, footer, children }: AuthCardProps) {
 
   return (
     <div className="grid flex-1 lg:grid-cols-2">
+      <FestiveLayer />
       {/* Same photo and type as the landing hero, so signing in feels like the same product. */}
       <aside className="relative hidden overflow-hidden bg-background text-ink lg:flex lg:flex-col lg:justify-between lg:p-16">
         <CameraPhoto src="/hero-gym.webp" sizes="50vw" />
         <div className="absolute inset-0 bg-linear-to-t from-background via-red-950/40 to-paper/40" aria-hidden />
-        <Logo className="relative text-ink" />
+        <span className="relative w-fit">
+          <Logo className="text-ink" />
+          <LogoTopper />
+        </span>
         <div className="relative">
           <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-ink/15 bg-paper/30 px-3 py-1.5 text-xs font-medium text-ink/80 backdrop-blur">
             <Crown className="size-4 text-accent-text" aria-hidden />
@@ -47,7 +52,13 @@ export function AuthCard({ title, subtitle, footer, children }: AuthCardProps) {
 
       <main className="relative isolate flex flex-col overflow-hidden px-6 py-6 sm:px-10 lg:px-16">
         <div className="pointer-events-none absolute -top-40 -right-40 -z-10 size-[32rem] rounded-full bg-primary/15 blur-[120px]" aria-hidden />
-        <Logo className="lg:hidden" />
+        <div className="flex items-center justify-between lg:justify-end">
+          <span className="relative lg:hidden">
+            <Logo />
+            <LogoTopper />
+          </span>
+          <FestiveToggle />
+        </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <div className="animate-fade-up mb-8 space-y-2">
             <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl">{title}</h1>

@@ -190,9 +190,20 @@ test("festive theme shows around a festival and can be turned off @mobile", asyn
   await expect(page.getByText("Merry Christmas!")).toBeVisible();
   await page.getByRole("button", { name: "Close greeting" }).click();
   await expect(page.getByText("Merry Christmas!")).toBeHidden();
+  // A bauble hangs from the page title, and snow sits on the stat tiles.
+  await expect(page.locator("h1 svg.festive-swing")).toBeVisible();
+
+  // Good news gets a burst of snow; the check-in is answered here, so nothing is saved.
+  await page.route("**/api/intelligence/check-in", (route) => route.fulfill({ json: { checkIn: { id: "x" } } }));
+  await page.goto("/recovery");
+  await page.locator("#check-in").getByRole("button", { name: /Good/ }).click();
+  await page.locator("#check-in").getByRole("button", { name: /check-in$/ }).click();
+  await expect(page.locator("canvas[data-festive-burst=snow]")).toBeAttached();
+  await page.goto("/member");
 
   await page.getByRole("button", { name: "Turn off snowfall" }).click();
   await expect(page.locator("canvas[data-festive]")).toHaveCount(0);
+  await expect(page.locator("h1 svg.festive-swing")).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("button", { name: "Turn on snowfall" })).toBeVisible();
   await expect(page.locator("canvas[data-festive]")).toHaveCount(0);
