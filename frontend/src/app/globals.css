@@ -1552,3 +1552,21 @@ html[data-scrolls]:has(dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   .festive-swing, .festive-bob, .festive-wave, .festive-pulse, .festive-twinkle { animation: none; }
 }
+
+/* Festive landing scenes (components/festive/landing-festive). */
+@keyframes festive-firework {
+  0% { transform: scale(0.1); opacity: 0; }
+  10% { opacity: 1; }
+  45% { transform: scale(1); opacity: 0.9; }
+  70%, 100% { transform: scale(1.12); opacity: 0; }
+}
+@keyframes festive-cloud {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.35; }
+  50% { transform: translateY(-40px) scale(1.15); opacity: 0.55; }
+}
+.festive-firework { animation: festive-firework 3.6s ease-out infinite both; transform-origin: center; }
+.festive-cloud { animation: festive-cloud 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .festive-firework { animation: none; opacity: 0.6; }
+  .festive-cloud { animation: none; opacity: 0.4; }
+}

@@ -8,6 +8,23 @@ test("landing page shows the hero and links to sign-up @mobile", async ({ page }
   await expect(page).toHaveURL(/\/register/);
 });
 
+test("landing page dresses up for a festival, and visitors can turn it off @mobile", async ({ page }) => {
+  // Preview Diwali whatever today's date is.
+  await page.goto("/?festival=diwali");
+  await page.keyboard.press("Escape");
+  // In the hero greeting and in the footer.
+  await expect(page.getByText("Happy Diwali!")).toHaveCount(2);
+  await expect(page.getByText("Happy Diwali!").first()).toBeVisible();
+  await expect(page.locator("canvas[data-festive=embers]")).toBeAttached();
+
+  await page.getByRole("button", { name: "Turn off diya sparks" }).click();
+  await expect(page.getByText("Happy Diwali!")).toHaveCount(0);
+  await expect(page.locator("canvas[data-festive]")).toHaveCount(0);
+  // Turn it back on, so this browser's choice doesn't linger; then leave the preview.
+  await page.getByRole("button", { name: "Turn on diya sparks" }).click();
+  await page.goto("/?festival=none");
+});
+
 test("landing scenes: intro can be skipped, each world brings its content and illustration @mobile", async ({ page }) => {
   await page.goto("/");
   // Any key skips the intro (it also never shows with "reduce motion").

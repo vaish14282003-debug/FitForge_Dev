@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useMotionTemplate, useScroll, useSpring, useTransform } from "framer-motion";
 import { Logo } from "@/components/logo";
+import { FestiveLights, FestiveToggle, LogoTopper } from "@/components/festive/festive";
+import { HeroFestiveScene, LandingFestiveChip } from "@/components/festive/landing-festive";
 import { cn } from "@/lib/utils";
 import { CountUp } from "@/components/motion/count-up";
 import { useMotionPrefs } from "@/components/motion/use-motion-prefs";
@@ -125,9 +127,13 @@ export function LandingHero() {
     <section ref={sectionRef} className="relative flex min-h-svh flex-col overflow-hidden text-ink">
       {/* Warm light that follows the pointer, like sun moving across the room. */}
       {camera.pointer && <motion.div className="pointer-events-none absolute inset-0 mix-blend-screen" style={{ background: camera.light }} aria-hidden />}
+      <HeroFestiveScene />
 
       <nav className="relative z-10 mx-4 mt-4 flex items-center justify-between rounded-full border border-ink/10 bg-paper/70 py-2 pr-2 pl-4 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:mx-10 sm:pl-5 lg:mx-16 lg:mt-6">
-        <Logo className="text-ink sm:text-3xl" />
+        <span className="relative">
+          <Logo className="text-ink sm:text-3xl" />
+          <LogoTopper />
+        </span>
 
         <div className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map(({ label, href }) => (
@@ -141,26 +147,30 @@ export function LandingHero() {
           ))}
         </div>
 
-        <Link
-          href="/register"
-          className="hidden items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep md:inline-flex"
-        >
-          Get Started
-          <ArrowUpRight className="size-4" aria-hidden />
-        </Link>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <FestiveToggle />
+          <Link
+            href="/register"
+            className="hidden items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep md:inline-flex"
+          >
+            Get Started
+            <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
 
-        <button
-          type="button"
-          className="space-y-1.5 p-2 md:hidden"
-          aria-label="Open menu"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setMenuOpen(true)}
-        >
-          <div className="h-0.5 w-6 bg-ink" />
-          <div className="h-0.5 w-6 bg-ink" />
-          <div className="ml-auto h-0.5 w-4 bg-ink" />
-        </button>
+          <button
+            type="button"
+            className="space-y-1.5 p-2 md:hidden"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen(true)}
+          >
+            <div className="h-0.5 w-6 bg-ink" />
+            <div className="h-0.5 w-6 bg-ink" />
+            <div className="ml-auto h-0.5 w-4 bg-ink" />
+          </button>
+        </div>
+        <FestiveLights />
       </nav>
 
       <div
@@ -203,6 +213,7 @@ export function LandingHero() {
       <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-6 pt-8 pb-14 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6 lg:px-16 lg:pt-4">
         <motion.div style={camera.animate ? camera.fade : undefined}>
           <motion.div style={camera.pointer ? camera.content : undefined}>
+            <LandingFestiveChip />
             <p className="animate-fade-up mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-ink/15 bg-ink/[0.05] px-4 py-1.5 text-xs font-bold tracking-[0.18em] text-ink/85 uppercase lg:mb-8">
               <span className="size-1.5 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" aria-hidden />
               Train smarter

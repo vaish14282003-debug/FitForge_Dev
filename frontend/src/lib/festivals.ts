@@ -9,6 +9,8 @@ export type Festival = {
   name: string;
   greeting: string;
   message: string;
+  /** One line for the public landing page. */
+  landing: string;
   effect: Effect;
   /** Fairy-light colours strung under the header. */
   lights: string[];
@@ -22,6 +24,7 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
     name: "Christmas",
     greeting: "Merry Christmas!",
     message: "Keep your streak warm this week. Even a short session counts.",
+    landing: "Start the new year stronger. Join this week.",
     effect: "snow",
     lights: ["#ef4444", "#22c55e", "#facc15", "#38bdf8"],
     thing: "snowfall",
@@ -31,6 +34,7 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
     name: "New Year",
     greeting: "Happy New Year!",
     message: "New year, new personal bests. Set a goal on your profile.",
+    landing: "New year, new personal bests. Start today.",
     effect: "confetti",
     lights: ["#facc15", "#e5e7eb", "#d4f04a", "#f472b6"],
     thing: "confetti",
@@ -40,6 +44,7 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
     name: "Diwali",
     greeting: "Happy Diwali!",
     message: "Enjoy the sweets. A brisk walk after dinner helps too.",
+    landing: "Light up your training this festive season.",
     effect: "embers",
     lights: ["#f59e0b", "#fbbf24", "#fb923c", "#fde68a"],
     thing: "diya sparks",
@@ -49,6 +54,7 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
     name: "Holi",
     greeting: "Happy Holi!",
     message: "Play safe, stay hydrated, and rinse those colours off before the gym.",
+    landing: "Bring some colour to your training.",
     effect: "colours",
     lights: ["#ec4899", "#22d3ee", "#facc15", "#a3e635", "#a78bfa"],
     thing: "colours",
@@ -58,6 +64,7 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
     name: "Eid",
     greeting: "Eid Mubarak!",
     message: "Wishing you a joyful Eid. Ease back into training after the fast.",
+    landing: "Ease back into training with a plan that fits.",
     effect: "stars",
     lights: ["#fde68a", "#34d399", "#e5e7eb"],
     thing: "starlight",
@@ -67,6 +74,7 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
     name: "India celebrates",
     greeting: "Jai Hind!",
     message: "Celebrate with a strong session today.",
+    landing: "Strong people, strong nation. Train today.",
     effect: "confetti",
     lights: ["#ff9933", "#ffffff", "#138808"],
     thing: "confetti",

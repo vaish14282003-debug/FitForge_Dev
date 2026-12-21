@@ -133,8 +133,8 @@ export function LogoTopper() {
   );
 }
 
-function FestiveBadge({ id }: { id: Festival["id"] }) {
-  const common = "festive-wiggle size-12 shrink-0 sm:size-14";
+export function FestiveBadge({ id, className }: { id: Festival["id"]; className?: string }) {
+  const common = cn("festive-wiggle shrink-0", className ?? "size-12 sm:size-14");
   if (id === "christmas")
     return (
       // A little snowman.
