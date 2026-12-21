@@ -1496,3 +1496,33 @@ html[data-scrolls]:has(dialog[open]) {
     animation: none;
   }
 }
+
+/* Festive themes (components/festive): twinkling lights, a wiggling greeting badge, a flickering diya. */
+@keyframes festive-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes festive-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes festive-flicker {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.12) translateY(-1px); }
+}
+@keyframes festive-pop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes festive-spin {
+  to { transform: rotate(360deg); }
+}
+.festive-bulb { animation: festive-twinkle 2s ease-in-out infinite; }
+.festive-wiggle { animation: festive-wiggle 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+.festive-flame { animation: festive-flicker 0.9s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
+.festive-pop { animation: festive-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.festive-spin { animation: festive-spin 8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .festive-bulb, .festive-wiggle, .festive-flame, .festive-pop, .festive-spin { animation: none; }
+}

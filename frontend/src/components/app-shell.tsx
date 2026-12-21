@@ -12,6 +12,7 @@ import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { WelcomeTour } from "@/features/tour/welcome-tour";
 import { OfflineSync } from "@/components/offline-sync";
+import { FestiveGreeting, FestiveLayer, FestiveLights, FestiveToggle, LogoTopper } from "@/components/festive/festive";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useAiStatus } from "@/hooks/use-ai";
@@ -105,11 +106,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative isolate flex flex-1 flex-col">
       <Backdrop />
+      <FestiveLayer />
 
       <ScrollProgress />
       <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6 lg:px-10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-ink/10 bg-paper/40 py-2 pr-2 pl-4 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:pl-5">
-          <Logo href={ROLE_HOME[user.role]} className="shrink-0 text-xl" />
+        <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-ink/10 bg-paper/40 py-2 pr-2 pl-4 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:pl-5">
+          <span className="relative shrink-0">
+            <Logo href={ROLE_HOME[user.role]} className="text-xl" />
+            <LogoTopper />
+          </span>
 
           <nav className="isolate hidden gap-1 lg:flex" aria-label="Main">
             {nav.map(({ href, label, icon: Icon }) => {
@@ -136,6 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <FestiveToggle />
             <div data-tour="notifications" className="rounded-full">
               <NotificationBell />
             </div>
@@ -143,10 +149,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="/profile"
               data-tour="profile"
               aria-label="Your profile"
-              className="flex items-center gap-3 rounded-full py-1 pr-1 pl-1 transition hover:bg-ink/5 sm:pr-3"
+              className="flex items-center gap-3 rounded-full py-1 pr-1 pl-1 transition hover:bg-ink/5 sm:pr-3 lg:pr-1 min-[1600px]:pr-3"
             >
               <Avatar name={user.name} src={user.avatarUrl} />
-              <div className="hidden leading-tight sm:block">
+              <div className="hidden leading-tight sm:block lg:hidden min-[1600px]:block">
                 <p className="max-w-36 truncate text-sm font-semibold">{user.name}</p>
                 <p className="text-xs text-muted-foreground">{ROLE_LABEL[user.role]}</p>
               </div>
@@ -154,19 +160,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Button
               size="sm"
               aria-label="Log out"
-              className="max-sm:px-3"
+              className="max-sm:px-3 lg:max-[1600px]:px-3"
               loading={logout.isPending}
               onClick={() => logout.mutate(undefined, { onSuccess: () => router.replace("/login") })}
             >
               {!logout.isPending && <LogOut className="size-4" aria-hidden />}
               {/* Icon only on phones, so the header stays on one line. */}
-              <span className="hidden sm:inline">Log out</span>
+              <span className="hidden sm:inline lg:hidden min-[1600px]:inline">Log out</span>
             </Button>
           </div>
+          <FestiveLights />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-28 sm:px-6 sm:pt-10 lg:pb-14 lg:px-10 lg:pt-14">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-28 sm:px-6 sm:pt-10 lg:pb-14 lg:px-10 lg:pt-14">
+        <FestiveGreeting />
+        {children}
+      </main>
 
       {/* Phone and tablet navigation: a thumb-reachable tab bar instead of the header links. */}
       <nav

@@ -12,6 +12,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { tourStore } from "@/features/tour/tour-store";
+import { FestiveSettings } from "@/components/festive/festive";
 import { ConnectedAppsCard } from "@/components/integrations/connected-apps-card";
 import { Field, Input, PasswordInput } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
@@ -350,6 +351,7 @@ export default function ProfilePage() {
               <Compass className="size-4" aria-hidden />
               Take the tour again
             </Button>
+            <FestiveSettings />
           </Card>
           </StaggerItem>
         </Stagger>

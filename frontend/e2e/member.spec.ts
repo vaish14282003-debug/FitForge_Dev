@@ -182,3 +182,26 @@ test("recovery: readiness, muscle recovery and a check-in that marks sore muscle
   await checkIn.getByRole("button", { name: /check-in$/ }).click();
   await expect.poll(() => sent).toMatchObject({ energy: 4, soreness: [{ group: "LEGS", level: 2 }] });
 });
+
+test("festive theme shows around a festival and can be turned off @mobile", async ({ page }) => {
+  // Preview Christmas whatever today's date is; the choice is stored on this device only.
+  await page.goto("/member?festival=christmas");
+  await expect(page.locator("canvas[data-festive=snow]")).toBeAttached();
+  await expect(page.getByText("Merry Christmas!")).toBeVisible();
+  await page.getByRole("button", { name: "Close greeting" }).click();
+  await expect(page.getByText("Merry Christmas!")).toBeHidden();
+
+  await page.getByRole("button", { name: "Turn off snowfall" }).click();
+  await expect(page.locator("canvas[data-festive]")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Turn on snowfall" })).toBeVisible();
+  await expect(page.locator("canvas[data-festive]")).toHaveCount(0);
+
+  // The profile switch turns every festival off, including the switch in the header.
+  await page.getByRole("button", { name: "Turn on snowfall" }).click();
+  await page.goto("/profile");
+  await page.getByRole("switch", { name: "Festive themes" }).click();
+  await expect(page.locator("canvas[data-festive]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /snowfall/ })).toHaveCount(0);
+  await page.goto("/member?festival=none");
+});
